@@ -1,7 +1,7 @@
 # Design system
 
-Status: V2, approved 2026-12-25. Describes direction A as it exists in `concepts/a-atelier/`, plus the changes marked **to do**.
-If Gaurav chooses B or C, this document is rewritten from that concept.
+Status: V2, approved 2026-12-25. Describes the site in `src/`, plus the changes marked **to do**. Values live in `src/styles/tokens.css` and
+`src/motion/tokens.ts`. Shades of a material are named by lightness there, such as `--stone-33` or `--copper-65`.
 
 Source: a precision workshop. Objects made of plates, lit by one moving light.
 
@@ -16,7 +16,7 @@ Source: a precision workshop. Objects made of plates, lit by one moving light.
 | `--copper` | `#E66A36` | the logic plate, the edge of the light, focus | 5.7 on carbon, **2.7 on ivory** |
 | `--ink` | `#1B1B18` | text on ivory | 14.6 |
 | `--ink-2` | `#55554D` | secondary text on ivory | 6.4 |
-| blued steel | rendered material | the data plate | |
+| blued steel | `--steel-19` to `--steel-96` | the data plate, and the ground of GateGard's section | |
 
 - `--ash` is lighter than the brief's `#92938B` for more comfortable small text.
 - Copper is a material and a light. It is never text on ivory, never one highlighted word in a headline, never every button.
@@ -55,7 +55,7 @@ Sentence case everywhere except the name, which is a wordmark. No label above a 
 
 - Four plates: interface (ivory enamel), logic (copper), data (blued steel), delivery (cast graphite), held by four bolts.
 - One moving key light. Rendered live in three.js, with a still image of the same frame underneath for first paint, no WebGL and reduced motion.
-- It appears in the hero, the layers chapter and the footer. Its plates are the mobile menu.
+- It appears in the hero, the layers chapter and the footer. Its four plates are the mobile menu, so the navigation has four links: Layers, Work, About, Contact.
 - Each plate is engraved with a drawing of his own work, cut into the metal: a product screen, IGRI's scoring paths and its same-place check, how its data connects, and the path from a build to a page. No labels, logos or team names in the metal.
 - The engraved channels are the ones the light runs along. Copper is metal: few, wide cuts, never a glowing circuit board.
 
@@ -107,6 +107,7 @@ Focus: 2px copper on dark, ink on ivory, 4px offset. Touch targets at least 44px
 | Layers chapter | pinned; scroll separates the plates and draws a line to each name | by scroll |
 | IGRI | pinned; screens arrive as a tilted stack, separate, then seat flat | by scroll |
 | Winter Arc | five phones fan out from one stack | by scroll |
+| GateGard | a steel shutter runs up into its housing and the camera's picture is behind it, because it is a gate | by scroll |
 | MedRead | the light passes over the page, turning it from dark to light | by scroll or slider |
 | Hover on a screen | the image grows 3.5% | |
 | Mobile menu | plates swing in, 750 ms | 65 ms |
@@ -129,6 +130,7 @@ plate and a blued-steel data plate beneath, the same size and in register with t
 - Phones get a portrait drawing, not a smaller one. Swiping over a screen scrolls the page.
 - Closed content cannot be focused. Reduced motion toggles between the two states.
 - **Live rule:** on IGRI's logic plate, visitors change match 2 and save. The project's own scoring rule runs, rows trade places, and the lifted screen shows the new ranking, marked as recalculated here with sample data. Two teams on one place are refused with the product's own message.
+- **GateGard's live rule:** one switch moves a bicycle on or off the walkway and one slider sets how sure the camera is. The ported rules answer: denied, allowed, no rule, or not sure. The reason shown is the program's own sentence.
 
 ## Known weak spots
 

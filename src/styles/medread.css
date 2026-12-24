@@ -1,0 +1,63 @@
+#bar-pass { display: flex; justify-content: space-between; align-items: center; gap: 32px; width: var(--pw); }
+#bar-medp { display: none; }
+/* The MedRead screenshots are shown down to the last clean break, just above their next heading. */
+.med-phone .cell { gap: 0; }
+.med-phone .cell strong { font-size: 1em; }
+.med-phone .bed { aspect-ratio: 1170 / 2165; }
+.med-phone .lid > img { object-fit: cover; object-position: 0 0; }
+/* Kept low enough to see whole, with the lifted screen above it and its controls below. */
+.med { --pw: min(80vw, max(62vw, (100svh - 210px) * 1.72)); background: radial-gradient(70vw 60vw at 30% 38%, var(--stone-29), var(--ink) 60%, var(--carbon)); padding: 20svh 0 8svh; overflow: clip; margin-top: -72px; }
+.med-text { padding: 0 var(--pad); display: grid; grid-template-columns: 1fr 1fr; align-items: end; }
+.med-text .lead { max-width: 26em; padding-left: 5vw; }
+.pass { position: relative; z-index: 1; margin: max(16svh, 150px) 0 0; width: var(--pw); perspective: 2200px; }
+.pass-turn { position: relative; aspect-ratio: 1800/1045; }
+.pass-plate { position: absolute; inset: 0; overflow: hidden; }
+.pass-plate img { width: 100%; height: 107.75%; object-fit: cover; }
+.pass .after { clip-path: inset(0 calc(100% - var(--cut, 58%)) 0 0); }
+.pass-bar, .pass-bar b { position: absolute; inset: 0; pointer-events: none; }
+.pass-bar b { transform: translateX(var(--cut, 58%)); }
+.pass-bar b::before { content: ''; position: absolute; left: -2px; top: -2.4vw; bottom: -2.4vw; width: 4px; background: linear-gradient(var(--copper-91), var(--copper) 20%, var(--copper) 80%, var(--copper-91)); }
+.pass-bar b::after { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 15vw; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--copper-96b) 20%, transparent)); }
+.pass-bar i { position: absolute; left: -22px; bottom: 12%; width: 44px; height: 64px; background: linear-gradient(90deg, transparent 17px, var(--ink) 17px 19px, transparent 19px 25px, var(--ink) 25px 27px, transparent 27px), linear-gradient(var(--white), var(--stone-78)); clip-path: polygon(11px 0, 100% 0, 100% 53px, 33px 100%, 0 100%, 0 11px); }
+.pass input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.pass .bed { transform: translateX(calc(var(--a, 0) * (100vw - var(--pw)) / 2)); }
+.pass .lift { position: absolute; left: var(--pad); bottom: -40px; }
+.pass:has(input:focus-visible) .pass-bar i { outline: 3px solid var(--copper); background-color: var(--copper); filter: drop-shadow(0 0 0 var(--copper)); }
+.med-phone { z-index: 2; width: 17.5vw; margin: -30.9vw calc(86.5vw - var(--pw)) 0 auto; box-shadow: 0 3vw 5vw -1vw color-mix(in srgb, var(--black) 80%, transparent); transition: translate var(--t-reveal) var(--in-out); }
+.pass.lifting ~ .med-phone { translate: 42vw 0 !important; }
+.med-phone .lift { display: none; }
+.med-foot { display: grid; grid-template-columns: 1fr 1.05fr; gap: 8vw; padding: 11svh var(--pad) 0; align-items: start; }
+.med-copy { display: grid; gap: 18px; max-width: 34em; }
+.gate { background: linear-gradient(140deg, var(--stone-35), var(--stone-26)); padding: clamp(22px, 2.6vw, 42px); clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px)); }
+.gate-text { margin: 18px 0; padding: 16px 18px; background: var(--ivory); color: var(--ink); font-size: var(--fs-body); }
+.gate label { display: flex; justify-content: space-between; font-weight: 500; }
+.gate output { font: 600 var(--fs-readout)/1 var(--display); font-variant-numeric: tabular-nums; }
+.verdict { min-height: 2.6em; font: 500 var(--fs-verdict)/1.2 var(--display); margin: 6px 0 14px; }
+.gate .built { color: var(--stone-78); }
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .med { margin-top: -34px; padding: 15svh 0 11svh; }
+  .med-text { display: block; }
+  .med-text .lead { padding: 0; margin-top: 18px; }
+  .pass { width: 100%; margin-top: 6svh; perspective: 1000px; }
+  .pass-turn { aspect-ratio: 4 / 4.4; }
+  .pass-plate img { object-position: 0 0; }
+  .pass .lift, #bar-pass { display: none; }
+  .med-phone .lift { display: inline-block; }
+  #bar-medp { display: block; }
+  .med-phone { width: min(84vw, 420px, max(262px, (100svh - 84px) / 1.85)); margin: 72px auto 0; }
+  .phone.mid, .med-phone { translate: calc(var(--a, 0) * 7vw) 0 !important; }
+  .med-foot { grid-template-columns: 1fr; gap: 44px; padding-top: 110px; }
+}
+
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  /* The wide MedRead plate cannot hold readable text here, so the phone screen is the one that lifts. */
+  .pass .lift, #bar-pass { display: none; }
+  .med-phone .lift { display: inline-block; }
+  #bar-medp { display: block; }
+  #bar-medp { margin: 14px calc(var(--pad) + 326px) -62px auto; }
+  .med { --pw: 80vw; padding-top: 140px; }
+  .med-foot { padding-top: 110px; }
+  .med-phone { width: 300px; margin: -60px var(--pad) 0 auto; }
+}
+/* Landscape phones and 200% zoom: the same pieces side by side, nothing pinned. */

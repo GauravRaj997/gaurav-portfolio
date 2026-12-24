@@ -1,4 +1,36 @@
 ---
+// Shared sheets first: the sections adjust what these set up.
+import '~/styles/bay.css';
+import '~/styles/xray.css';
+import '~/styles/hero.css';
+import '~/styles/layers.css';
+import '~/styles/igri.css';
+import '~/styles/winter-arc.css';
+import '~/styles/gategard.css';
+import '~/styles/medread.css';
+import '~/styles/home.css';
+import Closing from '~/components/Closing.astro';
+import GateGard from '~/components/GateGard.astro';
+import Hero from '~/components/Hero.astro';
+import Igri from '~/components/Igri.astro';
+import Layers from '~/components/Layers.astro';
+import MedRead from '~/components/MedRead.astro';
+import WinterArc from '~/components/WinterArc.astro';
+import Base from '~/layouts/Base.astro';
 ---
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>Gaurav Raj Gurjar, software engineer</title></head><body><h1>Gaurav Raj Gurjar</h1></body></html>
+<Base title="Gaurav Raj Gurjar, software engineer" description="Gaurav Raj Gurjar designs and builds complete products: web apps, mobile apps, and the systems behind them.">
+  <div class="stage">
+    <div class="pinned back" aria-hidden="true"><div class="stage-light"></div></div>
+    <div class="pinned front" aria-hidden="true"><div class="set"><canvas></canvas><div class="sweep"></div></div></div>
+    <Hero />
+    <Layers />
+  </div>
+  <div id="work" data-nav="work">
+    <Igri />
+    <WinterArc />
+    <GateGard />
+    <MedRead />
+  </div>
+  <Closing />
+</Base>
+<script>import '~/motion/home';</script>

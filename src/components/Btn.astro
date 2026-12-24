@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+// The milled button. A link when it has an href. Links to other sites open in a new tab.
+type Props = { look?: string } & (({ href: string } & HTMLAttributes<'a'>) | ({ href?: never } & HTMLAttributes<'button'>));
+const { look = '', ...rest } = Astro.props;
+const outside = rest.href?.startsWith('https://') ? { target: '_blank', rel: 'noopener' } : {};
+---
+{rest.href === undefined
+  ? <button class:list={['btn', look]} type="button" {...(rest as HTMLAttributes<'button'>)}><span class="face"><slot /></span></button>
+  : <a class:list={['btn', look]} {...outside} {...(rest as HTMLAttributes<'a'>)}><span class="face"><slot /></span></a>}

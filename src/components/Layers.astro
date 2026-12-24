@@ -1,0 +1,51 @@
+---
+import { getImage, Image } from 'astro:assets';
+import open from '~/assets/stills/open.webp';
+import openPhone from '~/assets/stills/open-phone.webp';
+import Btn from './Btn.astro';
+const phone = await getImage({ src: openPhone, quality: 80 });
+---
+<section class="layers" id="layers" data-nav="layers" aria-labelledby="layers-h">
+  <div class="layers-pin">
+    <div class="layers-head">
+      <h2 id="layers-h">I make every layer.</h2>
+      <div class="trip needs-js" role="group" aria-label="Follow one saved result through the four plates">
+        <Btn look="small go">Follow one click</Btn>
+        <Btn look="small step" data-hop="-1" hidden>Back</Btn>
+        <Btn look="small step" data-hop="1" hidden>Next</Btn>
+        <Btn look="small solid" data-expose="0" hidden>Change a result yourself</Btn>
+      </div>
+      <p class="vh trip-say" role="status"></p>
+    </div>
+    <picture class="poster-open" aria-hidden="true"><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={phone.src} /><Image src={open} alt="" loading="lazy" widths={[1400, 2550]} sizes="170vh" /></picture>
+    <svg class="leaders" aria-hidden="true"><polyline /><polyline /><polyline /><polyline /></svg>
+    <ol class="plates">
+      <li>
+        <h3>Interface</h3>
+        <p class="hop" hidden></p>
+        <p><b>Web applications</b> Next.js, React, TypeScript, JavaScript</p>
+        <p><b>Mobile</b> React Native, Expo, offline-first storage</p>
+        <p class="proof">See it in <a href="#igri">IGRI</a> and <a href="#winter-arc">Winter Arc</a></p>
+      </li>
+      <li>
+        <h3>Logic</h3>
+        <p class="hop" hidden></p>
+        <p><b>Camera decisions</b> Python, FastAPI, YOLO</p>
+        <p><b>AI and document processing</b> Google Vision, Gemini, Tesseract</p>
+        <p class="proof">See it in <a href="#gategard">GateGard</a> and <a href="#medread">MedRead</a></p>
+      </li>
+      <li>
+        <h3>Data</h3>
+        <p class="hop" hidden></p>
+        <p><b>Data and backends</b> PostgreSQL, Supabase, Prisma, Redis queues, object storage</p>
+        <p class="proof">See it in <a href="#igri">IGRI</a> and <a href="#medread">MedRead</a></p>
+      </li>
+      <li>
+        <h3>Delivery</h3>
+        <p class="hop" hidden></p>
+        <p><b>Quality</b> Automated tests, type checking, CI</p>
+        <p class="proof">See it in <a href="#winter-arc">Winter Arc</a> and <a href="#building">QA Sentinel</a></p>
+      </li>
+    </ol>
+  </div>
+</section>

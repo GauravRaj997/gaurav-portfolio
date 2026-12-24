@@ -1,0 +1,34 @@
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--carbon); color: var(--ivory); -webkit-text-size-adjust: 100%; }
+html.still { scroll-behavior: auto; }
+body { font: 400 var(--fs-body)/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+/* Film grain. One small tile, never repainted. It also hides banding in the light falloff. */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .055;
+  background: var(--grain);
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: .95; letter-spacing: -.01em; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+img, video, picture, canvas, svg { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+ul, ol { list-style: none; padding: 0; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--copper); outline-offset: 4px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.built { color: var(--ash); font-size: var(--fs-small); }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: none; cursor: grab; margin: 0; display: block; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; background: repeating-linear-gradient(90deg, var(--stone-53) 0 1px, transparent 1px 12px) 0 100% / 100% 5px no-repeat, linear-gradient(var(--stone-15), var(--stone-15)) 0 0 / 100% 3px no-repeat; }
+input[type=range]::-moz-range-track { height: 3px; background: var(--stone-15); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 30px; margin-top: -14px; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent 9px, var(--ink) 9px 11px, transparent 11px), linear-gradient(var(--white), var(--stone-78)); clip-path: polygon(5px 0, 100% 0, 100% 24px, 15px 100%, 0 100%, 0 5px); transition: transform var(--t-response) var(--out); }
+input[type=range]::-moz-range-thumb { width: 20px; height: 30px; border: 0; border-radius: 0; background: var(--ivory); }
+input[type=range]:active::-webkit-slider-thumb { transform: translateY(1px) scale(.94); }
+.glint { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: linear-gradient(var(--copper-91), var(--copper) 30%, var(--copper) 70%, var(--copper-91)); will-change: transform; opacity: 0; }
+/* Finished arrangements, nothing pinned: reduced motion, ?still, no scripts, and screens too short to pin on. */
+.nojs .needs-js { display: none !important; }
+.still *, .still *::before, .still *::after { transition: none !important; }
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  :root { --ch: 11px; }
+}

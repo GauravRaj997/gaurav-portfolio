@@ -1,0 +1,38 @@
+/* Milled buttons: an enamel face bolted over a copper plate. Hover lifts the face off the copper, press drives it home. */
+.btn { --face: var(--stone-33); --lip: var(--stone-44); --txt: var(--ivory); --under: linear-gradient(100deg, var(--copper-78), var(--copper-61) 60%, var(--copper-47)); --cutout: polygon(var(--ch) 0, 100% 0, 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, 0 100%, 0 var(--ch)); position: relative; display: inline-block; padding: 0; border: 0; background: none; color: var(--txt); font-weight: 500; text-decoration: none; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+.btn::before { content: ''; position: absolute; inset: 1px; z-index: -1; background: var(--under); clip-path: var(--cutout); }
+.btn .face { position: relative; display: block; padding: 13px 24px 14px; line-height: 21px; overflow: hidden; background: var(--lip); clip-path: var(--cutout); transition: transform var(--t-response) var(--out); isolation: isolate; }
+.btn .face::before { content: ''; position: absolute; inset: 1.5px 0 0; z-index: -2; background: var(--face); clip-path: inherit; }
+.btn .face::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 100%; z-index: -1; background: linear-gradient(90deg, transparent 22%, color-mix(in srgb, var(--white) 18%, transparent) 48%, color-mix(in srgb, var(--white) 50%, transparent) 50%, transparent 51%); transform: translateX(-75%) skewX(-24deg); }
+.btn.solid { --face: var(--ivory); --lip: var(--white); --txt: var(--ink); }
+.btn.solid .face::after { background: linear-gradient(90deg, transparent 18%, color-mix(in srgb, var(--copper) 25%, transparent) 48%, var(--copper) 50%, transparent 51.5%); }
+.btn.quiet { --face: transparent; --lip: transparent; --under: none; --txt: var(--ash); }
+.btn.quiet .face { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.btn.quiet .face::after { display: none; }
+.btn.small .face { padding: 11px 16px 12px; font-size: var(--fs-small); }
+.btn[aria-pressed=true]:not(.pull-tap) { --face: linear-gradient(100deg, var(--copper-78), var(--copper-65)); --lip: var(--copper-91); --txt: var(--ink); }
+
+@media (hover: hover) {
+  .btn:hover .face { transform: translate(-5px, -7px); }
+  .btn:hover .face::after { transform: translateX(75%) skewX(-24deg); transition: transform var(--t-glint) var(--glint); }
+  .btn.quiet:hover { --txt: var(--ivory); }
+  .btn.quiet:hover .face { transform: none; }
+}
+.btn:focus-visible .face { transform: translate(-5px, -7px); }
+.btn:active .face { transform: translate(0, 1px) scale(.985); transition-duration: var(--t-press); }
+/* The tab you pull: the edge of the copper plate, showing from under the screen. */
+.btn.lift { --face: linear-gradient(100deg, var(--copper-78), var(--copper-65) 70%); --lip: var(--copper-91); --txt: var(--ink); --under: linear-gradient(var(--copper-34), var(--copper-23)); touch-action: manipulation; cursor: grab; transition: opacity var(--t-response), translate var(--t-move) var(--out); }
+.btn.lift .face { padding: 14px 26px 15px 46px; }
+.btn.lift .face::before { background: repeating-linear-gradient(90deg, var(--copper-42) 0 2px, transparent 2px 6px) 18px 50% / 17px 17px no-repeat, var(--face); }
+.btn.lift:active { cursor: grabbing; }
+.lifting .btn.lift { opacity: 0 !important; }
+.open .btn.lift { visibility: hidden; transition: opacity var(--t-response), visibility 0s var(--t-response); }
+.arc .btn:not(.solid, .lift), .ivory .btn:not(.solid) { --face: var(--stone-83); --lip: var(--stone-99); --txt: var(--ink); }
+.arc .btn.solid, .ivory .btn.solid { --face: var(--ink); --lip: var(--stone-41); --txt: var(--ivory); }
+.arc .btn.quiet { --face: transparent; --lip: transparent; --txt: var(--ink-2); }
+.btn-menu { display: none; }
+
+@media (max-width: 899px) {
+  .btn-menu { display: block; --face: var(--stone-29); }
+  .btn-menu .face { padding: 12px 22px 13px; }
+}

@@ -1,0 +1,74 @@
+@property --nx { syntax: '<length>'; inherits: true; initial-value: 40px; }
+.skip { position: fixed; left: 16px; top: -80px; z-index: 90; background: var(--ivory); color: var(--ink); padding: 12px 18px; }
+.skip:focus { top: 16px; }
+/* Navigation */
+.top { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 18px var(--pad); pointer-events: none; transition: transform var(--t-move) var(--out); }
+.top > * { pointer-events: auto; }
+/* The plates draw back while you read down the page, and return when you scroll up or tab to them. */
+.down .top:not(:focus-within) { transform: translateY(-130%); }
+.brand { position: relative; display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 18px 0 13px; font-weight: 500; font-size: var(--fs-small); text-decoration: none; }
+.brand::before, .rail-plate { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--stone-33), var(--stone-26) 40%); }
+.brand::before { clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
+.mark { width: 21px; height: 23px; fill: var(--ivory); }
+.brand span { text-shadow: 0 -1px var(--black); }
+.rail { position: relative; display: flex; height: 46px; padding: 0 8px; --nx: 40px; transition: --nx var(--t-reveal) var(--out); }
+/* The notch is a real cut in the plate's lower edge. It slides to the section you are in. */
+.rail-plate { clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, calc(var(--nx) + 15px) 100%, calc(var(--nx) + 8px) calc(100% - 7px), calc(var(--nx) - 8px) calc(100% - 7px), calc(var(--nx) - 15px) 100%, 0 100%, 0 9px); }
+.rail::after { content: ''; position: absolute; left: 0; bottom: 5px; width: 16px; height: 2px; background: var(--copper); transform: translateX(calc(var(--nx) - 8px)); opacity: 0; transition: opacity var(--t-response); }
+.rail.lit::after { opacity: 1; }
+.rail a { display: flex; align-items: center; padding: 0 15px; font-size: var(--fs-small); font-weight: 500; color: var(--stone-83); text-decoration: none; text-shadow: 0 -1px var(--black); transition: color var(--t-response); }
+.rail a:hover, .rail a[aria-current] { color: var(--white); }
+/* Mobile menu: the monogram's own plates, dealt as a stack. */
+.menu { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: transparent; color: var(--ivory); overflow: hidden; }
+.menu::backdrop { background: color-mix(in srgb, var(--stone-15) 80%, transparent); }
+.menu nav { position: absolute; inset: 0; perspective: 900px; perspective-origin: 80% 20%; }
+.menu nav a { position: absolute; left: 0; right: 0; top: calc(84px + var(--i) * (100dvh - 84px) / 4); height: calc((100dvh - 84px) / 4 + 40px); padding: 20px 24px; font: 600 var(--fs-menu)/1 var(--display); text-decoration: none; color: var(--c); background: var(--b); clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); transform-origin: 100% 0; }
+.menu nav a::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--e); }
+.menu nav a:active span { display: inline-block; transform: translateX(10px); }
+.menu nav a:nth-child(1) { --i: 0; --b: linear-gradient(var(--stone-96), var(--stone-86)); --c: var(--ink); --e: var(--white); }
+.menu nav a:nth-child(2) { --i: 1; --b: linear-gradient(var(--ember-71), var(--copper-52)); --c: var(--copper-18); --e: var(--copper-86); }
+.menu nav a:nth-child(3) { --i: 2; --b: linear-gradient(var(--steel-39), var(--steel-26)); --c: var(--steel-96); --e: var(--steel-67); }
+.menu nav a:nth-child(4) { --i: 3; --b: linear-gradient(var(--stone-41), var(--stone-26)); --c: var(--ivory); --e: var(--stone-59); }
+.menu-close { position: absolute; right: 20px; top: 18px; z-index: 2; height: 46px; padding: 0 22px; border: 0; background: var(--ivory); color: var(--ink); font-weight: 500; clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
+.menu-close:focus-visible { outline: 0; text-decoration: underline; text-underline-offset: 4px; }
+.plates .proof a, .foot nav a, .foot-links a { text-underline-offset: 4px; text-decoration-color: var(--stone-58); text-decoration-thickness: 1px; }
+.foot {
+  position: relative; min-height: 100svh; margin-top: -72px; padding: calc(72px + 13svh) var(--pad) 0; overflow: clip; isolation: isolate; display: grid; grid-template-columns: 1.5fr auto auto; grid-template-rows: auto 1fr; gap: 14px 6vw; align-items: start;
+  background: radial-gradient(70vw 46svh at 50% 86%, var(--stone-35), var(--stone-24) 60%, var(--carbon));
+}
+.foot-set { position: absolute; inset: 0; height: auto; z-index: -1; }
+.foot-set .poster { inset: auto; left: 50%; top: -13svh; height: 250svh; width: auto; transform: translateX(-49.3%); }
+.foot-set.live .poster { opacity: 0; }
+.foot-name { font: 600 var(--fs-signature)/.95 var(--display); }
+.foot-role { grid-column: 1; color: var(--stone-86); max-width: 24em; }
+.foot nav, .foot-links { grid-row: 1 / 3; display: grid; gap: 0; }
+.foot nav { grid-column: 2; }
+.foot-links { grid-column: 3; }
+.foot nav a, .foot-links li { display: flex; align-items: center; min-height: 44px; }
+.foot-links a { display: flex; align-items: center; min-height: 44px; }
+.foot-links li { color: var(--ash); }
+.foot-links a { color: var(--ivory); }
+.nojs .top { position: absolute; }
+
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  /* Room for the object below the links. */
+  .foot { min-height: 560px; padding-top: calc(72px + 40px); }
+  .foot-set .poster { top: 40%; height: 200%; }
+}
+
+@media (max-width: 899px) {
+  .rail, .brand span { display: none; }
+  .brand { padding: 0 13px; }
+}
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .foot { margin-top: -34px; min-height: max(100svh, 800px); grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; gap: 14px 20px; padding-top: calc(34px + 9svh); }
+  .foot-name, .foot-role { grid-column: 1 / 3; }
+  .foot-name { font-size: var(--fs-signature-tall); }
+  .foot nav, .foot-links { grid-row: 3; }
+  .foot nav { grid-column: 1; }
+  .foot-links { grid-column: 2; }
+  .foot-set .poster { top: 26%; height: 130%; }
+}
+/* The entrance has not started yet. If it never does, public/early.js shows the page after four seconds. */
+.js:not(.still):not(.run) .hero, .js:not(.still):not(.run) .strip, .js:not(.still):not(.run) .top { visibility: hidden; }

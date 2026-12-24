@@ -52,8 +52,11 @@ src/
   motion/                 setup (GSAP, Lenis, reduced motion), one module per scene
   object/                 three.js scene, plates, lighting; exports mount, setSpread, destroy
   components/             Header, Menu, Button, Bay, Structure, ContactForm, Footer
+  styles/                 tokens.css, then one sheet per part of the page
   pages/                  index, work/[slug], about, contact, 404, api/contact.ts
+public/early.js           sets the mode before first paint; a file, because the policy allows no inline scripts
 scripts/render-stills.ts  renders the object's fallback images
+scripts/cut-shots.ts      crops the screenshots the X-rays are drawn over
 tests/
 ```
 
@@ -65,6 +68,7 @@ tests/
 - Each scene is a function that takes its section and is reverted by the same `matchMedia` context.
 - Content is in the HTML and visible by default. Hiding for a reveal happens only under a class that script adds.
 - The object renders only when something changed and it is on screen. Pixel ratio is capped at 1.5 on desktop and 1.75 on phones; 2 cost about 12 fps.
+- The object is built in small steps with a pause between them. In one piece it blocked the page for half a second.
 - Fallbacks: no WebGL, reduced motion or a failed download all leave the still image in place.
 
 ## Fonts
