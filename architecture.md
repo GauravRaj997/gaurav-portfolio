@@ -1,70 +1,95 @@
 # Architecture
 
-Status: proposed. Nothing here is built except the throwaway preview in `preview/`.
+Status: V2, approved 2026-12-25. The prototypes are `concepts/` (V2) and `preview/` (V1). The site is in `src/`.
 
 ## Decision summary
 
 | Area | Choice | Why |
 |---|---|---|
-| Framework | Astro, static output, one on-demand endpoint | Nearly all of the site is text. Astro ships no JavaScript unless asked |
+| Framework | Astro, static output, one on-demand endpoint | The pages are content plus a few large scenes. No UI runtime competes with the animation for the main thread |
 | Language | TypeScript, strict | |
-| Styling | CSS custom properties and scoped component styles | No library; nothing to override |
-| Interactivity | Small framework-free modules | Four mechanisms and a form do not justify a UI runtime |
+| Styling | CSS custom properties, scoped component styles | |
+| Motion | GSAP with ScrollTrigger and SplitText | Sequenced, scrubbed, pinned scenes with clean teardown |
+| Smooth scroll | Lenis, mouse and trackpad devices only | Keeps scrubbed scenes even. Phones scroll natively |
+| 3D | three.js, one scene, loaded after first paint | The signature object |
+| Page transitions | Native cross-document view transitions, progressive | No client router. Unsupported browsers get a normal page load |
 | Content | Astro content collections, MDX with a zod schema | A missing case-study section fails the build |
-| Motion | CSS, Web Animations API, native view transitions | See below |
-| Email | Resend over `fetch` | One HTTP call; no SDK |
+| Email | Resend over `fetch` | One HTTP call, no SDK |
 | Validation | zod, one schema shared by browser and server | |
 | Tests | Vitest, Playwright, axe | |
 | Hosting | Vercel | Already used for IGRI |
 
-### Astro over Next.js
+**Astro over Next.js:** Gaurav's projects already show Next.js. Here React would add weight without doing anything. If he would rather
+maintain Next.js, the scenes are plain modules and move over with little change.
 
-Gaurav's repositories use Next.js, and a Next.js site would show that directly. The cost is a React runtime on pages that are
-text. The case studies already evidence Next.js. If showing it in this repository matters more to him than page weight, Next.js
-with static rendering works with the same content and modules.
+## Animation libraries evaluated
 
-### Dependencies considered and not used
+Versions and licences read from npm on 2026-12-24. Sizes are gzip, measured on the files used in `concepts/`.
 
-- **GSAP, ScrollTrigger, Motion:** the design has one signature movement and native APIs cover it. Reconsider if approved motion needs sequencing they cannot do.
-- **Lenis:** changes how scrolling feels for everyone, which the brief also warns against.
-- **Three.js / React Three Fiber:** the seals are flat line work. SVG is sharper and works without WebGL.
-- **GitHub API:** claims cite fixed commits. Live data adds a failure mode without adding evidence.
+| Library | Version | Licence | Size | Decision |
+|---|---|---|---:|---|
+| GSAP core | 3.15.1 | GSAP standard, no charge | 28.5 KB | **Use** |
+| ScrollTrigger | 3.15.1 | same | 18.0 KB | **Use** |
+| SplitText | 3.15.1 | same | 3.7 KB | **Use** |
+| Lenis | 1.3.32 | MIT | 7.0 KB | **Use**, not on touch |
+| three.js with the scene, tree-shaken | 0.188.0 | MIT | 151 KB | **Use**, deferred |
+| CSS view transitions | native | | 0 | **Use** for page changes |
+| SVG and CSS | native | | 0 | **Use** for leader lines, masks, structure drawings |
+| Motion | 15.0.3 | MIT | not measured | No. Overlaps GSAP |
+| React Three Fiber | | | not measured | No. There is no React |
+| Rive | 2.61.0 | MIT | not measured | No. Needs a separate editor, and nothing here is a character or icon animation |
+
+If B or C is chosen, three.js goes away. B's rooms are CSS 3D and C's drawings are SVG.
 
 ## Structure
 
 ```
 src/
-  content/work/*.mdx      case studies
-  content/claims.json     claim text, source and recorded hashes
-  lib/seal.ts             hash to figure (pure)
-  lib/chain.ts            row hash, row link, verify (pure)
+  content/work/*.mdx      case studies, with a typed list of layers for the structure view
   lib/contact.ts          zod schema shared by form and endpoint
-  mechanisms/             logic ported from the projects, each naming its source commit
-  components/             Seal, Claims, Header, CaseStudy parts
-  layouts/
-  pages/                  index, work, about, contact, 404, api/contact.ts
-scripts/seal-claims.ts    recomputes recorded hashes after a deliberate content change
-tests/                    unit and end-to-end
+  mechanisms/             rules ported from the projects, each naming its source file and commit
+  motion/                 setup (GSAP, Lenis, reduced motion), one module per scene
+  object/                 three.js scene, plates, lighting; exports mount, setSpread, destroy
+  components/             Header, Menu, Button, Bay, Structure, ContactForm, Footer
+  pages/                  index, work/[slug], about, contact, 404, api/contact.ts
+scripts/render-stills.ts  renders the object's fallback images
+tests/
 ```
 
-`lib/` and `mechanisms/` do not touch the DOM, so they are tested directly.
+`lib/` and `mechanisms/` never touch the DOM. `concepts/shared/mechanisms.js` is their starting point and has a self-check.
 
-## Claims and sealing
+## Motion architecture
 
-- Row hash: `sha256(canonicalJson({ seq, text, source }))`.
-- Row link: `sha256("portfolio/row-link/v1\n" + previousLink + "\n" + rowHash)`, starting from a genesis value.
-- Recorded values are committed in `claims.json`, not derived at build time; otherwise the check would compare text with itself.
-- A unit test verifies the chain, so text edited without re-sealing fails CI.
-- The browser recomputes hashes with `crypto.subtle`, which needs HTTPS or localhost.
-- **Limit:** the hashes ship with the page. This shows that a line changed after sealing. It does not prove a line is true and does not stop someone who rewrites everything. The page says so.
+- One setup module registers plugins and decides the mode once: desktop, phone or still, through `gsap.matchMedia()`.
+- Each scene is a function that takes its section and is reverted by the same `matchMedia` context.
+- Content is in the HTML and visible by default. Hiding for a reveal happens only under a class that script adds.
+- The object renders only when something changed and it is on screen. Pixel ratio is capped at 1.5 on desktop and 1.75 on phones; 2 cost about 12 fps.
+- Fallbacks: no WebGL, reduced motion or a failed download all leave the still image in place.
 
-## Rendering, caching, performance
+## Fonts
 
-- All pages are prerendered, seals included as inline SVG, so the first view needs no script.
-- Budgets: 40 KB compressed JavaScript per page, 120 KB fonts on first view, no layout shift from seals (fixed aspect ratio).
-- Archivo with both axes is 90 KB. Subset it to the glyphs and widths used before launch.
-- Hashed assets are cached as immutable; HTML revalidates.
-- Images come from Astro's image pipeline with explicit dimensions, lazy below the fold.
+The Fontshare fonts in directions A and B may be self-hosted, but their files may not be redistributed through a repository, and may not be
+subset. Choose one before building:
+
+1. **Private repository**, fonts self-hosted. Simplest. *Recommended.*
+2. **Public repository**, fonts fetched at build time from a private store.
+3. **Public repository**, fonts from the Fontshare API. Adds a third party, with no availability guarantee.
+4. **Open-licence fonts** instead. Changes the look; candidates are in `docs/reference-board/font-licensing.md`.
+
+With option 3, request each family in its own stylesheet link. On 2026-12-24 a request for two families returned only the first, which left
+concepts A and B partly in a system font until it was caught.
+
+## Performance budgets
+
+| | Budget | Concept A today |
+|---|---|---|
+| Script before the 3D object | 75 KB gzip | about 65 KB |
+| 3D, after first paint | 170 KB gzip | 151 KB |
+| First load, everything | 900 KB | 1,353 KB, from an uncompressed local server |
+| Frame rate while scrolling | 60 fps | phone emulation 60; desktop 60 on a 1x display, 56 to 58 on a 2x display |
+| Longest task while scrolling | 100 ms | 60 to 69 ms on desktop; no long tasks in phone emulation |
+
+No real phone and no Safari has been tested yet.
 
 ## Contact endpoint
 
@@ -92,25 +117,30 @@ Missing configuration returns 503 and logs which name is absent, never a value.
 
 ## Security
 
-- Content Security Policy without `unsafe-inline` scripts; Turnstile is the only third-party origin.
+- Content Security Policy without `unsafe-inline` scripts. Turnstile is the only third-party origin (plus Fontshare under font option 3).
 - `Referrer-Policy`, `X-Content-Type-Options`, `frame-ancestors 'none'`, HSTS.
-- Edited claims are written with `textContent`, never as HTML.
-- Message contents are not logged.
+- Visitor text is inserted with `textContent`. Message contents are not logged.
 
 ## SEO
 
-Per-page title, description and canonical; share image generated per project from its seal; sitemap; `robots.txt`; `Person` and
-`SoftwareSourceCode` structured data containing only confirmed facts.
+Per-page title, description and canonical; a share image per project; sitemap; `robots.txt`; `Person` and `SoftwareSourceCode` structured
+data containing only confirmed facts.
 
 ## Testing
 
 | Level | Covers |
 |---|---|
-| Unit | chain (edit, remove, forge, last row), seal determinism, ported mechanisms against the original projects' expected values, contact schema |
+| Unit | ported rules against the original projects' expected values, contact schema |
 | Integration | endpoint with email mocked: valid, invalid, honeypot, failed visitor check, provider failure, missing configuration |
-| End to end | navigation, menu, claims by keyboard, form states, 404, back and forward, reduced motion, seven widths for overflow |
-| Accessibility | axe on every route, plus a manual keyboard and screen-reader pass |
-| Performance | Lighthouse on the production build, with the environment recorded |
+| End to end | navigation, menu, signature interaction by pointer, touch and keyboard, structure view, form states, 404, back and forward, reload mid-page, no WebGL, no JavaScript, reduced motion |
+| Visual | screenshots of every section at seven widths and several scroll depths, looked at by someone who did not build it |
+| Accessibility | axe on every route, plus manual keyboard and screen-reader passes |
+| Performance | Lighthouse on the production build; frame times while scrolling; one real Android phone and one iPhone |
+
+## Repository hygiene
+
+`docs/reference-board/img/` holds other people's websites and is ignored by git. `docs/` describes weaknesses in his repositories, so it must
+be removed or kept private before this repository is published.
 
 ## Deployment
 

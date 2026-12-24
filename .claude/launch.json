@@ -1,1 +1,7 @@
-{ "version": "0.0.1", "configurations": [ { "name": "preview", "runtimeExecutable": "node", "runtimeArgs": ["preview/serve.mjs"], "port": 4173 } ] }
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "preview", "runtimeExecutable": "node", "runtimeArgs": ["preview/serve.mjs"], "port": 4173 },
+    { "name": "concepts", "runtimeExecutable": "node", "runtimeArgs": ["concepts/serve.mjs"], "port": 4180 }
+  ]
+}

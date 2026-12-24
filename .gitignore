@@ -1,2 +1,8 @@
 # Holds the Context7 API key
 .mcp.json
+
+# Dependencies
+node_modules/
+
+# Screenshots of other people's websites, internal research only
+docs/reference-board/img/

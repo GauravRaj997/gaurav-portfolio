@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gaurav Raj Gurjar, software engineer</title>
+<meta name="description" content="Gaurav Raj Gurjar is a software engineer. He designs and builds complete products: web apps, mobile apps, and the systems behind them.">
+<meta name="theme-color" content="#CF2A1E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23CF2A1E' d='M0 0h32v32H0z'/%3E%3Cpath fill='none' stroke='%23F2AFBE' stroke-width='5' d='M25 9.500H8.500v14h14V17H16'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://api.fontshare.com"><link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800,900&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+<script>
+  // Choose the presentation before first paint. walk-d and walk-p are the 3D building; without either class the page is the flat version.
+  (() => {
+    const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still/.test(location.search);
+    const w = innerWidth, h = innerHeight;
+    const mode = still ? '' : w >= 1000 && w > h && h >= 600 ? 'd' : w < 900 && h > w && h >= 540 ? 'p' : '';
+    root.classList.add('js'); if (mode) root.classList.add('walk', 'walk-' + mode, 'dark');
+    root.dataset.mode = mode;
+    if (mode) setTimeout(() => { if (!root.classList.contains('built')) root.classList.remove('walk', 'walk-' + mode, 'dark'); }, 8000); // never leave someone in the dark
+    document.write('<link rel="stylesheet" href="light/' + (mode === 'p' ? 'phone' : 'desktop') + '.css">');
+  })();
+</script>
+<noscript><link rel="stylesheet" href="light/desktop.css"></noscript>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#igri">Skip to the work</a>
+
+<header class="top">
+  <a class="mark" href="#hall">
+    <svg viewBox="0 0 86 28" width="86" height="28" aria-hidden="true"><path d="M23 3H3v22h20V14H13M32 28V3h21v13H32M43 16l11 11M83 3H63v22h20V14H73"/></svg>
+    <span>Gaurav Raj Gurjar</span>
+  </a>
+</header>
+
+<nav class="plan" aria-label="Floor plan">
+  <p class="plan-now" aria-live="off"><span>Entrance</span></p>
+  <div class="plan-map"><svg aria-hidden="true"></svg>
+    <ol>
+      <li><a href="#hall" data-room="hall">Entrance</a></li>
+      <li><a href="#igri" data-room="igri">IGRI</a></li>
+      <li><a href="#winter" data-room="winter">Winter Arc</a></li>
+      <li><a href="#medread" data-room="medread">MedRead</a></li>
+      <li><a href="#shop" data-room="shop">Workshop</a></li>
+      <li><a href="#exit" data-room="exit">Exit</a></li>
+    </ol>
+  </div>
+  <button class="plan-open" type="button" aria-haspopup="dialog">Floor plan</button>
+</nav>
+
+<dialog class="menu" aria-label="Floor plan and menu">
+  <ol class="menu-rooms">
+    <li><a href="#exit" data-room="exit" data-stop="contact"><b>Contact</b><span>The last wall</span></a></li>
+    <li><a href="#exit" data-room="exit"><b>Skills and background</b><span>The directory</span></a></li>
+    <li><a href="#shop" data-room="shop"><b>Workshop</b><span>Currently building</span></a></li>
+    <li><a href="#medread" data-room="medread"><b>MedRead</b><span>Prescriptions, typed</span></a></li>
+    <li><a href="#winter" data-room="winter"><b>Winter Arc</b><span>A 90-day training app</span></a></li>
+    <li><a href="#igri" data-room="igri"><b>IGRI</b><span>A tournament platform</span></a></li>
+    <li><a href="#hall" data-room="hall"><b>Entrance</b><span>Gaurav Raj Gurjar</span></a></li>
+  </ol>
+  <div class="menu-foot">
+    <a href="https://github.com/GauravRaj997">GitHub</a>
+    <button type="button" class="menu-close">Close the plan</button>
+  </div>
+</dialog>
+
+<main id="walk">
+<div class="stage"><div class="lens"><div class="world">
+
+<section class="room hall" id="hall" aria-label="Entrance">
+  <p class="name" aria-hidden="true"><span>Gaurav</span><span>Raj</span><span>Gurjar</span></p>
+  <a class="still-door" href="#igri" tabindex="-1" aria-hidden="true"><img src="img/igri.webp" width="1536" height="864" alt=""></a>
+  <div class="board desk" data-board="desk">
+    <h1><span class="vh">Gaurav Raj Gurjar, </span>Software engineer</h1>
+    <div class="desk-row">
+      <p>I design and build complete products: web apps, mobile apps, and the systems behind them.</p>
+      <p class="signs">
+        <a class="sign pale" href="#igri"><span data-t="Walk in">Walk in</span></a>
+        <a class="sign line" href="#contact" data-stop="contact"><span data-t="Contact">Contact</span></a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="room igri" id="igri" aria-labelledby="h-igri">
+  <div class="board label" data-board="igri-label">
+    <h2 id="h-igri">IGRI</h2>
+    <p class="sub">Season 2, 2026</p>
+    <p>A tournament platform for an Indian GTA V invitational. Teams register, organisers run the matches, and the leaderboard works itself out from the results.</p>
+    <p class="made">Made with Next.js, Supabase and PostgreSQL. Shown with sample teams.</p>
+    <p class="signs">
+      <a class="sign white" href="https://igri-five.vercel.app"><span data-t="Visit the live site">Visit the live site</span></a>
+      <button class="sign line" type="button" data-later><span data-t="Case study">Case study</span></button>
+    </p>
+  </div>
+  <figure class="board screen" data-board="igri-screen">
+    <picture><source media="(max-width: 899px)" srcset="img/igri-m.webp"><img src="img/igri.webp" width="1536" height="864" alt="The IGRI leaderboard: Team Bravo first with 47 points, then Alpha, Delta and Charlie."></picture>
+  </figure>
+  <div class="board exhibit ex-igri" data-board="igri-x" role="group" aria-labelledby="t-igri">
+    <h3 id="t-igri">Change a result. The table ranks itself again.</h3>
+    <div class="table">
+      <p class="head" aria-hidden="true"><span></span><span>Team</span><span>Placement</span><span>Kills</span><span>Points</span></p>
+      <ol class="rows">
+        <li data-team="Bravo" data-placement="1" data-kills="7"><span class="plain">Bravo: placement 1, 7 kills, 22 points</span></li>
+        <li data-team="Alpha" data-placement="2" data-kills="9"><span class="plain">Alpha: placement 2, 9 kills, 21 points</span></li>
+        <li data-team="Charlie" data-placement="3" data-kills="5"><span class="plain">Charlie: placement 3, 5 kills, 15 points</span></li>
+        <li data-team="Delta" data-placement="4" data-kills="3"><span class="plain">Delta: placement 4, 3 kills, 11 points</span></li>
+      </ol>
+    </div>
+    <div class="notes">
+      <p class="say" aria-live="polite">Bravo leads with 22 points.</p>
+      <p>Placement earns 15, 12, 10 or 8 points. Every kill adds one. In the real thing these rules live in the database, so two teams registering at the same moment cannot both slip through.</p>
+    </div>
+  </div>
+</section>
+
+<section class="room winter" id="winter" aria-labelledby="h-winter">
+  <div class="board label" data-board="winter-label">
+    <h2 id="h-winter">Winter Arc</h2>
+    <p class="sub">Phone app, 2026</p>
+    <p>A 90-day home training app that works without a connection. Four times set your whole day. It suggests the next step up and never forces it.</p>
+    <p class="made">Made with React Native, Expo and TypeScript. Shown with sample data.</p>
+    <p class="signs">
+      <a class="sign amber" href="https://github.com/GauravRaj997/winter-arc"><span data-t="Read the source">Read the source</span></a>
+      <button class="sign line" type="button" data-later><span data-t="Case study">Case study</span></button>
+    </p>
+  </div>
+  <div class="phones">
+    <figure class="board phone" data-board="phone-1"><img src="img/wa-today.webp" width="620" height="1342" alt="Winter Arc's Today screen: day 38 of 90, lunch is next." loading="lazy"></figure>
+    <figure class="board phone" data-board="phone-2"><video src="/shots/winter-arc/log-set-flow.mp4" poster="img/wa-set.webp" width="780" height="1688" muted loop playsinline preload="none" aria-label="Logging a set of backpack rows, then the rest timer counting down."></video></figure>
+    <figure class="board phone" data-board="phone-3"><img src="img/wa-map.webp" width="620" height="1342" alt="The 90-day map, with finished days filled in." loading="lazy"></figure>
+  </div>
+  <div class="board exhibit ex-winter" data-board="winter-x" role="group" aria-labelledby="t-winter">
+    <h3 id="t-winter">Move two times. The day rebuilds around them.</h3>
+    <ol class="day">
+      <li>05:15 Wake up</li><li>05:35 Morning workout</li><li>06:20 Cool down, bath</li><li>07:00 Breakfast</li><li>08:30 Leave home</li><li>10:30 Morning snack</li><li>13:30 Lunch</li><li>17:00 Evening snack</li><li>20:30 Home</li><li>20:45 Dinner</li><li>21:15 Evening walk</li><li>21:45 Prepare for tomorrow</li><li>22:15 Phone down</li><li>22:30 Sleep</li>
+    </ol>
+    <div class="dials">
+      <label class="dial leave"><span>Leave home <output>08:30</output></span><input type="range" min="420" max="600" step="5" value="510"></label>
+      <label class="dial back"><span>Back home <output>20:30</output></span><input type="range" min="1080" max="1260" step="5" value="1230"></label>
+    </div>
+    <p class="notes">Wake at 05:15 and bed at 22:30 stay put here. The scheduling code is plain TypeScript, covered by 14 tests, and everything stays on the phone.</p>
+  </div>
+</section>
+
+<section class="room medread" id="medread" aria-labelledby="h-medread">
+  <div class="board label" data-board="medread-label">
+    <h2 id="h-medread">MedRead</h2>
+    <p class="sub">Web app, 2026</p>
+    <p>Turns a photographed prescription into a typed copy. When a photo is too unclear to trust, a person reads it instead.</p>
+    <p class="made">Made with Next.js, BullMQ, Redis, PostgreSQL and Google Vision.</p>
+    <p class="signs">
+      <a class="sign magenta" href="https://github.com/GauravRaj997/medread"><span data-t="Read the source">Read the source</span></a>
+      <button class="sign line" type="button" data-later><span data-t="Case study">Case study</span></button>
+    </p>
+  </div>
+  <figure class="board screen" data-board="medread-screen">
+    <picture><source media="(max-width: 899px)" srcset="img/medread-m.webp"><img src="img/medread.webp" width="1800" height="1124" alt="MedRead's home page, where you choose a photo of a prescription." loading="lazy"></picture>
+    <figcaption>The upload page</figcaption>
+  </figure>
+  <div class="board exhibit ex-medread" data-board="medread-x" role="group" aria-labelledby="t-medread">
+    <h3 id="t-medread">Blur the photo and see who reads it.</h3>
+    <div class="bench">
+      <div class="note"><p class="note-tag">Sample note, invented for this page</p>
+        <div class="note-ink"><p>Sample Clinic<br>Dr. A. Example<br>Date 12 March</p><p>Rx<br>Tab. Paracetamol 500 mg<br>one after food, twice a day</p></div>
+      </div>
+      <label class="dial clarity"><span>Clarity <output>91%</output></span><input type="range" min="40" max="99" step="1" value="91"></label>
+      <div class="gate" aria-hidden="true"><b>75%</b><i></i></div>
+      <div class="tray done"><p>Finished</p><span>75% and clearer</span></div>
+      <div class="tray person"><p>For a person</p><span>Under 75%</span></div>
+      <div class="slip" aria-hidden="true"><span></span></div>
+    </div>
+    <p class="say notes" aria-live="polite">91% clear. The typed copy goes to the finished tray.</p>
+  </div>
+</section>
+
+<section class="room shop" id="shop" aria-labelledby="h-shop">
+  <figure class="board screen" data-board="shop-screen">
+    <img src="img/gitflare.webp" width="1200" height="850" alt="GitFlare checking a draft: it scores 20 out of 100 and three phrases are flagged." loading="lazy">
+  </figure>
+  <div class="board exhibit ex-shop" data-board="shop">
+    <h2 id="h-shop">Currently building</h2>
+    <div class="git" role="group" aria-labelledby="t-git">
+      <h3 id="t-git">GitFlare</h3>
+      <p>Drafts posts, résumé bullets and READMEs from real commits, and marks down buzzwords. In progress. Made with Next.js and Gemini.</p>
+      <label class="type"><span>Type a post</span><textarea rows="3" spellcheck="false">Thrilled to announce a revolutionary game changer: Winter Arc now plans my whole day from four times.</textarea></label>
+      <div class="edit"><p class="score"><b>35</b><span>out of 100</span></p><p class="struck" aria-live="polite">Thrilled to announce, revolutionary and game changer lose points.</p></div>
+      <p class="signs"><a class="sign ink" href="https://github.com/GauravRaj997/GitFlare"><span data-t="Read the source">Read the source</span></a></p>
+    </div>
+  </div>
+  <div class="board crate" data-board="shop-qa">
+    <svg class="up" viewBox="0 0 74 44" aria-hidden="true"><path d="M16 2 30 18H21V34H11V18H2zM58 2 72 18H63V34H53V18H44zM2 38H72V43H2z"/></svg>
+    <h3>QA Sentinel</h3>
+    <p>The foundations for an independent QA auditor. Still in its crate, in progress. Made with TypeScript and SQLite.</p>
+    <p class="signs"><a class="sign ink" href="https://github.com/GauravRaj997/qa-sentinel"><span data-t="Look inside">Look inside</span></a></p>
+  </div>
+</section>
+
+<section class="room exit" id="exit" aria-labelledby="h-exit">
+  <div class="board directory" data-board="exit">
+    <h2 id="h-exit">What I work with</h2>
+    <ul>
+      <li><b>Web applications</b><span>Next.js, React, TypeScript, JavaScript</span><em>IGRI, MedRead, GitFlare</em></li>
+      <li><b>Mobile</b><span>React Native, Expo, offline-first storage</span><em>Winter Arc</em></li>
+      <li><b>Data and backends</b><span>PostgreSQL, Supabase, Prisma, Redis queues, object storage</span><em>IGRI, MedRead</em></li>
+      <li><b>AI and documents</b><span>Google Vision, Gemini, Tesseract</span><em>MedRead, GitFlare</em></li>
+      <li><b>Quality</b><span>Automated tests, type checking, CI</span><em>Winter Arc, QA Sentinel</em></li>
+    </ul>
+  </div>
+  <div class="board background" data-board="background">
+    <h2>Background</h2>
+    <p>On GitHub since 2023, designing and building web apps, mobile apps and the systems behind them.</p>
+    <p class="empty"><span>Role, company and dates go here once Gaurav confirms them.</span></p>
+  </div>
+  <div class="board contact" id="contact" data-board="contact">
+    <h2>Tell me what you need built.</h2>
+    <div class="contact-row">
+      <p class="signs big">
+        <button class="sign pale" type="button" data-later><span data-t="Write a message">Write a message</span></button>
+        <a class="sign line" href="https://github.com/GauravRaj997"><span data-t="GitHub">GitHub</span></a>
+      </p>
+      <ul class="slots">
+        <li><b>LinkedIn</b><span>link to add</span></li>
+        <li><b>Résumé</b><span>file to add</span></li>
+        <li><b>Email</b><span>address to add</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div></div>
+<p class="hint" aria-hidden="true">Scroll to walk</p>
+</div>
+</main>
+
+<footer class="plinth">
+  <div class="plinth-top" aria-hidden="true"></div>
+  <p class="plinth-name">Gaurav Raj Gurjar</p>
+  <div class="plinth-row">
+    <p>Software engineer.<br>I design and build complete products.</p>
+    <ul><li><a href="#igri">IGRI</a></li><li><a href="#winter">Winter Arc</a></li><li><a href="#medread">MedRead</a></li><li><a href="#shop">Workshop</a></li></ul>
+    <ul><li><a href="https://github.com/GauravRaj997">GitHub</a></li><li>LinkedIn, link to add</li><li>Résumé, file to add</li><li>Email, address to add</li></ul>
+    <p class="signs"><a class="sign red" href="#hall"><span data-t="Back to the entrance">Back to the entrance</span></a></p>
+  </div>
+</footer>
+
+<div class="notice" role="status" aria-live="polite"></div>
+
+<script src="/vendor/gsap/dist/gsap.min.js"></script>
+<script src="/vendor/gsap/dist/ScrollTrigger.min.js"></script>
+<script src="/vendor/gsap/dist/SplitText.min.js"></script>
+<script src="/vendor/lenis/dist/lenis.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

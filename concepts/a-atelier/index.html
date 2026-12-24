@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en" class="nojs still flat">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gaurav Raj Gurjar, software engineer</title>
+<meta name="description" content="Gaurav Raj Gurjar designs and builds complete products: web apps, mobile apps, and the systems behind them.">
+<meta name="theme-color" content="#141412">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1.5 -1.5 3 3'%3E%3Crect x='-1.5' y='-1.5' width='3' height='3' fill='%23141412'/%3E%3Cpath transform='scale(1 -1)' fill='%23eeece4' d='M1.2 .62V.96L.86 1.3H-.86L-1.2 .96V-.96L-.86-1.3H.86L1.2-.96V.2H-.02V-.16L.54-.72H-.44L-.6-.56V.56L-.44.72H.5L.6.62Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="img/hero-rim.webp">
+<link rel="preload" as="image" href="img/hero.webp">
+<script>
+  // Runs before paint. The markup starts in its finished, unpinned state; scripts and motion are switched on from there.
+  (() => {
+    const c = document.documentElement.classList, short = matchMedia('(max-height: 559px) and (min-aspect-ratio: 1/1)');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('still');
+    c.remove('nojs'); c.add('js'); c.toggle('still', still);
+    const set = () => c.toggle('flat', still || short.matches); // too short to pin anything
+    set(); short.addEventListener('change', set);
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" hidden aria-hidden="true"><symbol id="mark" viewBox="-1.22 -1.32 2.44 2.64"><path transform="scale(1 -1)" d="M1.2 .62V.96L.86 1.3H-.86L-1.2 .96V-.96L-.86-1.3H.86L1.2-.96V.2H-.02V-.16L.54-.72H-.44L-.6-.56V.56L-.44.72H.5L.6.62Z"/></symbol></svg>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Gaurav Raj Gurjar, back to top"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span>Gaurav Raj Gurjar</span></a>
+  <nav class="rail" aria-label="Main">
+    <div class="rail-plate" aria-hidden="true"></div>
+    <a href="#layers">Layers</a><a href="#work">Work</a><a href="#building">Building</a><a href="#background">Background</a><a href="#contact">Contact</a>
+  </nav>
+  <button class="btn btn-menu needs-js" type="button" aria-haspopup="dialog"><span class="face">Menu</span></button>
+</header>
+
+<dialog class="menu" aria-label="Menu">
+  <button class="menu-close" type="button"><span>Close</span></button>
+  <nav aria-label="Mobile">
+    <a href="#layers"><span>Layers</span></a><a href="#work"><span>Work</span></a><a href="#building"><span>Building</span></a><a href="#background"><span>Background</span></a><a href="#contact"><span>Contact</span></a>
+  </nav>
+</dialog>
+
+<main id="main">
+<div class="stage" id="top">
+  <div class="pinned back" aria-hidden="true"><div class="stage-light"></div></div>
+  <div class="pinned front" aria-hidden="true"><div class="set"><canvas></canvas><div class="sweep"></div></div></div>
+
+  <section class="hero" aria-labelledby="name">
+    <h1 id="name" aria-label="Gaurav Raj Gurjar"><span class="n1" aria-hidden="true">GAURAV</span><span class="n2" aria-hidden="true"><span>RAJ</span> <span>GURJAR</span></span></h1>
+    <div class="slot" aria-hidden="true"><div class="seat"><img class="poster rim" src="img/hero-rim.webp" alt="" width="2040" height="1530"><img class="poster lit" src="img/hero.webp" alt="" width="2040" height="1530"></div></div>
+    <div class="who">
+      <p class="role">Software engineer</p>
+      <p class="pitch">I design and build complete products: web apps, mobile apps, and the systems behind them.</p>
+      <p class="acts"><a class="btn solid" href="#work"><span class="face">See the work</span></a><a class="btn" href="#contact"><span class="face">Contact</span></a><button class="btn pull-tap needs-js" type="button" aria-pressed="false"><span class="face">Pull the G apart</span></button></p>
+    </div>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="pull needs-js">
+      <label for="pull">Pull the plates apart</label>
+      <input id="pull" type="range" min="0" max="100" value="0" step="1" aria-describedby="pull-help">
+      <span id="pull-help" class="vh">Separates the four plates of the monogram. You can also drag the object.</span>
+    </div>
+  </section>
+
+  <div class="strip">
+    <a class="chip-plate s1" href="#igri"><span class="shot"><img src="img/igri-leaderboard.webp" width="1500" height="850" alt="IGRI leaderboard ranking four sample teams"></span><span class="cap">IGRI Season 2, a tournament platform</span></a>
+    <a class="chip-plate s2" href="#winter-arc"><span class="shot"><img src="img/arc-today-dashboard.webp" width="640" height="1386" alt="Winter Arc today screen, day 38 of 90"></span><span class="cap">Winter Arc, a training app</span></a>
+    <a class="chip-plate s3" href="#medread"><span class="shot"><img src="img/medread-home-dark.webp" width="1800" height="1126" alt="MedRead home page with its upload form"></span><span class="cap">MedRead, a prescription reader</span></a>
+  </div>
+
+  <section class="layers" id="layers" aria-labelledby="layers-h">
+    <div class="layers-pin">
+      <div class="layers-head">
+        <h2 id="layers-h">I make every layer.</h2>
+        <div class="trip needs-js" role="group" aria-label="Follow one saved result through the four plates">
+          <button class="btn small go" type="button"><span class="face">Follow one click</span></button>
+          <button class="btn small step" type="button" data-hop="-1" hidden><span class="face">Back</span></button>
+          <button class="btn small step" type="button" data-hop="1" hidden><span class="face">Next</span></button>
+          <button class="btn small solid" type="button" data-expose="0" hidden><span class="face">Change a result yourself</span></button>
+        </div>
+        <p class="vh trip-say" role="status"></p>
+      </div>
+      <picture class="poster-open" aria-hidden="true"><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset="img/open-phone.webp"><img src="img/open.webp" alt="" loading="lazy"></picture>
+      <svg class="leaders" aria-hidden="true"><polyline/><polyline/><polyline/><polyline/></svg>
+      <ol class="plates">
+        <li>
+          <h3>Interface</h3>
+          <p class="hop" hidden></p>
+          <p><b>Web applications</b> Next.js, React, TypeScript, JavaScript</p>
+          <p><b>Mobile</b> React Native, Expo, offline-first storage</p>
+          <p class="proof">See it in <a href="#igri">IGRI</a> and <a href="#winter-arc">Winter Arc</a></p>
+        </li>
+        <li>
+          <h3>Logic</h3>
+          <p class="hop" hidden></p>
+          <p><b>AI and document processing</b> Google Vision, Gemini, Tesseract</p>
+          <p class="proof">See it in <a href="#medread">MedRead</a> and <a href="#building">GitFlare</a></p>
+        </li>
+        <li>
+          <h3>Data</h3>
+          <p class="hop" hidden></p>
+          <p><b>Data and backends</b> PostgreSQL, Supabase, Prisma, Redis queues, object storage</p>
+          <p class="proof">See it in <a href="#igri">IGRI</a> and <a href="#medread">MedRead</a></p>
+        </li>
+        <li>
+          <h3>Delivery</h3>
+          <p class="hop" hidden></p>
+          <p><b>Quality</b> Automated tests, type checking, CI</p>
+          <p class="proof">See it in <a href="#winter-arc">Winter Arc</a> and <a href="#building">QA Sentinel</a></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<div id="work">
+  <article class="bay igri" id="igri" aria-labelledby="igri-h">
+    <div class="igri-copy">
+      <div>
+        <h2 id="igri-h">IGRI Season 2</h2>
+        <p class="lead">Tournament platform for an Indian GTA V invitational. Teams register, organisers run matches, and the leaderboard is calculated from results.</p>
+      </div>
+      <div class="igri-more">
+        <p>The rules live in the database, so two simultaneous registrations cannot both slip through. Results save as one transaction, and triggers record every admin change.</p>
+        <p class="built">Next.js, Supabase, PostgreSQL. Shown with sample teams.</p>
+        <p class="acts"><button class="btn solid needs-js" type="button" data-later><span class="face">Read the case study</span></button><a class="btn" href="https://igri-five.vercel.app" target="_blank" rel="noopener"><span class="face">Open the live site</span></a></p>
+      </div>
+    </div>
+    <div class="igri-track"><div class="igri-pin">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="deck"><div class="deck-turn">
+        <figure class="plate p-log"><button class="fwd" type="button" aria-pressed="false" aria-label="Bring the activity log forward"><span class="shot"><img src="img/igri-log.webp" width="1640" height="760" loading="lazy" alt="Admin activity log listing who changed which result and when"></span></button><figcaption>The record</figcaption></figure>
+        <figure class="plate p-results"><button class="fwd" type="button" aria-pressed="false" aria-label="Bring the results form forward"><span class="shot"><img src="img/igri-results.webp" width="1640" height="1025" loading="lazy" alt="Admin form where an organiser enters placement and kills for each team"></span></button><figcaption>The control room</figcaption></figure>
+        <figure class="plate p-board">
+          <div class="bed"><div class="lid" data-grab><picture><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset="img/igri-leaderboard-phone.webp" width="780" height="1150"><img src="img/igri-leaderboard.webp" width="1500" height="850" alt="Public leaderboard with four sample teams ranked by points" draggable="false"></picture></div></div>
+          <figcaption>The front</figcaption>
+          <button class="btn lift needs-js" type="button"><span class="face">Lift the screen</span></button>
+        </figure>
+      </div></div>
+      <div class="xbar needs-js" role="group" aria-label="IGRI with its screen lifted">
+        <p data-for="0"><b>Logic.</b> IGRI's own scoring rule, running here on sample data. Change a result and lower the screen to see it.</p>
+        <p data-for="1" hidden><b>Data.</b> Results go in once. The database works out the table and decides who may write to it.</p>
+        <div class="acts"><button class="btn" type="button" data-plate="0"><span class="face">Logic</span></button><button class="btn" type="button" data-plate="1"><span class="face">Data</span></button><button class="btn solid shut" type="button"><span class="face">Put the screen back</span></button></div>
+      </div>
+    </div></div>
+  </article>
+
+  <article class="bay arc" id="winter-arc" aria-labelledby="arc-h">
+    <div class="arc-head">
+      <h2 id="arc-h">Winter Arc</h2>
+      <p class="lead">A 90-day home training app that works offline. It suggests progression and never forces it.</p>
+    </div>
+    <div class="row">
+      <div class="row-turn">
+        <div class="phone"><div class="shot"><img src="img/arc-90-day-map.webp" width="640" height="1386" loading="lazy" alt="Map of ninety days with completed days filled in"></div></div>
+        <div class="phone"><div class="shot"><img src="img/arc-today-dashboard.webp" width="640" height="1386" loading="lazy" alt="Today screen showing day 38 of 90 and the next task"></div></div>
+        <div class="phone mid" data-bar="#bar-arc"><div class="bed"><div class="lid" data-grab><img src="img/arc-day-timeline.webp" width="640" height="1386" loading="lazy" alt="Full day schedule with four of eleven tasks done" draggable="false"></div></div>
+          <button class="btn lift needs-js" type="button"><span class="face">Lift the screen</span></button>
+        </div>
+        <div class="phone"><div class="shot"><video src="/shots/winter-arc/log-set-flow.mp4" poster="img/arc-focus-set-logger.webp" width="780" height="1688" muted loop playsinline preload="none" aria-label="Logging a set, resting, and moving to the next set"></video></div></div>
+        <div class="phone"><div class="shot"><img src="img/arc-rest-timer.webp" width="640" height="1386" loading="lazy" alt="Rest timer counting down from ninety seconds"></div></div>
+      </div>
+    </div>
+    <div class="xbar dock needs-js" id="bar-arc" role="group" aria-label="Winter Arc with its screen lifted"><p data-for="0" class="vh">Four times you set decide the whole day. Every other time is worked out from one of them.</p><button class="btn solid shut" type="button"><span class="face">Put the screen back</span></button></div>
+    <div class="arc-foot">
+      <div class="arc-text">
+        <p>The plan, schedule and progression logic is pure TypeScript with no React or storage imports, covered by 14 tests. Everything stays on the device.</p>
+        <p class="built">React Native, Expo, TypeScript. Shown with sample data.</p>
+        <p class="acts"><button class="btn solid needs-js" type="button" data-later><span class="face">Read the case study</span></button><a class="btn" href="https://github.com/GauravRaj997/winter-arc" target="_blank" rel="noopener"><span class="face">View the source</span></a><button class="btn quiet needs-js" type="button" data-video=".arc video"><span class="face">Pause video</span></button></p>
+      </div>
+      <form class="day needs-js" aria-labelledby="day-h">
+        <h3 id="day-h">Four times set the whole day. Move one.</h3>
+        <div class="day-in">
+          <label>Wake <input type="time" name="wakeTime" value="05:15" required></label>
+          <label>Leave home <input type="time" name="leaveHomeTime" value="08:30" required></label>
+          <label>Back home <input type="time" name="returnHomeTime" value="20:30" required></label>
+          <label>Sleep <input type="time" name="bedTime" value="22:30" required></label>
+        </div>
+        <ol class="day-out"></ol>
+      </form>
+    </div>
+  </article>
+
+  <article class="bay med" id="medread" aria-labelledby="med-h">
+    <div class="med-text">
+      <h2 id="med-h">MedRead</h2>
+      <p class="lead">Turns a photographed prescription into a typed copy, and sends unclear ones to a person.</p>
+    </div>
+    <div class="pass" data-bar="#bar-pass">
+      <div class="bed"><div class="lid">
+        <div class="pass-turn">
+          <div class="pass-plate before"><img src="img/medread-home-dark.webp" width="1800" height="1126" loading="lazy" alt="MedRead home page and upload form in its dark theme"></div>
+          <div class="pass-plate after"><img src="img/medread-home-light.webp" width="1800" height="1126" loading="lazy" alt="The same page in its light theme"></div>
+          <div class="pass-bar" aria-hidden="true"><b><i></i></b></div>
+        </div>
+        <label class="vh" for="pass">Move the light across the MedRead screen</label>
+        <input class="needs-js" id="pass" type="range" min="0" max="100" value="58">
+      </div></div>
+      <button class="btn lift needs-js" type="button"><span class="face">Lift the screen</span></button>
+    </div>
+    <div class="xbar dock needs-js" id="bar-pass" role="group" aria-label="MedRead with its screen lifted"><p data-for="0"><b>Logic.</b> The page only takes the photo in. A queue, a separate worker and a 75% gate do the rest.</p><button class="btn solid shut" type="button"><span class="face">Put the screen back</span></button></div>
+    <div class="phone med-phone" data-bar="#bar-medp">
+      <div class="bed"><div class="lid"><img src="img/medread-phone.webp" width="640" height="1386" loading="lazy" alt="MedRead upload form on a phone" draggable="false"></div></div>
+      <button class="btn lift needs-js" type="button"><span class="face">Lift the screen</span></button>
+    </div>
+    <div class="xbar dock needs-js" id="bar-medp" role="group" aria-label="MedRead on a phone with its screen lifted"><p data-for="0" class="vh">The page only takes the photo in. A queue, a separate worker and a 75% gate do the rest.</p><button class="btn solid shut" type="button"><span class="face">Put the screen back</span></button></div>
+    <div class="med-foot">
+      <div class="med-copy">
+        <p>The public app, the private admin and the worker are separate programs. A reading under 75% confidence is never completed without review.</p>
+        <p class="built">Next.js, BullMQ, Redis, PostgreSQL, Google Vision.</p>
+        <p class="acts"><button class="btn solid needs-js" type="button" data-later><span class="face">Read the case study</span></button><a class="btn" href="https://github.com/GauravRaj997/medread" target="_blank" rel="noopener"><span class="face">View the source</span></a></p>
+      </div>
+      <form class="gate needs-js" aria-labelledby="gate-h">
+        <h3 id="gate-h">Try the review gate</h3>
+        <p class="gate-text">Sample Clinic, Dr Example. Rx Tab Paracetamol, twice a day after food</p>
+        <label for="conf">Reading confidence <output id="conf-out" for="conf">82%</output></label>
+        <input id="conf" type="range" min="50" max="99" value="82">
+        <p class="verdict" role="status"></p>
+        <p class="built">MedRead's own rule, running here on made-up text.</p>
+      </form>
+    </div>
+  </article>
+</div>
+
+<section class="building" id="building" aria-labelledby="building-h">
+  <h2 id="building-h" class="milled"><span>Still on the bench</span><span class="melt" aria-hidden="true">Still on the bench</span></h2>
+  <div class="bench">
+    <article class="job flare">
+      <div class="shot"><video src="/shots/gitflare/hook-analyser.mp4" poster="img/gitflare-poster.webp" width="1280" height="800" muted loop playsinline preload="none" aria-label="Typing hype into GitFlare lowers the score, removing it raises the score"></video><i class="glint" aria-hidden="true"></i></div>
+      <div class="job-text">
+        <h3>GitFlare</h3>
+        <p>Drafts posts, résumé bullets and READMEs from real commits, and marks down buzzwords.</p>
+        <p class="built">In progress. Next.js, Gemini.</p>
+        <p class="acts"><a class="btn" href="https://github.com/GauravRaj997/GitFlare" target="_blank" rel="noopener"><span class="face">View the source</span></a><button class="btn quiet needs-js" type="button" data-video=".flare video"><span class="face">Pause video</span></button></p>
+      </div>
+    </article>
+    <article class="job blank">
+      <svg class="toolpath" viewBox="0 0 520 330" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M28 14H492L506 28V302L492 316H28L14 302V28ZM44 44H476V286H44ZM74 74H446V256H74ZM104 104H416V226H104ZM134 134H386V196H134Z"/></svg>
+      <div class="job-text">
+        <h3>QA Sentinel</h3>
+        <p>Foundations for an independent QA auditor: the record formats, the store and the test apps it will be measured on.</p>
+        <p class="built">In progress. TypeScript, SQLite.</p>
+        <p class="acts"><a class="btn" href="https://github.com/GauravRaj997/qa-sentinel" target="_blank" rel="noopener"><span class="face">View the source</span></a></p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<div class="ivory">
+  <section class="background" id="background" aria-labelledby="bg-h">
+    <h2 id="bg-h">Background</h2>
+    <p class="bg-line">I take a product from the first screen to the database rule that protects it. My code has been on GitHub since 2023.</p>
+    <ul class="facts">
+      <li>Software engineer, full stack</li>
+      <li>MCA, IGNOU, Delhi <span>Master of Computer Applications, Indira Gandhi National Open University, Delhi</span></li>
+    </ul>
+  </section>
+  <section class="contact" id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h">Tell me what you need built.</h2>
+    <p class="acts"><a class="btn solid" href="mailto:gauravrajgurjar38@gmail.com"><span class="face">Write to Gaurav</span></a></p>
+    <ul class="slots">
+      <li class="mail"><a href="mailto:gauravrajgurjar38@gmail.com"><span>Email</span><b>gauravrajgurjar38<wbr>@gmail.com</b></a></li>
+      <li><a href="https://github.com/GauravRaj997" target="_blank" rel="noopener"><span>GitHub</span><b>GauravRaj997</b></a></li>
+      <li><a href="https://www.linkedin.com/in/gauravraj-gurjar/" target="_blank" rel="noopener"><span>LinkedIn</span><b>gauravraj-gurjar</b></a></li>
+      <li class="open"><span>Résumé</span><b>File to add</b></li>
+    </ul>
+  </section>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="set foot-set" aria-hidden="true"><img class="poster" src="img/hero.webp" alt="" loading="lazy" width="2040" height="1530"></div>
+  <p class="foot-name">Gaurav Raj Gurjar</p>
+  <p class="foot-role">Software engineer. Web apps, mobile apps, and the systems behind them.</p>
+  <nav aria-label="Footer"><a href="#layers">Layers</a><a href="#work">Work</a><a href="#building">Building</a><a href="#background">Background</a><a href="#contact">Contact</a></nav>
+  <ul class="foot-links"><li><a href="https://github.com/GauravRaj997" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://www.linkedin.com/in/gauravraj-gurjar/" target="_blank" rel="noopener">LinkedIn</a></li><li>Résumé, file to add</li><li><a href="#top">Back to top</a></li></ul>
+</footer>
+
+<div class="notice" role="status" aria-live="polite"></div>
+
+<script src="/vendor/gsap/dist/gsap.min.js" defer></script>
+<script src="/vendor/gsap/dist/ScrollTrigger.min.js" defer></script>
+<script src="/vendor/gsap/dist/SplitText.min.js" defer></script>
+<script src="/vendor/lenis/dist/lenis.min.js" defer></script>
+<script src="main.js" type="module"></script>
+</body>
+</html>
