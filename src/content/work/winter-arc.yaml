@@ -1,0 +1,84 @@
+name: Winter Arc
+order: 2
+pitch: A phone app that turns a 90-day home fitness plan into one checklist for today and a workout that guides you set by set.
+kind: Mobile app
+stack: [React Native, Expo, TypeScript, AsyncStorage]
+source: https://github.com/GauravRaj997/winter-arc
+availability: The source is public. There is no store release or hosted version yet.
+
+problem: >-
+  A 90-day plan is easy to write and hard to follow on a day that starts at five and ends at the office. A long document does not
+  help at 6 am. You need to know what to do next, and what you lifted last time.
+solution: >-
+  You give the app four times: when you wake, leave home, get back and sleep. It builds the day around them and shows the next
+  thing to do. In a workout it shows one set at a time, starts the rest timer, and suggests a target from your last session. A
+  low-energy day has a shorter list, so a bad day does not have to be an empty one.
+contribution: >-
+  I built all of it: the plan and its rules, the screens, the storage on the phone, the tests and the documentation.
+
+layers:
+  interface: Four screens sized for a phone. Setup, today, workout and settings.
+  logic: Four times generate the day. The last session generates the next suggestion. None of it depends on the screens.
+  data: Everything stays on the device. There is no account and no server.
+  delivery: One Expo project for Android, iOS and web, with a build profile for an Android install file.
+
+challenges:
+  - title: A bedtime after midnight
+    body: >-
+      Sort a day by the clock and a 00:15 bedtime becomes the first thing you do. I sort by time since waking instead, so sleep
+      stays last whatever the hour. It is one line, and it has a test.
+  - title: Editing today without losing last time
+    body: >-
+      The app shows what you did last time next to what you are doing now. If it kept only the latest result, correcting today's
+      workout would replace the session you are comparing with. So it keeps two results for each exercise and picks the one from
+      before today.
+  - title: Not everyone owns a chair and a backpack
+    body: >-
+      Each exercise says what it needs. If you do not have it, the app swaps in one that works without it and makes sure the same
+      exercise does not appear twice.
+
+decisions:
+  - title: Four times instead of a schedule editor
+    body: >-
+      When office hours change, you change one time and the day moves with it. The cost is control: you cannot drag lunch to
+      wherever you like.
+  - title: Suggest, never apply
+    body: >-
+      After a good session the app may suggest one more rep, a little weight or a harder version. It does not change the plan by
+      itself, because it cannot know that your shoulder hurts.
+  - title: Offline, on the device
+    body: >-
+      The app needs no connection, and training data stays with the person it belongs to. The cost is real: no backup and no sync,
+      so a lost phone is a lost history.
+  - title: Rules kept apart from the screens
+    body: >-
+      The plan, schedule and progression are plain functions that know nothing about the interface or storage. The tests run on
+      Node alone and finish in under a second.
+
+outcome:
+  - All 14 unit tests pass, run again on 25 December 2026 at commit eb61215.
+  - The type check is clean, and the web and Android bundles export, checked on 24 December 2026.
+  - In a browser at phone size, setup and a full workout of 18 sets were completed and saved.
+
+limits:
+  - The checks above ran in a browser, not on a phone or in a simulator.
+  - There is no backup or sync between devices.
+  - It holds one plan, for home workouts and a vegetarian diet. It is a training diary, not medical advice.
+  - The screens themselves have no automated tests.
+
+cover:
+  src: ../../../assets/shots/winter-arc/today-dashboard.webp
+  alt: Winter Arc's today screen on day 38 of 90. Lunch is next in 18 minutes, with progress rings for training, food, sleep and movement.
+shots:
+  - src: ../../../assets/shots/winter-arc/day-timeline.webp
+    alt: A full day from waking at 5:15 am to sleep at 10:30 pm, with 4 of 11 tasks done.
+    caption: The day, built from four times. Demo data.
+  - src: ../../../assets/shots/winter-arc/focus-set-logger.webp
+    alt: Backpack row, set 2 of 3, with 10 reps entered. Last time was 10, 10, 10 and the suggestion is 11, 10, 11.
+    caption: One set at a time, with last time and a suggestion. Demo data.
+  - src: ../../../assets/shots/winter-arc/rest-timer.webp
+    alt: Rest timer showing 1 minute 21 seconds left of 1 minute 30, with the next set below.
+    caption: The rest timer starts when a set is logged. Demo data.
+  - src: ../../../assets/shots/winter-arc/90-day-map.webp
+    alt: A grid of 90 squares in three phases. Most of the first 37 are filled, a few are pale and two are empty.
+    caption: The 90 days so far. A partly finished day is shown softly, not as a failure. Demo data.

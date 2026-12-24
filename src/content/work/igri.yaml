@@ -1,0 +1,89 @@
+name: IGRI Season 2
+order: 1
+pitch: A tournament website where teams sign up, organisers enter match results, and the leaderboard works itself out.
+kind: Web app
+stack: [Next.js, React, JavaScript, Supabase, PostgreSQL, Vercel]
+live: https://igri-five.vercel.app
+availability: The site is live. The source is private.
+
+problem: >-
+  A tournament has a lot of moving parts: sign-ups, squads, stages, a match schedule, and standings that change after every
+  match. If the standings are typed in by hand, one wrong sum puts the wrong team through.
+solution: >-
+  Teams register on the site and an organiser approves them. After a match, the organiser enters each team's place and kills on
+  one screen and saves. The site works out points, order and ties, and moves the top teams to the next stage when asked.
+  Visitors get the schedule, team pages, match results and a leaderboard for each stage.
+contribution: >-
+  I built all of it: the public site, the organiser's panel, the scoring and registration rules, the database and the deployment.
+
+layers:
+  interface: Public pages for the schedule, teams, results and leaderboard, and a separate panel where organisers run the event.
+  logic: Points come from place and kills. Ties go to most kills, then best finish, then the last match.
+  data: A Postgres database holds teams, stages, matches and results, decides who may change them, and logs what changed.
+  delivery: Next.js on Vercel. Public pages are kept ready and refreshed after each save.
+
+challenges:
+  - title: Two teams that finish level
+    body: >-
+      Equal points are normal in this format, so the order needs a rule everyone can check. I used four steps: points, kills, best
+      finish, then points in the last match. The same order ranks the leaderboard and picks the teams that go through, and it is
+      printed under the table.
+  - title: Two teams swapping places
+    body: >-
+      No two teams may hold the same place in a match, and the database enforces that. It made a simple correction awkward: when an
+      organiser swaps first and second, saving the teams one at a time breaks the rule halfway. So the old results for the match
+      are removed and the new ones written as one step. Either the whole correction lands or none of it does.
+  - title: Two people registering at the same moment
+    body: >-
+      Checking that a team name is free and then saving it leaves a gap between the two. The check stays, because it gives a clear
+      message, but the database also refuses the second copy. Whoever loses that race is told what happened.
+
+decisions:
+  - title: The leaderboard is never stored
+    body: >-
+      Points are worked out from the match results each time the standings are read, so correcting a result corrects the table.
+      There is no second copy to forget. The cost is more work per read, which is fine for a tournament and which caching covers.
+  - title: A doubtful save is refused, not repaired
+    body: >-
+      If two teams are given the same place, nothing is saved and the organiser is told why. The site could guess, but only the
+      organiser knows which entry is wrong. The cost is that the match has to be entered again.
+  - title: The database keeps the activity log
+    body: >-
+      Changes to teams, matches, results and settings are recorded by the database itself, with who made them and the old and new
+      values. A new screen cannot forget to log. The cost is that one correction can fill several lines, because it records rows,
+      not intentions.
+  - title: Refresh on save instead of pushing updates
+    body: >-
+      A save refreshes the public pages, and they also renew themselves about once a minute while people visit. Someone with the
+      page already open has to reload. I took that over a live connection for every viewer, because standings change after a match,
+      not every second.
+
+outcome:
+  - Live on Vercel. On 25 December 2026 all six public pages loaded, and the organiser's panel sent a signed-out visitor to the login page.
+  - A production build passes from a clean install, checked on 24 December 2026.
+  - All nine database updates ran on an in-memory Postgres, and ten checks passed, covering scoring, swapped places, closed registration, duplicate teams, access rules and the activity log. Sign-in and file storage were stand-ins in that run.
+
+limits:
+  - The live site has no season in it yet, so its pages show placeholders. The screenshots use sample teams.
+  - There are no automated tests in the project yet. Each push only checks that the site builds.
+  - It does not send confirmation emails or export registrations.
+
+cover:
+  src: ../../../assets/shots/igri/leaderboard.webp
+  alt: IGRI leaderboard with four sample teams. Team Bravo leads with 47 points, and Delta is above Charlie on the same 25 points.
+shots:
+  - src: ../../../assets/shots/igri/admin-enter-results.webp
+    alt: The organiser's panel with place and kills filled in for four sample teams in match 1, above a Save results button.
+    caption: One match, entered and saved in one go. Sample data.
+  - src: ../../../assets/shots/igri/match-results.webp
+    alt: Results of match 1. Bravo 22 points, Alpha 21, Charlie 15, Delta 11.
+    caption: The same match as visitors see it, with the points worked out. Sample data.
+  - src: ../../../assets/shots/igri/admin-activity-log.webp
+    alt: Activity log listing when each change was made, by whom, and what it was, such as a result added or deleted.
+    caption: Who changed what, recorded by the database. Sample data.
+  - src: ../../../assets/shots/igri/rules-scoring.webp
+    alt: The public page that explains the format and the scoring.
+    caption: The scoring rules, public for every team. Sample data.
+  - src: ../../../assets/shots/igri/mobile-leaderboard.webp
+    alt: The leaderboard on a phone, with a button for each stage above the table.
+    caption: The leaderboard on a phone. Sample data.

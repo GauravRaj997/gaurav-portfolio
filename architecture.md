@@ -47,6 +47,7 @@ If B or C is chosen, three.js goes away. B's rooms are CSS 3D and C's drawings a
 src/
   content/work/*.yaml     case studies; the schema is src/content.config.ts
   lib/contact.ts          zod schema shared by form and endpoint
+  lib/send-contact.ts     the endpoint's steps, with fetch and settings passed in so tests never send anything
   mechanisms/             rules ported from the projects, each naming its source file and commit
   motion/                 setup (GSAP, Lenis, reduced motion), one module per scene
   object/                 three.js scene, plates, lighting; exports mount, setSpread, destroy

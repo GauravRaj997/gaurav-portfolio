@@ -1,0 +1,83 @@
+name: MedRead
+order: 4
+pitch: Upload a photo of a prescription and get a typed copy, with anything unclear sent to a person to check.
+kind: Web app
+stack: [Next.js, TypeScript, PostgreSQL, Prisma, Redis, BullMQ, S3 storage, Google Cloud Vision]
+source: https://github.com/GauravRaj997/medread
+availability: The source is public. There is no live version.
+
+problem: >-
+  Handwritten prescriptions are hard to read, and a wrong guess about a medicine is worse than no answer. A tool that reads them
+  has to be as clear about what it could not read as about what it could.
+solution: >-
+  You upload a photo and get a page with the doctor, the clinic and the medicines it found, next to the raw text. Before anything
+  counts as finished, it passes three checks: is there readable text, does it look like a prescription, and is the reading
+  confident enough. If one fails, it goes to a reviewer and no download is made.
+contribution: >-
+  I built all of it: the public site, the separate reviewer's app, the background worker that does the reading, and the database.
+
+layers:
+  interface: A public site to upload and read the result, and a separate app where a reviewer handles flagged uploads.
+  logic: Three checks in order. Fail one and the result goes to a person, with the reason attached.
+  data: Results in Postgres, files in private storage. Both are set to be deleted after 24 hours.
+  delivery: Two web apps and a background worker in one repository, joined by a job queue.
+
+challenges:
+  - title: Reading takes longer than a page should wait
+    body: >-
+      The upload is stored and put in a queue, and the visitor goes straight to a result page that checks for news. The worker does
+      the slow part on its own. The cost is more to run: a queue and a second process.
+  - title: Deleting medical files properly
+    body: >-
+      Each result has a file and a database record. If the record goes first and deleting the file then fails, nobody knows the file
+      is still there. So the file goes first and the record stays until that works, which means the next clean-up tries again.
+  - title: Readers that are not equally good
+    body: >-
+      The worker can use Google's service, a model running locally, or a basic open-source reader as the last resort. The last one
+      gets a fixed low score, below the pass mark, so its results always go to a person.
+
+decisions:
+  - title: Unsure means a person looks
+    body: >-
+      Below 75 percent confidence a result is marked for review and gets no PDF or image to download. Some good readings will wait
+      for no reason. I prefer that to a tidy document with a wrong medicine in it.
+  - title: Show the raw text when a name does not match
+    body: >-
+      Medicine names are compared with a known list. If nothing is close enough, the page shows what was read instead of the nearest
+      guess. It looks less polished and says more.
+  - title: No accounts
+    body: >-
+      Each result has a private link that expires after 24 hours. Nobody has to sign up to read a prescription. The cost is that the
+      link is the only key, so it should be shared with care.
+  - title: The reviewer's app is separate
+    body: >-
+      Reviewing runs as its own application with its own login, so the public site contains no reviewer pages. The cost is a second
+      app to deploy.
+
+outcome:
+  - The whole repository installs and builds, and the linter passes, checked on 24 December 2026 at commit d495a9d.
+  - The public site ran from a production build with nothing connected behind it. That is where these screenshots come from.
+  - The full path, from upload to typed copy, has not been verified. It needs a database, a queue, file storage and a reading service connected together.
+
+limits:
+  - It is not for clinical use. Every detail needs checking with a doctor or pharmacist.
+  - I have not measured how accurate the reading is.
+  - The medicine list is short, about 50 names.
+  - The upload form accepts PDFs, but the worker does not handle them yet. Photos are the intended input.
+  - The confidence check covers the page as a whole, not each medicine.
+  - When a reviewer approves a flagged result, the download is still not made.
+  - There are no automated tests yet.
+
+cover:
+  src: ../../../assets/shots/medread/home-light.webp
+  alt: MedRead's home page with the heading "Handwriting, made a little less mysterious" beside a form for uploading a prescription.
+shots:
+  - src: ../../../assets/shots/medread/how-it-works.webp
+    alt: Three steps. Upload a clear image, let MedRead organise it, review before you act.
+    caption: The three steps, as the site explains them.
+  - src: ../../../assets/shots/medread/home-dark.webp
+    alt: The same home page in the dark theme.
+    caption: The dark theme.
+  - src: ../../../assets/shots/medread/mobile-upload.webp
+    alt: The upload form on a phone, with a box to tick that says the result is not medical advice.
+    caption: On a phone. The upload stays locked until you accept that this is not medical advice.
