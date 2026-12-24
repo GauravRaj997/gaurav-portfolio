@@ -13,11 +13,11 @@ Status: V2, approved 2026-12-25. The prototypes are `concepts/` (V2) and `previe
 | Smooth scroll | Lenis, mouse and trackpad devices only | Keeps scrubbed scenes even. Phones scroll natively |
 | 3D | three.js, one scene, loaded after first paint | The signature object |
 | Page transitions | Native cross-document view transitions, progressive | No client router. Unsupported browsers get a normal page load |
-| Content | Astro content collections, MDX with a zod schema | A missing case-study section fails the build |
+| Content | Astro content collections, one YAML file per project with a zod schema | Every section is a required field, so a missing one fails the build. No MDX dependency |
 | Email | Resend over `fetch` | One HTTP call, no SDK |
 | Validation | zod, one schema shared by browser and server | |
 | Tests | Vitest, Playwright, axe | |
-| Hosting | Vercel | Already used for IGRI |
+| Hosting | Vercel | Already used for IGRI. `npm run build:local` builds the same site for a local Node server, so the endpoint can be tested on a production build |
 
 **Astro over Next.js:** Gaurav's projects already show Next.js. Here React would add weight without doing anything. If he would rather
 maintain Next.js, the scenes are plain modules and move over with little change.
@@ -45,7 +45,7 @@ If B or C is chosen, three.js goes away. B's rooms are CSS 3D and C's drawings a
 
 ```
 src/
-  content/work/*.mdx      case studies, with a typed list of layers for the structure view
+  content/work/*.yaml     case studies; the schema is src/content.config.ts
   lib/contact.ts          zod schema shared by form and endpoint
   mechanisms/             rules ported from the projects, each naming its source file and commit
   motion/                 setup (GSAP, Lenis, reduced motion), one module per scene

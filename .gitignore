@@ -6,3 +6,15 @@ node_modules/
 
 # Screenshots of other people's websites, internal research only
 docs/reference-board/img/
+
+# Build output and local settings
+dist/
+.astro/
+.vercel/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.playwright-mcp/
+.DS_Store
