@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preload" href="fonts/redaction.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"><link rel="icon" href="data:,"><title>Gaurav Raj Gurjar, software engineer</title></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top" data-top></header>
+<main id="main">
+<section class="wrap opening">
+  <div class="seal head-seal" id="head-seal"></div>
+  <h1>I write software that stops instead of guessing.</h1>
+  <p class="intro">I’m Gaurav, a software engineer working mostly in TypeScript. Below are five claims about my work, each sealed with a hash of its own words. Change one and see what happens.</p>
+</section>
+<section class="wrap" aria-labelledby="claims-h">
+  <div class="claims-head"><h2 id="claims-h">Five claims, open to tampering</h2><p class="verdict" id="verdict" role="status"></p></div>
+  <ol class="claims" id="claims"></ol>
+  <p class="claims-foot small soft">The large seal above is computed from all five lines together, so any change reaches it. This catches a line altered after it was sealed. It does not prove a line is true, which is why each one links to its source, and it would not catch someone who rewrote every line and every hash.</p>
+</section>
+
+<div id="work">
+<section class="job flood j-sentinel" aria-labelledby="w1"><div class="wrap">
+  <div><h2 class="name" id="w1">QA Sentinel</h2>
+    <p class="lede">The tool that wrote a feature should not be the one that says it works. This is the groundwork for an independent auditor: strict record formats, storage that exposes tampering, and two deliberately broken apps to test it on.</p>
+    <div class="acts"><a class="btn" href="qa-sentinel.html">Read the case study</a><a href="https://github.com/GauravRaj997/qa-sentinel">Source on GitHub</a></div></div>
+  <div><div class="mutants" id="mutants" role="img" aria-label="213 marks: 201 faults caught, 9 judged harmless, 3 real gaps in the tests"></div>
+    <p class="small">I planted 213 faults in the test shop to test the tests. 201 were caught. Of the 12 that got through, 9 (open squares) changed nothing a test could see. The 3 solid blocks were real gaps, now closed.</p></div>
+</div></section>
+
+<section class="job wrap j-winter" id="winter" aria-labelledby="w2">
+  <div class="text"><h2 class="name" id="w2">Winter Arc</h2>
+    <p class="lede">A 90-day home training app for people with long office days. You set four times and it works out the rest, so a late train changes the plan instead of ending it. Move a slider to rebuild the day.</p></div>
+  <div class="knobs">
+    <div class="knob"><label for="leave">Leave home at <output id="leave-o" for="leave"></output></label><input id="leave" type="range" min="450" max="630" step="15" value="510"></div>
+    <div class="knob"><label for="back">Back home at <output id="back-o" for="back"></output></label><input id="back" type="range" min="1020" max="1260" step="15" value="1230"></div>
+  </div>
+  <ol class="day" id="day" aria-label="The generated day"></ol>
+  <div class="acts"><a class="btn" href="https://github.com/GauravRaj997/winter-arc">Source on GitHub</a><p class="small soft">This is the app’s own schedule function. Its 14 logic tests pass; the screens are not tested.</p></div>
+</section>
+
+<section class="job wrap j-igri" id="igri" aria-labelledby="w3"><div class="grid">
+  <figure><img src="img/igri-home.jpg" width="1280" height="800" alt="The IGRI Season 2 home page: a black rocket logo, an empty countdown and a red Register your team button" loading="lazy"><figcaption class="small">The live site on 24 December 2026, before any event details were entered</figcaption></figure>
+  <div><h2 class="name" id="w3">IGRI Season 2</h2>
+    <p class="lede">A tournament site and admin panel for an Indian GTA V invitational. My first version looked for a duplicate team name, then saved. Two people pressing the button together could both get through.</p>
+    <p class="lede">So I moved the rule into Postgres. Now the second one is refused there, and gets a sentence explaining why.</p>
+    <div class="acts"><a class="btn" href="https://igri-five.vercel.app">Open the live site</a><p class="small soft">The source is private. It has no automated tests yet.</p></div></div>
+</div></section>
+
+<section class="job wrap j-medread" id="medread" aria-labelledby="w4">
+  <h2 class="name" id="w4">MedRead</h2>
+  <p class="lede">It reads photographed prescriptions. A confident wrong answer could hurt someone, so every reading passes three checks, and anything doubtful goes to a person. Pick a page and set how sure the reader is.</p>
+  <div class="gates">
+    <div><fieldset><legend class="vh">Sample page</legend><div class="pick" id="pick"></div></fieldset>
+      <p class="sample" id="sample" style="margin-top:1rem"></p>
+      <div class="knob" style="margin-top:1.25rem;max-width:none"><label for="conf">Reader’s confidence <output id="conf-o" for="conf"></output></label><input id="conf" type="range" min="0" max="100" value="91">
+      <div class="scale small soft" aria-hidden="true"><span style="--at:calc(.5rem + .45*(100% - 1rem))">0.45, the most Tesseract may claim</span><span style="--at:calc(.5rem + .75*(100% - 1rem));padding-top:1.9rem">0.75, needed to finish</span></div></div></div>
+    <div><ol class="track" id="track"><li>Is there readable text?</li><li>Does it look like a prescription?</li><li>Is the reader at least 75% sure?</li></ol><p class="outcome" id="outcome" role="status"></p>
+    <div class="acts"><a class="btn" href="https://github.com/GauravRaj997/medread">Source on GitHub</a><p class="small soft">Sample text is invented. The checks are the project’s own. It has no automated tests, and its accuracy has not been measured.</p></div></div>
+  </div>
+</section>
+</div>
+
+<section class="how" id="how"><div class="wrap"><h2>How I work</h2><div class="rows">
+  <div><h3>Put the rule where it cannot be skipped</h3><p>A check in a form can be bypassed. A constraint in the database cannot. IGRI’s rules, permissions and change log all live in Postgres.</p></div>
+  <div><h3>Keep the thinking apart from the screen</h3><p>Winter Arc’s plan, schedule and progress logic import nothing from React or storage. That is why the same code could run on this page.</p></div>
+  <div><h3>Write down what does not work</h3><p>QA Sentinel’s own report lists the attacks it misses, the platforms I have not tried and two timing tests that each failed once for reasons I never found.</p></div>
+</div></div></section>
+<section class="invite wrap"><p class="big">Found a claim that doesn’t hold? I’d like to know.</p><div class="acts"><a class="btn" href="contact.html">Write to me</a></div></section>
+</main><footer><div class="wrap small"><p>Set in Redaction, Archivo and Commit Mono, all under the SIL Open Font License.</p><p><a href="https://github.com/GauravRaj997">github.com/GauravRaj997</a></p></div></footer>
+<script type="module" src="shared.js"></script><script type="module" src="home.js"></script></body></html>

@@ -1,0 +1,13 @@
+import { mount } from './seal.js';
+import { projectSeals } from './data.js';
+const links = [['index.html#work', 'Work'], ['index.html#how', 'How I work'], ['contact.html', 'Contact']];
+const here = location.pathname.split('/').pop() || 'index.html';
+const li = links.map(([h, t]) => `<li><a href="${h}"${h === here ? ' aria-current="page"' : ''}>${t}</a></li>`).join('');
+const projects = [['sentinel', 'QA Sentinel', 'qa-sentinel.html'], ['winter', 'Winter Arc', 'index.html#winter'], ['igri', 'IGRI Season 2', 'index.html#igri'], ['medread', 'MedRead', 'index.html#medread']];
+document.querySelector('[data-top]').innerHTML = `<a class="me" href="index.html">Gaurav Raj Gurjar</a><nav aria-label="Main"><ul>${li}</ul></nav><button class="plain menu-btn" aria-haspopup="dialog">Menu</button>`;
+document.body.insertAdjacentHTML('beforeend', `<dialog class="menu" aria-label="Menu"><div class="top"><a class="me" href="index.html">Gaurav Raj Gurjar</a><button class="plain" style="font-weight:550;text-decoration:none">Close</button></div><ul class="big">${li}</ul><ul class="projects">${projects.map(([k, n, h]) => `<li><a href="${h}"><span class="seal" data-seal="${k}" data-density=".4"></span>${n}</a></li>`).join('')}</ul></dialog>`);
+const menu = document.querySelector('dialog.menu');
+document.querySelector('.menu-btn').onclick = () => menu.showModal();
+menu.querySelector('button').onclick = () => menu.close();
+menu.addEventListener('click', (e) => { if (e.target.closest('a')) menu.close(); });
+for (const h of document.querySelectorAll('[data-seal]')) mount(h, projectSeals[h.dataset.seal], { density: +(h.dataset.density ?? 1) });

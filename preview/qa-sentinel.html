@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preload" href="fonts/redaction.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"><link rel="icon" href="data:,"><title>QA Sentinel, a case study by Gaurav Raj Gurjar</title></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="flood" style="--plate:var(--sentinel)"><header class="wrap top" data-top></header></div>
+<main id="main"><div class="case-head flood">
+<div class="wrap body"><div><h1>QA Sentinel</h1><p class="lede">An independent auditor for software, built so that its own records can be checked. So far it is the foundation: it cannot audit an application yet.</p></div><div class="seal" data-seal="sentinel"></div></div></div>
+<dl class="wrap facts"><div><dt>My part</dt><dd>Sole committer, 32 commits</dd></div><div><dt>When</dt><dd>16 November to 24 December 2026</dd></div><div><dt>Built with</dt><dd>TypeScript, SQLite, zod, Vitest, Python</dd></div><div><dt>Source</dt><dd><a href="https://github.com/GauravRaj997/qa-sentinel">GitHub, public</a></dd></div><div><dt>Live demo</dt><dd>None. The storage check runs below.</dd></div></dl>
+
+<section class="wrap sect"><h2>The problem</h2><div class="stack"><p>When an assistant writes a feature and then reports that all tests pass, it is grading its own homework. I wanted a second opinion that does not care who built the thing, and that separates what it proved from what it suspects and what it never checked.</p><p>That only works if the auditor’s own records can be trusted. So I started there.</p></div></section>
+
+<section class="wrap sect"><h2>Try to fool it</h2><div class="stack"><p>Every policy decision is stored with a hash of itself. My first design also linked each record to the one before it in the same run. That left a hole: delete the last record of a run and nothing noticed. So every row now also links to the previous row of the whole table.</p></div>
+<div class="lab wide"><fieldset><legend><h3 style="margin-bottom:.9rem">Choose an attack on these four records</h3></legend><div class="pick" id="attacks"></div></fieldset>
+<div class="rows" id="recs"></div><p class="report" id="report" role="status"></p><p class="small soft" id="why" style="min-height:3em"></p></div></section>
+
+<section class="wrap sect"><h2>Architecture</h2><div class="stack"><p>Thirteen packages are planned and two exist. The import rules for all thirteen are already enforced: a checker reads every import with TypeScript’s own scanner, and a forbidden one fails the tests. Select a package to see what it may use.</p>
+<div class="pkgs" id="pkgs"></div><p class="explain" id="explain" role="status"></p><p class="small soft">Filled: built. Dashed: specified only.</p></div></section>
+
+<section class="wrap sect"><h2>Decisions and what they cost</h2><ul class="bul">
+<li>SQLite over a server. One file, readable with ordinary tools. The cost is a single writer at a time.</li>
+<li>Append-only by trigger. Updates and deletes are refused by the database. Anyone who can drop the triggers can still tamper, so detection matters more than prevention.</li>
+<li>Refuse to continue over damage. If the last row is missing, the next append fails. Linking over the gap would have hidden it for good.</li>
+<li>Migrations carry a checksum. A migration edited after it ran stops the store from opening.</li>
+<li>No AI package anywhere in it, enforced by the same checker. A model may never decide whether a test passed.</li></ul></section>
+
+<section class="wrap sect"><h2>Testing</h2><div class="stack"><p>1,164 tests in 41 files pass. That was re-run from a clean copy on 24 December 2026, on Node 24.21 and an Apple silicon Mac. Two small apps, one in Node and one in Python, carry 21 deliberate defects between them for the auditor to find later.</p><p>I also tested the tests. Of 213 faults planted in the first app, 201 were caught the first time. Three of the twelve survivors were real gaps: a timer that could stay armed, an unnamed query accepted beside a named one, and an extension field mistaken for a stored query. The mutation figures come from my own report and have not been repeated by anyone else.</p></div></section>
+
+<section class="wrap sect"><h2>What it does not do</h2><ul class="bul">
+<li>It cannot audit an application. There is no runner, no network guard and no command line yet.</li>
+<li>Five named acceptance criteria are unpassed, and the first release is blocked until they pass.</li>
+<li>It does not detect someone who rewrites every record, hash, link and counter consistently.</li>
+<li>Linux and Windows are untested, and there is no automated build.</li>
+<li>Two timing tests each failed once on a busy machine. I did not find the cause.</li></ul></section>
+<nav class="next flood" aria-label="Next project"><div class="wrap"><a href="index.html#winter"><span class="seal" data-seal="winter" data-density=".7" style="--plate:var(--stock)"></span><span><span class="nm">Winter Arc</span><br><span class="lede">Next: a training plan that rebuilds itself around your day</span></span></a></div></nav>
+</main><footer><div class="wrap small"><p>Set in Redaction, Archivo and Commit Mono, all under the SIL Open Font License.</p><p><a href="https://github.com/GauravRaj997">github.com/GauravRaj997</a></p></div></footer>
+<script type="module" src="shared.js"></script><script type="module" src="case.js"></script></body></html>
