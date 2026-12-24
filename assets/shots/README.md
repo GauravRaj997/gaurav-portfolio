@@ -66,3 +66,24 @@ The repository is private: these need his permission before they are published.
 | `admin-dashboard.webp`, `admin-enter-results.webp`, `admin-activity-log.webp` | organiser's panel |
 | `mobile-home.webp`, `mobile-leaderboard.webp` | phone layout |
 | `home-desktop.webp`, `home-mobile.webp` | live site on 2026-12-24, empty state. Not for use |
+
+## gategard
+
+Captured 2026-12-25 from commit `b8a8012` (private repository), unmodified source and a local build of its interface, running on `localhost`. 1440x900 at 2x, saved 2200 px wide.
+
+**No camera, person, photo or real place is involved.** The "camera" is a four-second video file of a scene drawn in code, labelled "Drawn test scene, no camera" in the picture itself. "LIVE" is the app's own badge.
+
+**The detections are simulated.** No detection model ran. Labels, confidence and boxes were sent to the app's own frame-processing API, 42 in all. Its tracking, zones, rules, decisions, events and saved pictures are the real code. The door and alarm are simulated by the app.
+
+- Sample setup through the API: one camera, three zones, four rules. The other three rules ship with the product.
+- The recognition gallery was empty. The database started empty, so the 58 events are 42 decisions and 16 zone entries and exits.
+- "DEGRADED" is the app's own warning: the disk was over 95 percent full. "Voice Alert: OFF" was switched off for the capture.
+- "No target history recorded yet" on the dashboard is a gap in the product: the server does not send that list. "33 evaluations" leaves out the unknown and low-confidence decisions.
+
+| File | Shows |
+|---|---|
+| `gategard/live-view.webp` | Drawn gate with three zones, a bicycle denied on the walkway, event feed |
+| `gategard/rules.webp` | Seven rules by priority, with an allow and a deny for bicycles tied at 8 |
+| `gategard/events.webp` | Event history with allowed, denied, monitor and low-confidence decisions |
+| `gategard/event-detail.webp` | One denied event with its saved picture, zone, confidence and rule |
+| `gategard/dashboard.webp` | Counts, camera preview and decision breakdown |
