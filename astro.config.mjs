@@ -8,7 +8,7 @@ const secret = () => envField.string({ context: 'server', access: 'secret', opti
 // Canonical links, share pictures, the sitemap and robots.txt need the real address: PUBLIC_SITE_URL, or else the production domain
 // Vercel gives every build (without https://). Only a build on this computer may fall back to localhost.
 const { PUBLIC_SITE_URL, VERCEL_PROJECT_PRODUCTION_URL, VERCEL } = process.env;
-const site = PUBLIC_SITE_URL || (VERCEL_PROJECT_PRODUCTION_URL && `https://${VERCEL_PROJECT_PRODUCTION_URL}`) || (VERCEL ? '' : 'http://localhost:4331');
+const site = PUBLIC_SITE_URL || (VERCEL_PROJECT_PRODUCTION_URL && `https://${VERCEL_PROJECT_PRODUCTION_URL}`) || (VERCEL ? '' : 'http://localhost:4351');
 if (!site) throw new Error('The site has no public address. Set PUBLIC_SITE_URL in the Vercel project, for example https://example.com, or turn on "Automatically expose System Environment Variables".');
 
 export default defineConfig({

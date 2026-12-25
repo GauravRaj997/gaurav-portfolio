@@ -139,5 +139,7 @@ export function glass(wiped: boolean): Glass {
         gl_FragColor = vec4(totalSpecular + edge * (1. - smoothstep(.9, 1., wake)), (1. - passed) * .9);` : `
         gl_FragColor = vec4(totalSpecular, sleep);`);
   };
+  // three.js tells programs apart by the text of the function above, which is the same for both kinds.
+  material.customProgramCacheKey = () => (wiped ? 'awake' : 'asleep');
   return { material, sleep, wake };
 }

@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 // Tests run on the production build, because `astro dev` sends no Content Security Policy. Two builds: the site as it is, and one with
 // Cloudflare's published test key, because the contact form exists only when a key was set at build time.
-const PORT = process.env['PORT'] ?? '4331', FORM_PORT = '4333', FORM = 'node_modules/.cache/site-with-form';
+const PORT = process.env['PORT'] ?? '4351', FORM_PORT = '4353', FORM = 'node_modules/.cache/site-with-form';
 const TEST_KEY = '1x00000000000000000000AA';
 const serve = (entry: string, port: string) => `HOST=127.0.0.1 PORT=${port} node ${entry}/server/entry.mjs`;
 

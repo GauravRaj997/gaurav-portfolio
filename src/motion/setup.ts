@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { type Mode, modeFrom, QUERY } from './mode';
-import { arrivals, smoothWheel } from './scroll';
+import { arrivals } from './scroll';
 
 export interface SceneContext { mode: Mode; /** Aborted when the scene has to go: pass it to every listener. */ signal: AbortSignal }
 /** Tweens, triggers and split text made while it runs are reverted for it. Anything else it undoes through `signal`. */
@@ -19,7 +19,6 @@ export async function run(scenes: readonly Scene[]): Promise<void> {
   gsap.matchMedia().add({ ...QUERY }, ({ conditions = {} }) => {
     const mode = modeFrom(conditions), scene = new AbortController(), { signal } = scene;
     arrivals.length = 0;
-    if (mode.smooth) void smoothWheel(signal);
     // One broken scene must not take the menu and everything below it along. The error is still reported.
     for (const start of scenes) try { start({ mode, signal }); } catch (e) { reportError(e); }
     document.documentElement.classList.add('run');

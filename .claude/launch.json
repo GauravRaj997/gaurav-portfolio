@@ -24,7 +24,7 @@
         "run",
         "start:local"
       ],
-      "port": 4331
+      "port": 4351
     }
   ]
 }

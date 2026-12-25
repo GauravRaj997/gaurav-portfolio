@@ -1,0 +1,74 @@
+---
+import '~/styles/stage.css';
+import '~/styles/board.css';
+import { Image } from 'astro:assets';
+import apart from '~/assets/stills/apart.webp';
+import apartTall from '~/assets/stills/apart-tall.webp';
+import letter from '~/assets/stills/letter.webp';
+import Board from './Board.astro';
+import Btn from './Btn.astro';
+interface Props { pitch: string }
+const { pitch } = Astro.props;
+/** The four plates, front to back. */
+const PLATES = [['Interface', 'What people\nsee and use'], ['Logic', 'The rules\nthat decide'], ['Data', 'What is kept,\nand guarded'], ['Delivery', 'How it\nreaches people']] as const;
+---
+{/* One pinned chapter. The page is finished without it: see .flat in stage.css. Layers: studio, the product's page, the canvas with the object, text. */}
+<div class="stage" id="stage">
+  <div class="pin">
+    <div class="studio" aria-hidden="true"><i class="dusk"></i></div>
+    <div class="set" aria-hidden="true">
+      <Image class="still letter" src={letter} widths={[640, 1000, 1500, 2000]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 150vw, 100vw" loading="eager" fetchpriority="high" quality={78} alt="" />
+      <canvas></canvas>
+    </div>
+
+    <section class="hero" aria-labelledby="name">
+      <h1 id="name"><span>Gaurav</span> <span>Raj Gurjar</span></h1>
+      <div class="who">
+        <p class="role">Software engineer</p>
+        <p class="pitch">I design and build complete products: web apps, mobile apps, and the systems behind them.</p>
+        <p class="acts"><Btn look="solid needs-js open-up">Open the G</Btn><Btn href="#work">See the projects</Btn></p>
+      </div>
+      <p class="hint needs-js" aria-hidden="true">There is a working product in here.<br />Pull it apart, or scroll.</p>
+    </section>
+    <div class="grab" aria-hidden="true"></div>
+    <i class="slot slot-letter" aria-hidden="true"></i><i class="slot slot-apart" aria-hidden="true"></i><i class="slot slot-screen" aria-hidden="true"></i><i class="slot slot-together" aria-hidden="true"></i>
+
+    <section class="layers" data-scene="1" aria-labelledby="layers-h">
+      <h2 id="layers-h">I make every layer.</h2>
+      <picture class="flat-only" aria-hidden="true"><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={apartTall.src} /><Image src={apart} widths={[900, 1500, 2400]} sizes="100vw" loading="lazy" alt="" /></picture>
+      <ol>{PLATES.map(([name, does]) => <li><h3>{name}</h3><p>{does}</p></li>)}</ol>
+    </section>
+
+    <article class="igri" aria-labelledby="igri-h">
+      <div class="behind"><Board /></div>
+      <div class="panel p-product" data-scene="2">
+        <h2 id="igri-h">IGRI Season 2</h2>
+        <p class="lead">{pitch}</p>
+        <p class="try needs-js">This one runs. Give a team another kill or another place in match 2 and see what the plates behind it do.</p>
+        <p class="acts"><Btn look="solid" href="/work/igri">Read the case study</Btn><Btn href="https://igri-five.vercel.app">Open the live site</Btn></p>
+        <p class="built">Next.js, Supabase, PostgreSQL. IGRI's own ranking rule, running here on sample teams.</p>
+      </div>
+      <div class="panel p-logic" data-scene="3" role="group" aria-labelledby="logic-h">
+        <h3 id="logic-h">Logic</h3>
+        <dl class="sum"></dl>
+        <p class="why" role="status"></p>
+        <details><summary>The whole rule</summary><p>First to tenth place earn 15, 12, 10, 8, 6, 5, 4, 3, 2 and 1. Every kill earns 1. Level on points, most kills goes first, then the best finish, then the last match.</p></details>
+      </div>
+      <div class="panel p-data" data-scene="4" role="group" aria-labelledby="data-h">
+        <h3 id="data-h">Data</h3>
+        <table class="rows"><caption>Match 2, as it would be stored</caption><thead><tr><th scope="col">Team</th><th scope="col">Place</th><th scope="col">Kills</th></tr></thead><tbody></tbody></table>
+        <p>No two teams can hold one place: the database refuses the second. A correction replaces all four rows in one step, or none of them, and is written to the log.</p>
+        <p>The table of points is not stored. It is worked out from these rows each time it is read.</p>
+        <p class="built">A model of IGRI's database, in this page only. Nothing is sent.</p>
+      </div>
+      <div class="entry-host"></div>
+    </article>
+
+    <div class="panel p-together" data-scene="5">
+      <h2>All four plates, one person.</h2>
+      <p class="lead">Three more products, built the same way.</p>
+    </div>
+  </div>
+  {/* Where links into the chapter land. In the flat page they are the article itself. */}
+  <span class="mark at-igri" id="igri"></span>
+</div>

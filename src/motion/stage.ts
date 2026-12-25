@@ -1,177 +1,211 @@
-// The homepage's object: one canvas that stands in the hero, comes apart in the layers chapter, and lies in the footer.
-// Scenes say what is going on (how far apart, how far scrolled, where the light is); this file turns that into a pose.
+// The opening chapter. Scrolling is the only clock: it gives one number, poses.ts turns that into a frame, and this file puts the frame on the
+// page: the object on the canvas, the product's own HTML under the glass, and the words beside it. The canvas ends the page as well, in the footer.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import type { MachinedObject, ObjectState } from '~/object';
+import { facing, matrixFor, type Quad } from '~/lib/homography';
+import type { MachinedObject } from '~/object';
+import { BLOCK, CORE, inset } from '~/object/outline';
 import type { Point } from '~/object/engrave';
-import { all, clamp, lerp, one, pick, smooth } from './dom';
-import type { Mode } from './mode';
+import { SCREEN } from '~/object/state';
+import { board } from './board';
+import { all, clamp, one } from './dom';
+import { type Box, closingPose, poseAt, presence, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
+import { stopTravel, travelTo } from './scroll';
 import type { Scene } from './setup';
 
-type Pose = Pick<ObjectState, 'az' | 'el' | 'span' | 'x' | 'y' | 'light' | 'lay' | 'bench'>;
-type Hero = Omit<Pose, 'span' | 'x' | 'y'>;
-interface PoseSet { hero: Hero; open: Pose; foot: Pose }
-const HERO: Hero = { az: -.44, el: .1, light: .5, lay: 0, bench: 1 };
-const POSES: Record<'wide' | 'tall', PoseSet> = {
-  wide: { hero: HERO, open: { az: .74, el: .2, span: 6.3, x: .61, y: .365, light: -.06, lay: 0, bench: 1 }, foot: { az: -.34, el: .05, span: 2.15, x: .5, y: 1.17, light: .55, lay: 0, bench: 0 } },
-  tall: { hero: HERO, open: { az: .62, el: .46, span: 11.5, x: .5, y: .46, light: .1, lay: 1, bench: 0 }, foot: { az: -.34, el: .05, span: 3.9, x: .5, y: 1.05, light: .55, lay: 0, bench: 0 } },
-};
-const KEYS = ['az', 'el', 'span', 'x', 'y', 'light', 'lay', 'bench'] as const;
-/** Where in the layers chapter each plate gets its turn. */
-export const STEPS = [.04, .28, .52, .76] as const;
-/** Pixel ratio is capped: 2 costs about twelve frames a second on the desktop. */
-const RATIO = { wide: 1.5, tall: 1.75 } as const;
-const PLATE_INDEX = [0, 1, 2, 3] as const;
-// Where the four plates sit in open.webp (rendered 1500 by 900), for when there is no live object to ask.
-const STILL_ANCHORS: readonly Point[] = [[468, 602], [732, 578], [895, 548], [1049, 514]];
+/** Pixel ratio is capped: above this nobody sees the difference and the graphics card does twice the work. */
+const RATIO = { wide: 1.6, tall: 2 } as const;
+const root = document.documentElement;
+let object: MachinedObject | null = null, loading: Promise<void> | null = null;
+/** What the visitor adds to the pose. Springs, so that letting go looks like letting go. */
+const touch: Touch = { pull: 0, tiltX: 0, tiltY: 0, loose: 0 };
+/** One saved result on its way through the plates. */
+const trip = { leg: -1, rest: 0 };
+let lost = 0;
 
-const root = document.documentElement, layersPin = one('.layers-pin'), layers = one('#layers'), slotBox = one('.slot'), canvas = one<HTMLCanvasElement>('.set canvas');
-export const labels = all('.plates li'), leaders = all<SVGPolylineElement>('.leaders polyline');
-
-/** Written by the scenes, read once a frame. */
-export const progress = { enter: 0, open: 0, onStage: true, inFooter: false, footer: 0 };
-/** Manual separation, on a spring, 0 to 1. */
-export const spring = { x: 0, v: 0, to: 0 };
-/** One saved result on its way through the plates. `on` is how much of the journey's pose is in. */
-export const ride = { trip: -1, rest: 0, rank: 0, on: 0, plate: 0 };
-const tilt = { x: { x: 0, v: 0, to: 0 }, y: { x: 0, v: 0, to: 0 } };
-
-let mode: Mode = { tall: false, short: false, still: false, flat: false, smooth: false };
-let object: MachinedObject | null = null, loading = false, born = 0;
-let host: HTMLElement | null = null, frame = 0, lastKey = '', active = -1, layersTop = 0;
-let anchors: [x: number, y: number, w: number][] | null = null; // where each caption's rule starts; fixed inside the pin, so read once per layout
-const slot = { span: 5, x: .5, y: .5 }; // hero pose, read from the space the type leaves for it
-const shape = () => (mode.tall ? 'tall' : 'wide');
-
-function measure() {
-  anchors = null;
-  layersTop = layers.offsetTop;
-  const b = slotBox.getBoundingClientRect();
-  Object.assign(slot, { span: 2.79 * innerHeight / b.height, x: b.left / innerWidth, y: (b.top + scrollY + b.height / 2) / innerHeight });
+/** No graphics card, or it was taken away: the chapter becomes an ordinary page, with the stills and the same working product. */
+function withoutObject() {
+  const { hash } = location, reading = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.igri, .hero, .layers, #work, .foot');
+  root.classList.add('nogl', 'flat'); gsap.matchMediaRefresh();
+  if (scrollY > 40) (reading ?? document.getElementById(hash.slice(1)))?.scrollIntoView();
 }
 
-function pose({ state: s }: MachinedObject) {
-  const set = POSES[shape()], { tall } = mode;
-  s.trip = ride.trip; s.rest = ride.rest; s.rank = ride.rank;
-  if (progress.inFooter) {
-    Object.assign(s, set.foot); s.trip = -1; s.rank = 0; s.explode = 0; s.lift = [0, 0, 0, 0];
-    if (mode.short) { s.span *= 1.7; s.y = 1.03; } // low screens: smaller, so it stays clear of the links
-    s.az += tilt.x.x * .1; s.el += tilt.y.x * .05; s.light += (progress.footer - .5) * .9;
-    return;
-  }
-  // One column (tall): the object leaves with the hero and comes back with its own chapter, so no text ever crosses it.
-  // Wide: it stays put while the page moves past, and turns towards its open pose on the way.
-  const p = progress.open, gone = scrollY / innerHeight, due = Math.max(0, layersTop - scrollY) / innerHeight;
-  const t = mode.flat ? 0 : tall ? +(gone > .7) : smooth(progress.enter);
-  // Narrow desktops: back away so the open object keeps its place beside the heading. Low windows and short phones: smaller and higher, clear of the captions.
-  const wide = tall ? 1 : Math.max(1, 1.5 * innerHeight / innerWidth), short = Math.max(0, (tall ? 820 : 800) / innerHeight - 1);
-  const from: Pose = { ...set.hero, ...slot }, to: Pose = { ...set.open, span: set.open.span * wide * (1 + short), y: set.open.y - (tall ? .18 : .12) * short };
-  if (tall) { from.y -= gone; to.y += due; }
-  for (const k of KEYS) s[k] = lerp(from[k], to[k], t);
-  const pulled = spring.x * (1 - t);
-  s.explode = Math.max(pulled * .62, ride.on * (tall ? 1 : 1.25), t * (tall ? .34 * clamp(1 - due) : .34) + .66 * smooth(clamp(p / .3)));
-  s.az += -.36 * pulled + tilt.x.x * lerp(.17, .06, t) + (p - .4) * (tall ? .5 : .34) * t;
-  s.el += tilt.y.x * lerp(.07, .03, t) + .08 * pulled;
-  s.span *= (1 + .34 * pulled) * (1 + (tall ? 0 : .16) * ride.on);
-  s.y -= (tall ? 0 : .02) * ride.on; s.x -= (tall ? 0 : .03) * pulled;
-  s.light += (.5 - p) * .5 * t + Math.sin((performance.now() - born) / 2600) * .09;
-  // Each plate rises as its text arrives and sinks as the next takes over, so the scroll is always moving something.
-  // On a journey the plates are level again while the light is between two of them, so their holes line up.
-  for (const i of PLATE_INDEX) {
-    const reading = 1 - Math.abs(p - STEPS[i] - .11) / .19, riding = 1 - Math.min(Math.abs(ride.plate - i), i ? 9 : 4 - ride.plate) * 2.2;
-    s.lift[i] = t * (tall ? .16 : .26 + .16 * ride.on) * smooth(clamp(lerp(reading, riding, ride.on)));
-  }
-}
+const clipFrom = (outline: readonly Point[]) => `polygon(${outline.map(([x, y]) => `${((x / SCREEN.width + .5) * 100).toFixed(2)}% ${((.5 - y / SCREEN.height) * 100).toFixed(2)}%`).join()})`;
+/** Asleep the page may only show through the glass in the letter; awake it fills the plate. */
+const CLIP = { glass: clipFrom(inset(CORE, .02)), screen: clipFrom(inset(BLOCK, .082)) };
 
-function moveInto(next: HTMLElement) {
-  if (!object) return;
-  if (host !== next) { host?.classList.remove('live'); next.append(canvas); host = next; }
-  next.classList.add('live'); measure();
-  object.resize(next.clientWidth, next.clientHeight, Math.min(devicePixelRatio, RATIO[shape()]));
-  frame = 0; pose(object); object.render(); // resizing empties the canvas; never show it empty
-}
+export const stage: Scene = ({ mode, signal }) => {
+  const chapter = one('#stage'), pin = one('.pin', chapter), set = one('.set', pin), canvas = one<HTMLCanvasElement>('canvas', set), under = one('.behind', chapter), page = one('.page', under), dusk = one('.dusk', pin);
+  const shape = mode.tall ? 'tall' : 'wide', scenes = all('[data-scene]', chapter).map((node) => ({ node, scene: Number(node.dataset['scene']) })), hero = one('.hero', pin), names = all('.layers li', chapter);
+  const slot = { letter: one('.slot-letter', pin), apart: one('.slot-apart', pin), screen: one('.slot-screen', pin), together: one('.slot-together', pin) };
+  const entry = one('.entry', chapter), entryHome = one('.page', chapter);
+  // On a phone the organiser's form does not fit on the plate. It sits under the thumb instead.
+  if (mode.tall && !mode.flat) one('.entry-host', chapter).append(entry); else entryHome.append(entry);
 
-/** A line from each plate to its caption. */
-function drawLeaders() {
-  const { tall } = mode;
-  if (!anchors) {
-    const box = layersPin.getBoundingClientRect();
-    anchors = labels.map((li) => { const r = li.getBoundingClientRect(); return [r.left - box.left, r.top - box.top - (tall ? 0 : 16), r.width]; });
-  }
-  const [size, top] = innerHeight < 760 ? [.8, .01] : [1, -.04]; // the picture's height and place in the window, as in layers.css
-  const pictured = (i: number): Point => { const [x, y] = pick(STILL_ANCHORS, i); return [innerWidth * .6 + (x - 750) / 900 * size * innerHeight, (y / 900 * size + top) * innerHeight]; };
-  for (const i of PLATE_INDEX) {
-    const [lx, ly, w] = pick(anchors, i), [x, y] = !object || mode.still ? pictured(i) : tall ? object.project(i, -1.2, -.9) : object.project(i, [-.2, .5, .7, .8][i] ?? 0, -1.28, .08);
-    const points = tall ? [[x, y], [lx, y + Math.abs(x - lx) * .5], [lx, ly]] : [[x, y], [x, ly], [lx, ly], [lx + w * .92, ly]];
-    pick(leaders, i).setAttribute('points', points.map((p) => p.map((n) => n.toFixed(1)).join()).join(' '));
-  }
-}
+  let slots: Slots, screen = { x: 0, y: 0, w: 1, h: 1 }, top = 0, window_ = 1, target = 0, shown = 0, last = '', near = true, inFooter = false, footer = 0;
+  const measure = () => {
+    const b = pin.getBoundingClientRect(), w = b.width, h = b.height;
+    const box = (node: Element): Box => { const r = node.getBoundingClientRect(); return { x: (r.left - b.left + r.width / 2) / w, y: (r.top - b.top + r.height / 2) / h, h: r.height / h }; };
+    const s = slot.screen.getBoundingClientRect(), tall = Math.round(s.height), wide = Math.round(tall * SCREEN.width / SCREEN.height);
+    // Whole pixels, so the page inside the plate is as sharp as the page outside it.
+    screen = { x: Math.round(s.left - b.left + (s.width - wide) / 2), y: Math.round(s.top - b.top), w: wide, h: tall };
+    slots = { letter: box(slot.letter), apart: box(slot.apart), together: box(slot.together), screen: { x: (screen.x + wide / 2) / w, y: (screen.y + tall / 2) / h, h: tall / h } };
+    under.style.width = `${wide}px`; under.style.height = `${tall}px`;
+    top = chapter.getBoundingClientRect().top + scrollY; window_ = h; last = '';
+  };
+  const read = () => { target = sceneAt((scrollY - top) / window_, shape); };
+  /** Goes to a scene by scrolling there. Any wheel, touch or key takes the scroll back at once. */
+  const goTo = (s: number, seconds: number, then?: () => void) => { travelTo(() => top + windowsFor(s, shape) * window_, seconds, then); };
 
-/** Which caption is being read. `again` redraws even if it has not changed. */
-export function focusPlate(p: number, again = false) {
-  const n = STEPS.findLastIndex((at) => p >= at);
-  if (n === active && !again) return;
-  active = n;
-  if (!object && !mode.tall) drawLeaders();
-  for (const set of [labels, leaders]) set.forEach((node, i) => { node.classList.toggle('on', i <= n); node.classList.toggle('now', i === n); });
-}
-
-const settle = (o: { x: number; v: number; to: number }, stiffness: number, damping: number, dt: number) => { o.v += ((o.to - o.x) * stiffness - o.v * damping) * dt; o.x += o.v * dt; };
-function tick(_time: number, ms: number) {
-  if (!object || document.hidden || !(progress.onStage || progress.inFooter)) return;
-  const dt = Math.min(ms, 34) / 1000;
-  settle(spring, 130, 13, dt); settle(tilt.x, 22, 7, dt); settle(tilt.y, 22, 7, dt);
-  const key = [mode.tall && !progress.inFooter ? Math.floor(scrollY) : 0, progress.enter, progress.open, progress.footer, spring.x, ride.trip, ride.rest, ride.on, ride.rank, tilt.x.x, tilt.y.x].map((n) => n.toFixed(3)).join();
-  // Nothing moving but the slow light: half rate is enough. In the footer the light follows scroll, so there is nothing to draw.
-  if (key === lastKey && frame > 3 && (progress.inFooter || frame++ % 2)) return;
-  lastKey = key; frame++;
-  pose(object); object.render();
-  if (!progress.inFooter && progress.enter > .9) drawLeaders();
-}
-
-/** Downloads the object and swaps it in for the still, which it matches. Safe to call again after a layout change. */
-export async function bringObject(): Promise<void> {
-  if (object || loading || mode.still || root.classList.contains('nogl')) return;
-  loading = true;
-  try {
-    const { mount } = await import('~/object'), o = await mount(canvas, { phone: mode.tall });
-    canvas.addEventListener('webglcontextlost', () => { object = null; host?.classList.remove('live'); root.classList.remove('gl'); root.classList.add('nogl'); }, { once: true });
-    const set = one(progress.inFooter ? '.foot-set' : '.stage .set');
-    measure(); o.resize(set.clientWidth, set.clientHeight, Math.min(devicePixelRatio, RATIO[shape()]));
-    pose(o); await o.ready(); o.render(); // the shadow map and shaders are warm before anyone sees it
-    object = o; born = performance.now();
-    if (mode.still) return; // the setting changed while it was being built; it waits
-    moveInto(set);
-    root.classList.add('gl');
-    if (mode.tall && scrollY < 40) spring.v = 2.6; // it gives a little by itself, once: a hint that it comes apart
-    ScrollTrigger.refresh();
-  } catch {
-    root.classList.add('nogl'); // the rendered stills stay in place, and hero.css puts away the controls that would pull nothing
-  } finally { loading = false; }
-}
-
-export const stage: Scene = ({ mode: now, signal }) => {
-  mode = now; active = -1; anchors = null;
-  for (const l of leaders) l.setAttribute('pathLength', '1');
-  if (mode.still) {
-    host?.classList.remove('live'); root.classList.remove('gl');
-    const draw = () => { anchors = null; if (!mode.tall && innerHeight > 559) drawLeaders(); };
-    for (const node of [...leaders, ...labels]) node.classList.add('on');
-    draw(); addEventListener('resize', draw, { signal });
-    return;
-  }
-  const stageSet = one('.stage .set'), footSet = one('.foot-set');
-  if (object) root.classList.add('gl');
-  ScrollTrigger.create({ trigger: '.stage', start: 'top bottom', end: 'bottom top', onToggle: (t) => { progress.onStage = t.isActive; } });
-  ScrollTrigger.create({
-    trigger: '.foot', start: 'top bottom', end: 'bottom bottom', onUpdate: (t) => { progress.footer = t.progress; },
-    onToggle: (t) => { progress.inFooter = t.isActive || t.progress === 1; moveInto(progress.inFooter ? footSet : stageSet); },
+  /* ----- the product: works with or without the object ----- */
+  let run: gsap.core.Timeline | undefined;
+  board({ still: mode.still, signal }, {
+    onChange: () => { if (!mode.flat && shown < SCENE.logic - .4) goTo(SCENE.logic, 1.1); },
+    onRefuse: () => { if (!mode.flat && shown < SCENE.logic - .4) goTo(SCENE.logic, 1.1); if (object && !mode.flat) flash(2.6, () => undefined); },
+    onSave: (write) => { if (object && !mode.flat) flash(4.999, write); else write(); },
   });
-  gsap.ticker.add(tick);
+  /** The light starts at the row, runs through the rule, and only an accepted save reaches the rows of the data plate. */
+  function flash(until: number, then: () => void) {
+    run?.progress(1).kill();
+    run = gsap.timeline({ onComplete: () => { trip.leg = -1; } }).set(trip, { leg: 1.6, rest: .9 });
+    if (shown < SCENE.logic - .4 || shown > SCENE.logic + .4) { goTo(SCENE.logic, .9); run.to({}, { duration: .8 }); }
+    run.to(trip, { leg: Math.min(until, 2.999), duration: .95, ease: 'sine.inOut' });
+    if (until > 3) run.call(() => { goTo(SCENE.data, 1.2); }).to(trip, { leg: 4, duration: .7, ease: 'power1.inOut' }).call(then).to(trip, { leg: until, duration: 1, ease: 'sine.inOut' });
+    else run.call(then);
+    run.to(trip, { rest: 0, duration: .6 });
+  }
+  signal.addEventListener('abort', () => { run?.kill(); trip.leg = -1; trip.rest = 0; }, { once: true });
+
+  if (mode.flat) return;
+
+  /* ----- one frame ----- */
+  function place(s: number) {
+    if (!object) return;
+    const corners: Quad = ([[-1, 1], [1, 1], [1, -1], [-1, -1]] as const).map(([x, y]) => object?.project('glass', x * SCREEN.width / 2, y * SCREEN.height / 2, 0) ?? [0, 0]) as unknown as Quad;
+    const atRest = object.state.wake > .999, seen = facing(corners) > 1, matrix = atRest ? `translate(${screen.x}px, ${screen.y}px)` : matrixFor(screen.w, screen.h, corners);
+    under.style.transform = matrix ?? 'none'; under.style.visibility = seen && matrix ? 'visible' : 'hidden';
+    page.style.clipPath = object.state.wake > 0 ? CLIP.screen : CLIP.glass;
+    under.classList.toggle('ready', atRest);
+    // Each name hangs from its own plate.
+    if (s > .3 && s < 1.7) names.forEach((li, i) => {
+      const part = (['face', 'logic', 'data', 'base'] as const)[i];
+      if (!part || !object) return;
+      const [x, y] = mode.tall ? object.project(part, -1.2, .2, 0) : object.project(part, 0, 1.3, -.1);
+      li.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; li.style.setProperty('--on', clamp((s - .56 - i * .07) / .2).toFixed(3));
+    });
+  }
+  function words(s: number) {
+    const letter = presence(s, SCENE.letter);
+    hero.style.setProperty('--on', letter.toFixed(3)); hero.classList.toggle('gone', letter < .02);
+    for (const { node, scene } of scenes) { const on = presence(s, scene); node.style.setProperty('--on', on.toFixed(3)); node.classList.toggle('gone', on < .02); }
+    // The form stays while there is something to change: from the product to its data.
+    const form = clamp((s - 1.9) / .1) * (1 - clamp((s - 4.06) / .14));
+    entry.style.setProperty('--on', form.toFixed(3)); entry.classList.toggle('gone', form < .02);
+    const light = studioLight(s);
+    dusk.style.opacity = (1 - light).toFixed(3); root.classList.toggle('dim', light < .5 && scrollY < top + chapter.offsetHeight - 60);
+  }
+  const pose = () => {
+    if (!object) return;
+    if (inFooter) Object.assign(object.state, closingPose(footer, foot, touch, shape), { trip: -1, rest: 0 });
+    else Object.assign(object.state, poseAt(shown, slots, touch, shape), { trip: trip.leg, rest: trip.rest });
+  };
+
+  /* ----- pull, tilt, follow ----- */
+  const aim = { pull: 0, tiltX: 0, tiltY: 0 };
+  const speed = { pull: 0, tiltX: 0, tiltY: 0 };
+  const spring = (k: 'pull' | 'tiltX' | 'tiltY', stiff: number, damp: number, dt: number) => { speed[k] += ((aim[k] - touch[k]) * stiff - speed[k] * damp) * dt; touch[k] += speed[k] * dt; if (Math.abs(speed[k]) + Math.abs(aim[k] - touch[k]) < .0004) { touch[k] = aim[k]; speed[k] = 0; } };
+  const footSet = one('.foot-set'), footSlot = one('.foot-slot');
+  let foot: Box = { x: .5, y: .5, h: .5 };
+  const tick = (_t: number, ms: number) => {
+    if (document.hidden || !(near || inFooter)) return;
+    const dt = Math.min(ms, 40) / 1000;
+    spring('pull', 120, 14, dt); spring('tiltX', 26, 8, dt); spring('tiltY', 26, 8, dt);
+    // The scene follows the scroll with a little weight. The scroll itself is never touched.
+    shown += (target - shown) * (1 - Math.exp(-dt * (mode.tall ? 16 : 11))); if (Math.abs(target - shown) < .0006) shown = target;
+    const key = [inFooter ? footer : shown, touch.pull, touch.tiltX, touch.tiltY, touch.loose, trip.leg, trip.rest].map((n) => n.toFixed(4)).join();
+    if (key === last) return; // nothing moved: nothing is drawn
+    last = key;
+    if (!inFooter) words(shown);
+    if (!object || lost) return;
+    pose(); object.render();
+    if (!inFooter) place(shown);
+  };
+
+  const moveInto = (host: HTMLElement) => {
+    if (!object) return;
+    if (canvas.parentElement !== host) host.append(canvas);
+    const w = host.clientWidth, h = host.clientHeight;
+    object.resize(w, h, Math.min(devicePixelRatio, RATIO[shape])); last = '';
+    pose(); object.render(); if (!inFooter) place(shown);
+  };
+  const start = () => { measure(); read(); shown = target; words(shown); if (object) moveInto(inFooter ? footSet : set); };
+  const measureFoot = () => { const b = footSet.getBoundingClientRect(), r = footSlot.getBoundingClientRect(); foot = { x: (r.left - b.left + r.width / 2) / b.width, y: (r.top - b.top + r.height / 2) / b.height, h: r.height / b.height }; };
+
+  const bring = async () => {
+    if (object || root.classList.contains('nogl')) return;
+    try {
+      const { mount } = await import('~/object');
+      const o = await mount(canvas, { phone: mode.tall });
+      o.resize(set.clientWidth, set.clientHeight, Math.min(devicePixelRatio, RATIO[shape]));
+      Object.assign(o.state, poseAt(shown, slots, touch, shape));
+      await o.ready(); o.render();
+      object = o;
+      // The browser may take the graphics card away at any time. The still and the plain page stand in, and it is asked back once.
+      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost++; withoutObject(); });
+      if (import.meta.env.DEV || location.search.includes('probe')) Object.assign(window, { probe: { object: o, touch, state: () => ({ shown, target }) } });
+    } catch (e) {
+      if (import.meta.env.DEV) console.warn(e);
+      withoutObject();
+    }
+  };
+  const live = () => {
+    if (!object || lost || signal.aborted) return;
+    moveInto(inFooter ? footSet : set); root.classList.add('gl');
+    // Not quite closed when it takes over from the still; it seats itself, and that is the hint that it opens.
+    if (shown < .05 && !inFooter) gsap.fromTo(touch, { loose: 0 }, { loose: 1, duration: .5, ease: 'power2.out', yoyo: true, repeat: 1, repeatDelay: .05 });
+    ScrollTrigger.refresh();
+  };
+
+  ScrollTrigger.create({ trigger: chapter, start: 'top bottom', end: 'bottom top', onToggle: (t) => { near = t.isActive; last = ''; } });
+  ScrollTrigger.create({
+    trigger: '.foot', start: 'top bottom', end: 'bottom bottom', onUpdate: (t) => { footer = t.progress; },
+    onToggle: (t) => { const now = t.isActive || t.progress === 1; if (now === inFooter) return; inFooter = now; if (now) measureFoot(); moveInto(now ? footSet : set); },
+  });
+  addEventListener('scroll', read, { passive: true, signal });
   let w = innerWidth;
   // On a phone the browser's own bar comes and goes while scrolling; only a new width is a new layout.
-  addEventListener('resize', () => { measure(); if (host && (innerWidth !== w || !mode.tall)) moveInto(host); w = innerWidth; }, { signal });
-  if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => { tilt.x.to = e.clientX / innerWidth * 2 - 1; tilt.y.to = e.clientY / innerHeight * 2 - 1; }, { passive: true, signal });
-  measure(); if (object) moveInto(host ?? stageSet);
-  signal.addEventListener('abort', () => { gsap.ticker.remove(tick); for (const node of [...labels, ...leaders]) node.classList.remove('on', 'now'); }, { once: true });
+  addEventListener('resize', () => { if (mode.tall && innerWidth === w) return; w = innerWidth; measureFoot(); start(); }, { signal });
+  ScrollTrigger.addEventListener('refresh', start);
+  gsap.ticker.add(tick);
+
+  if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => { aim.tiltX = e.clientX / innerWidth * 2 - 1; aim.tiltY = e.clientY / innerHeight * 2 - 1; }, { passive: true, signal });
+  const grab = one('.grab', pin);
+  let from: number | null = null, moved = 0;
+  grab.addEventListener('pointerdown', (e) => { from = e.clientX; moved = 0; grab.setPointerCapture(e.pointerId); }, { signal });
+  grab.addEventListener('pointermove', (e) => { if (from === null) return; moved = Math.abs(e.clientX - from); aim.pull = 1 - Math.exp(-moved / (mode.tall ? 110 : 190)); }, { signal }); // the further it goes, the harder it pulls
+  const drop = (e: PointerEvent) => {
+    if (from === null) return;
+    from = null; const far = aim.pull > .55 || (e.type === 'pointerup' && moved < 6); aim.pull = 0;
+    if (far) goTo(SCENE.product, 3.4);
+  };
+  grab.addEventListener('pointerup', drop, { signal }); grab.addEventListener('pointercancel', drop, { signal });
+  one('.open-up', pin).addEventListener('click', () => { goTo(SCENE.product, 3.4); }, { signal });
+  // Text that is not showing can still take the keyboard's focus; then the page goes to where it shows.
+  chapter.addEventListener('focusin', ({ target: t }) => {
+    if (!(t instanceof HTMLElement) || !t.matches(':focus-visible')) return;
+    const scene = t.closest('.hero') ? 0 : t.closest('.behind, .entry') ? (shown > 1.95 && shown < 4.1 ? null : SCENE.product) : Number(t.closest<HTMLElement>('[data-scene]')?.dataset['scene'] ?? NaN);
+    if (scene === null || Number.isNaN(scene) || Math.abs(shown - scene) < .06) return;
+    stopTravel(); scrollTo(0, top + windowsFor(scene, shape) * window_);
+  }, { signal });
+
+  start(); measureFoot();
+  loading ??= new Promise<void>((next) => { if ('requestIdleCallback' in window) requestIdleCallback(() => { next(); }, { timeout: 900 }); else setTimeout(next, 120); });
+  void loading.then(bring).then(live);
+
+  signal.addEventListener('abort', () => {
+    gsap.ticker.remove(tick); ScrollTrigger.removeEventListener('refresh', start); root.classList.remove('dim', 'gl');
+    under.style.cssText = ''; page.style.clipPath = ''; dusk.style.opacity = '';
+    for (const node of [hero, entry, ...names, ...scenes.map((x) => x.node)]) { node.classList.remove('gone'); node.style.removeProperty('--on'); node.style.transform = ''; }
+    aim.pull = 0; touch.pull = 0;
+  }, { once: true });
 };

@@ -1,6 +1,7 @@
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--carbon); color: var(--ivory); -webkit-text-size-adjust: 100%; }
 html.still { scroll-behavior: auto; }
+html.held { overflow: hidden; }
 body { font: 400 var(--fs-body)/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 /* Film grain. One small tile, never repainted. It also hides banding in the light falloff. */
 body::after {

@@ -12,7 +12,8 @@ export type Standing = { team: string; kills: number; best: number; points: numb
 /** What the page lets a visitor enter. Ten places score; the product itself accepts higher numbers. */
 export const LIMITS = { placement: [1, 10], kills: [0, 30] } as const;
 
-const points = (m: MatchResult) => (PLACEMENT_POINTS[m.placement - 1] ?? 0) + m.kills;
+export const pointsForPlace = (placement: number): number => PLACEMENT_POINTS[placement - 1] ?? 0;
+const points = (m: MatchResult) => pointsForPlace(m.placement) + m.kills;
 
 /** Rows sorted as the site ranks them. */
 export function leaderboard(results: readonly TeamResults[]): Standing[] {
@@ -45,3 +46,22 @@ export const SAMPLE = [
   { team: 'Delta', matches: [{ placement: 4, kills: 3 }, { placement: 3, kills: 4 }] },
   { team: 'Charlie', matches: [{ placement: 3, kills: 5 }, { placement: 4, kills: 2 }] },
 ] as const satisfies readonly TeamResults[];
+
+/* From here on it is this site speaking, not the product: the same facts, put into words. */
+
+export const nth = (n: number): string => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
+
+/** Which rule put a above b, once their points are equal. */
+export const tieBreak = (a: Standing, b: Standing): string => (a.kills !== b.kills ? `Most kills decides, ${a.kills} to ${b.kills}.`
+  : a.best !== b.best ? `Best finish decides, ${nth(a.best)} over ${nth(b.best)}.`
+  : a.last !== b.last ? `The last match decides, ${a.last} points to ${b.last}.` : 'Level on every rule.');
+
+/** What one team's new total means for its place in the table. */
+export function verdict(before: readonly Standing[], after: readonly Standing[], team: string): string {
+  const from = before.findIndex((r) => r.team === team), to = after.findIndex((r) => r.team === team), me = after[to];
+  if (!me) return '';
+  const move = from === to ? `${team} stays ${nth(to + 1)}` : `${team} goes from ${nth(from + 1)} to ${nth(to + 1)}`;
+  const rival = [after[to - 1], after[to + 1]].find((r) => r?.points === me.points);
+  if (!rival) return `${move}.`;
+  return `${move}, level with ${rival.team} on ${me.points}. ${after.indexOf(rival) < to ? tieBreak(rival, me) : tieBreak(me, rival)}`;
+}

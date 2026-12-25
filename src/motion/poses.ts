@@ -1,0 +1,100 @@
+// Where everything is at any moment of the opening chapter. Pure: one number in, one frame out, so it plays backwards exactly.
+// `s` counts the scenes of docs/v3.md: 0 the letter, 1 apart, 2 the product, 3 its logic, 4 its data, 5 together again.
+import { CLOSED, type ObjectState, type Part, type Place } from '~/object/state';
+import { clamp, lerp } from './dom';
+
+export const SCENE = { letter: 0, apart: 1, product: 2, logic: 3, data: 4, together: 5 } as const;
+
+/** Windows scrolled, and the scene that is reached there. Level stretches are rests: nothing moves while something is to be read or used. */
+export const TRACK: Record<'wide' | 'tall', readonly (readonly [windows: number, s: number])[]> = {
+  wide: [[0, 0], [.95, 1], [1.12, 1], [1.95, 2], [2.6, 2], [3.05, 3], [3.4, 3], [3.8, 4], [4.15, 4], [4.8, 5], [5.05, 5]],
+  tall: [[0, 0], [.85, 1], [1.05, 1], [1.8, 2], [2.4, 2], [2.8, 3], [3.15, 3], [3.5, 4], [3.85, 4], [4.4, 5], [4.6, 5]],
+};
+const between = (x: number, track: readonly (readonly [number, number])[], from: 0 | 1, to: 0 | 1): number => {
+  const n = track.findIndex((k) => k[from] >= x), b = track[n < 0 ? track.length - 1 : n], a = track[n - 1];
+  if (!b) return 0;
+  return !a || n < 0 ? b[to] : lerp(a[to], b[to], b[from] === a[from] ? 1 : (x - a[from]) / (b[from] - a[from]));
+};
+export const sceneAt = (windows: number, shape: 'wide' | 'tall'): number => between(windows, TRACK[shape], 0, 1);
+/** Where to scroll to for a scene, in windows: a little into its rest. */
+export const windowsFor = (s: number, shape: 'wide' | 'tall'): number => { const w = between(s, TRACK[shape], 1, 0); return s > 0 ? w + .04 : 0; };
+
+/** A box on the page for the object to stand in, as shares of the window. h is the height of the letter (or of the screen). */
+export interface Box { x: number; y: number; h: number }
+export interface Slots { letter: Box; apart: Box; screen: Box; together: Box }
+/** What the visitor adds: a pull on the letter (0 to 1), the pointer (-1 to 1), and how far the plates have closed after the page opened. */
+export interface Touch { pull: number; tiltX: number; tiltY: number; loose: number }
+
+/** Smooth from a to b with no jerk at either end: a heavy thing that is moved and set down. */
+export const ease = (s: number, a: number, b: number): number => { const t = clamp((s - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
+const mix = (a: Place, b: Place, t: number): Place => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t), lerp(a[4], b[4], t), lerp(a[5], b[5], t)];
+const shift = (p: Place, x: number, y: number, z: number, ry = 0, rx = 0): Place => [p[0] + x, p[1] + y, p[2] + z, p[3] + rx, p[4] + ry, p[5]];
+
+const ORDER = ['bolts', 'face', 'glass', 'logic', 'data', 'base'] as const satisfies readonly Part[];
+/** Apart: equal steps between the four plates, the glass half-way behind the first, the bolts drawn right out. */
+const APART: Record<Part, number> = { bolts: 3.55, face: 2.2, glass: 1.45, logic: .72, data: -.72, base: -2.16 };
+/** Behind the screen the other three wait like sheets in a file, each showing its edge. */
+const FILED: Record<'logic' | 'data' | 'base', Place> = { logic: [.075, -.03, -.62, 0, 0, 0], data: [.15, -.06, -1.05, 0, 0, 0], base: [.225, -.09, -1.5, 0, 0, 0] };
+const OUT: Record<'wide' | 'tall', Place> = { wide: [.86, -.02, -.5, 0, -.3, 0], tall: [.1, -.66, -.5, .3, 0, 0] };
+const CAMERA = {
+  letter: { az: -.36, el: .15 }, apart: { wide: { az: .95, el: .17, units: 3.35 }, tall: { az: .5, el: .42, units: 2.9 } }, together: { az: .34, el: .1 },
+} as const;
+/** Height of the letter and of the screen in object units: how a box on the page becomes a distance. */
+const LETTER = 2.62, SCREEN_H = 2.44;
+
+export type Pose = Omit<ObjectState, 'trip' | 'rest' | 'gain' | 'key' | 'paint'>;
+
+export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 'tall'): Pose {
+  const tall = shape === 'tall', apart = CAMERA.apart[shape];
+  /** How far each part has left (bolts first, base last) and come back (base first, bolts last). */
+  const gone = (i: number) => ease(s + touch.pull * .62, .06 + i * .055, .72 + i * .055) , back = (i: number) => ease(s, 4.12 + (5 - i) * .06, 4.66 + (5 - i) * .06);
+  const turn = ease(s, 1.04, 1.74), home = ease(s, 4.08, 4.92), onStage = turn * (1 - home);
+  const parts = { ...CLOSED };
+  ORDER.forEach((part, i) => {
+    const closed = shift(CLOSED[part], 0, 0, touch.loose * APART[part] * .06), spread = shift(closed, 0, 0, APART[part] - CLOSED[part][2]);
+    let p = mix(closed, spread, gone(i));
+    if (part === 'face' || part === 'glass') p = mix(p, CLOSED.face, turn);
+    else if (part === 'bolts') p = mix(p, [0, 0, 9, 0, 0, 0], ease(s, 1, 1.5));
+    else {
+      const out = part === 'logic' ? ease(s, 2.08, 2.96) * (1 - ease(s, 3.06, 3.8)) : part === 'data' ? ease(s, 3.1, 3.94) * (1 - ease(s, 4.02, 4.4)) : 0;
+      p = mix(p, mix(FILED[part], OUT[shape], out), turn);
+    }
+    // Coming home: everything returns along the axis it left by. The glass sinks back into the letter.
+    parts[part] = s > 4 ? mix(part === 'bolts' ? shift(closed, 0, 0, 3.4) : p, closed, back(i)) : p;
+  });
+
+  const wideOpen = ease(s, .02, .98), from = CAMERA.letter, to = CAMERA.together;
+  const az = lerp(lerp(lerp(from.az, apart.az, wideOpen), 0, turn), to.az, home), el = lerp(lerp(lerp(from.el, apart.el, wideOpen), 0, turn), to.el, home);
+  const span = (box: Box, units: number) => units / box.h, at = (k: 'x' | 'y') => lerp(lerp(lerp(slots.letter[k], slots.apart[k], wideOpen), slots.screen[k], turn), slots.together[k], home);
+  const free = 1 - onStage; // face-on nothing may move the screen: it is being read
+  return {
+    parts,
+    az: az + touch.tiltX * .13 * free - .2 * touch.pull * (1 - wideOpen), el: el + touch.tiltY * .05 * free,
+    span: lerp(lerp(lerp(span(slots.letter, LETTER), span(slots.apart, apart.units), wideOpen), span(slots.screen, SCREEN_H), turn), span(slots.together, LETTER), home) * (1 + .22 * touch.pull * (1 - wideOpen)),
+    x: at('x'), y: at('y'), pivot: .5 * (1 - onStage),
+    lay: tall ? ease(s, .1, .95) * (1 - ease(s, 1.04, 1.66)) : 0,
+    light: lerp(lerp(lerp(.42, -.8, wideOpen), .1, turn), .15, home) + touch.tiltX * .1 * free,
+    bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1, 1.4), ease(s, 4.55, 5)),
+    sleep: lerp(lerp(.87, .8, wideOpen), .87, home),
+    wake: ease(s, 1.56, 2) * (1 - ease(s, 4.02, 4.34)),
+  };
+}
+
+/** The studio's lights: 1 lit, 0 only the screen. */
+export const studioLight = (s: number): number => 1 - ease(s, 1.18, 1.86) * (1 - ease(s, 4.16, 4.86));
+/** How much of a scene's text is there. It clears before the next arrives, so two never share the same place. */
+export const presence = (s: number, scene: number): number => {
+  if (scene === SCENE.letter) return 1 - clamp((s - .06) / .26);
+  if (scene === SCENE.together) return clamp((s - 4.72) / .22);
+  return clamp((s - scene + .2) / .18) * (1 - clamp((s - scene - .05) / .2));
+};
+
+/** The end of the page: the four plates come back together as the last words are read, and the light settles on them. */
+export function closingPose(progress: number, box: Box, touch: Touch, shape: 'wide' | 'tall'): Pose {
+  const parts = { ...CLOSED }, t = ease(progress, .1, .96);
+  ORDER.forEach((part, i) => { const late = ease(progress, .02 + (5 - i) * .06, .62 + (5 - i) * .068); parts[part] = shift(CLOSED[part], 0, 0, (APART[part] - CLOSED[part][2]) * .62 * (1 - late)); });
+  return {
+    parts, az: lerp(shape === 'tall' ? -.7 : -.95, -.4, t) + touch.tiltX * .13, el: lerp(.3, .1, t) + touch.tiltY * .05, span: LETTER / box.h * lerp(1.22, 1, t), x: box.x, y: box.y, pivot: .5,
+    lay: 0, light: lerp(-.9, .42, t) + touch.tiltX * .1, bench: ease(progress, .5, 1), sleep: 1, wake: 0,
+  };
+}

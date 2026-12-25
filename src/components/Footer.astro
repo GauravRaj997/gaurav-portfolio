@@ -1,10 +1,10 @@
 ---
 import { Image } from 'astro:assets';
-import hero from '~/assets/stills/hero.webp';
+import letter from '~/assets/stills/letter.webp';
 import { EMAIL, GITHUB, LINKEDIN, NAME, NAV } from '~/site';
 ---
 <footer class="foot">
-  <div class="set foot-set" aria-hidden="true"><Image class="poster" src={hero} alt="" widths={[900, 1400, 2040]} sizes="(max-aspect-ratio: 1/1) 160vw, 140vw" loading="lazy" /></div>
+  <div class="set foot-set" aria-hidden="true"><Image class="poster" src={letter} alt="" widths={[900, 1500, 2000]} sizes="(max-aspect-ratio: 1/1) 160vw, 140vw" loading="lazy" /></div><i class="foot-slot" aria-hidden="true"></i>
   <p class="foot-name">{NAME}</p>
   <p class="foot-role">Software engineer. Web apps, mobile apps, and the systems behind them.</p>
   <nav aria-label="Footer">{NAV.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>

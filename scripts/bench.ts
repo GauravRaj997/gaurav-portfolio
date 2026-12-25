@@ -1,10 +1,10 @@
-// Look-development: draws the object in given states on one sheet, on the page's own ground.  node scripts/bench.ts <out.jpg> '<json: [{...state, w?, h?}]>'
+// Look-development: draws the object in given states on one sheet, on the page's own ground.  node scripts/bench.ts <out.jpg> '<json: [{...state, w?, h?, at?: scene of src/motion/poses.ts}]>'
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { createServer } from 'vite';
 const [out = 'review/bench/sheet.jpg', list = '[{}]', cols = '2', ground = '#1d1c1a'] = process.argv.slice(2);
 const states = JSON.parse(list) as Record<string, unknown>[];
-const server = await createServer({ configFile: false, server: { port: 4398, hmr: false }, logLevel: 'error', plugins: [{ name: 'bench', configureServer: (s) => { s.middlewares.use('/bench', (_, res) => { res.setHeader('content-type', 'text/html'); res.end('<!doctype html><style>body{margin:0}canvas{display:block}</style><canvas></canvas>'); }); } }] });
+const server = await createServer({ configFile: false, server: { port: 4398, hmr: false }, resolve: { alias: { '~': new URL('../src', import.meta.url).pathname } }, logLevel: 'error', plugins: [{ name: 'bench', configureServer: (s) => { s.middlewares.use('/bench', (_, res) => { res.setHeader('content-type', 'text/html'); res.end('<!doctype html><style>body{margin:0}canvas{display:block}</style><canvas></canvas>'); }); } }] });
 await server.listen();
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu'] });
 try {
@@ -12,11 +12,11 @@ try {
   tab.on('pageerror', (e) => { console.error(e.message); }); tab.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.error(m.text().slice(0, 600)); });
   await tab.goto('http://localhost:4398/bench');
   const urls = await tab.evaluate(async ({ states, w, h }) => {
-    const path = '/src/object/index.ts', { mount, CLOSED } = await import(/* @vite-ignore */ path), canvas = document.querySelector('canvas');
+    const path = '/src/object/index.ts', from = '/src/motion/poses.ts', { mount, CLOSED } = await import(/* @vite-ignore */ path), { poseAt } = await import(/* @vite-ignore */ from), box = { x: .5, y: .5, h: .5 }, canvas = document.querySelector('canvas');
     if (!canvas) throw new Error('No canvas');
     const object = await mount(canvas, { phone: Boolean(states[0]?.['phone']) }); object.resize(w, h, 2); await object.ready();
     const start = structuredClone(object.state);
-    const shots = states.map(({ parts, ...s }) => { Object.assign(object.state, structuredClone(start), s, { parts: { ...CLOSED, ...(parts as object) } }); object.render(); object.render(); return canvas.toDataURL('image/png'); });
+    const shots = states.map(({ parts, at, ...s }) => { Object.assign(object.state, structuredClone(start), { parts: { ...CLOSED, ...(parts as object) } }, at === undefined ? {} : poseAt(at, { letter: box, apart: box, screen: box, together: box }, { pull: 0, tiltX: 0, tiltY: 0, loose: 0 }, states[0]?.['phone'] ? 'tall' : 'wide'), s); object.render(); object.render(); return canvas.toDataURL('image/png'); });
     console.log(JSON.stringify(object.cost())); return { shots, cost: object.cost() };
   }, { states, w, h });
   console.log(urls.cost);

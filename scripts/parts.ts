@@ -25,7 +25,7 @@ const scrawl = (b: Board, x: number, y: number, w: number, k: number) => {
 };
 
 export function parts() {
-  const { grains, enamel, copper, steel, graphite, zinc } = materials(false);
+  const { grains, enamel, copper, steel, graphite } = materials(false);
   const make = () => {
     const g = new Group();
     const add = (geometry: BufferGeometry, material: Material | Material[], x = 0, y = 0, z = 0) => { const m = new Mesh(geometry, material); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
@@ -34,7 +34,7 @@ export function parts() {
   const onEnamel = (draw: (b: Board) => void) => cut(enamel, plate(draw), false, { depth: 5, ink: 0x241a12, dark: .9 }).material;
   const onCopper = (draw: (b: Board) => void) => cut(copper, plate(draw), false, { grain: grains.brushed, depth: 9, ink: 0x1c0803, dark: .92, look: { color: 0xe08a62, metalness: .74, roughness: .66, envMapIntensity: 1.25 } }).material;
   const onSteel = (draw: (b: Board) => void) => cut(steel, plate(draw), false, { grain: grains.brushed, depth: 8, ink: 0xb9cbdb, dark: .72 }).material;
-  const onGraphite = (draw: (b: Board) => void) => cut(graphite, plate(draw), false, { grain: grains.cast, depth: 9, ink: 0x080808, dark: .75 }).material;
+  const onGraphite = (draw: (b: Board) => void) => cut(graphite, plate(draw), false, { grain: grains.blasted, depth: 9, ink: 0x080808, dark: .75 }).material;
   const base = (s = 2.3, t = .2) => slab(shapeOf(square(s)), t, .025, 3);
   /** A wall or a bar: a thin outline, pulled up. */
   const wall = (w: number, d: number, h: number, bevel = .014) => slab(shapeOf(square(w, d, Math.min(w, d) * .22)), h, bevel, 2);
@@ -114,7 +114,7 @@ export function parts() {
   const gate = () => {
     const { g, add } = make();
     add(base(2.3, .24), [onGraphite((b) => { line(b, [[-1, 0], [1, 0]], .058); }), graphite]);
-    for (const y of [-.82, .82]) { add(wall(.36, .3, 1.8), graphite, 0, y, .24); for (let i = 1; i < 8; i++) add(wall(i % 2 ? .4 : .46, .1, .022, .006), zinc, 0, y + Math.sign(y) * -.12, .24 + i * .215); }
+    for (const y of [-.82, .82]) { add(wall(.36, .3, 1.8), graphite, 0, y, .24); for (let i = 1; i < 8; i++) add(wall(i % 2 ? .4 : .46, .1, .022, .006), steel, 0, y + Math.sign(y) * -.12, .24 + i * .215); }
     add(wall(.22, 1.5, .16), copper, 0, 0, 1.5); for (const y of [-.82, .82]) add(wall(.52, .42, .22), copper, 0, y, 1.47);
     return g;
   };

@@ -45,10 +45,14 @@ html:has(.menu[open]) { overflow: hidden; }
 }
 .poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .foot-set { position: absolute; inset: 0; height: auto; z-index: -1; }
-.foot-set .poster { inset: auto; left: 50%; top: -13svh; height: 250svh; width: auto; transform: translateX(-49.3%); }
+/* The letter comes together here once more. The still is its last frame. */
+.foot { --fh: min(46svh, 44vw); --fy: 68%; }
+.foot-slot { position: absolute; left: 50%; top: var(--fy); height: var(--fh); width: 1px; transform: translate(-50%, -50%); visibility: hidden; }
+.foot-set .poster { inset: auto; left: 50%; top: var(--fy); height: calc(var(--fh) / .6); width: auto; aspect-ratio: 4 / 3; transform: translate(-50%, -50%); }
+.foot-set canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.foot-set:has(canvas) .poster { opacity: 0; }
 /* On the homepage the ivory plate ends in a cut corner, and the footer shows through it. */
 main:has(.stage) + .foot { margin-top: -72px; padding-top: calc(72px + 13svh); }
-.foot-set.live .poster { opacity: 0; }
 .foot-name { font: 600 var(--fs-signature)/.95 var(--display); }
 .foot-role { grid-column: 1; color: var(--stone-86); max-width: 24em; }
 .foot nav, .foot-links { grid-row: 1 / 3; display: grid; gap: 0; }
@@ -64,7 +68,7 @@ main:has(.stage) + .foot { margin-top: -72px; padding-top: calc(72px + 13svh); }
   /* Room for the object below the links. */
   .foot { min-height: 560px; padding-top: 40px; }
   main:has(.stage) + .foot { padding-top: calc(72px + 40px); }
-  .foot-set .poster { top: 40%; height: 200%; }
+  .foot { --fy: 62%; }
 }
 
 @media (max-width: 899px) {
@@ -80,7 +84,7 @@ main:has(.stage) + .foot { margin-top: -72px; padding-top: calc(72px + 13svh); }
   .foot nav, .foot-links { grid-row: 3; }
   .foot nav { grid-column: 1; }
   .foot-links { grid-column: 2; }
-  .foot-set .poster { top: 26%; height: 130%; }
+  .foot { --fh: min(40svh, 74vw); --fy: 70%; }
 }
 /* The entrance has not started yet: only the object's edges show. If it never does, public/early.js shows the page after four seconds. */
 .js:not(.still, .run) .hero > :not(.slot), .js:not(.still, .run) .strip, .js:not(.still, .run):has(.hero) .top { visibility: hidden; }

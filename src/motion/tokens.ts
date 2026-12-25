@@ -16,4 +16,5 @@ export const EASE = {
   held: 'elastic.out(1.2, .3)',   // only for the plate somebody is holding or has just been refused
   rise: 'back.out(3)',
   scrub: 'none',
+  travel: 'power2.inOut',         // the page going somewhere because it was asked to
 } as const;

@@ -2,9 +2,6 @@
 // Shared sheets first: the sections adjust what these set up.
 import '~/styles/bay.css';
 import '~/styles/xray.css';
-import '~/styles/hero.css';
-import '~/styles/layers.css';
-import '~/styles/igri.css';
 import '~/styles/winter-arc.css';
 import '~/styles/gategard.css';
 import '~/styles/medread.css';
@@ -12,9 +9,7 @@ import '~/styles/home.css';
 import { getCollection } from 'astro:content';
 import Closing from '~/components/Closing.astro';
 import GateGard from '~/components/GateGard.astro';
-import Hero from '~/components/Hero.astro';
-import Igri from '~/components/Igri.astro';
-import Layers from '~/components/Layers.astro';
+import Stage from '~/components/Stage.astro';
 import MedRead from '~/components/MedRead.astro';
 import WinterArc from '~/components/WinterArc.astro';
 import Base from '~/layouts/Base.astro';
@@ -24,14 +19,8 @@ const work = await getCollection('work');
 const pitch = (id: string) => { const project = work.find((p) => p.id === id); if (!project) throw new Error(`No project ${id}`); return project.data.pitch; };
 ---
 <Base title="Gaurav Raj Gurjar, software engineer" description="Gaurav Raj Gurjar designs and builds complete products: web apps, mobile apps, and the systems behind them." facts={PERSON}>
-  <div class="stage">
-    <div class="pinned back" aria-hidden="true"><div class="stage-light"></div></div>
-    <div class="pinned front" aria-hidden="true"><div class="set"><canvas></canvas><div class="sweep"></div></div></div>
-    <Hero />
-    <Layers />
-  </div>
+  <Stage pitch={pitch('igri')} />
   <div id="work" data-nav="work">
-    <Igri pitch={pitch('igri')} />
     <WinterArc pitch={pitch('winter-arc')} />
     <GateGard pitch={pitch('gategard')} />
     <MedRead pitch={pitch('medread')} />

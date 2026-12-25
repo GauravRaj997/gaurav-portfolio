@@ -2,41 +2,15 @@
 // one piece of dark glass where the letter was cut out. Behind that glass is a real page: see glass() in materials.ts.
 import {
   ACESFilmicToneMapping, AdditiveBlending, type BufferGeometry, Color, CylinderGeometry, DirectionalLight, Group, type Material, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShapeGeometry, SphereGeometry, SpotLight, Sprite, SpriteMaterial, Vector3, WebGLRenderer,
+  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShadowMaterial, ShapeGeometry, SphereGeometry, SpotLight, Sprite, SpriteMaterial, Vector3, WebGLRenderer,
 } from 'three';
 import { at, PLATES, PORT, type Point } from './engrave';
 import { BLOCK, BOLTS, circle, CORE, G, hole, inset, pathOf, shapeOf, slab } from './geometry';
 import { cut, glass, materials, painted, studio } from './materials';
+import { CLOSED, type ObjectState, type Part, PARTS } from './state';
+export { CLOSED };
 
-/** Where a part is and how it is turned. x to the right, y up, z towards the viewer, in units of the letter (2.4 wide, 2.6 high). */
-export type Place = readonly [x: number, y: number, z: number, rx: number, ry: number, rz: number];
-/** The front of each part when the monogram is bolted together, front to back. The glass sits deep in the letter. */
-export const PARTS = ['face', 'logic', 'data', 'base', 'glass', 'bolts'] as const;
-export type Part = (typeof PARTS)[number];
-export const CLOSED: Record<Part, Place> = { face: [0, 0, 0, 0, 0, 0], logic: [0, 0, -.2, 0, 0, 0], data: [0, 0, -.53, 0, 0, 0], base: [0, 0, -.72, 0, 0, 0], glass: [0, 0, -.3, 0, 0, 0], bolts: [0, 0, 0, 0, 0, 0] };
-/** The turning point of the whole object, behind its front. */
-const MIDDLE = .5;
-/** The finished screen on the front plate, in the same units. The page's own element is laid over exactly this. */
-export const SCREEN = { width: 2.24, height: 2.44 } as const;
-const FLOOR = -1.385;
-
-/** Everything about one frame. Whoever poses the object writes here and calls render(). */
-export interface ObjectState {
-  /** Camera: angle round, angle up, height of the view in object units, and where the middle of the object sits in the frame, 0 to 1. */
-  az: number; el: number; span: number; x: number; y: number;
-  parts: Record<Part, Place>;
-  /** 0 standing, 1 lying on its back. */
-  lay: number;
-  /** -1 the strip is behind camera left, 0 resting, 1 it has crossed to the right. */
-  light: number; gain: number; key: number; paint: number;
-  bench: number;
-  /** The glass in the letter: 1 dark, 0 clear. */
-  sleep: number;
-  /** How much of the front plate the light has turned into screen. */
-  wake: number;
-  /** One light through the plates: leg number and fraction, or -1 for none. */
-  trip: number; rest: number;
-}
+const FLOOR = -1.385, DISTANCE = 11.5;
 
 export interface MachinedObject {
   readonly state: ObjectState;
@@ -141,14 +115,8 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
   const groups: Record<Part, Group> = { face, logic, data, base, glass: heart, bolts };
   root.add(...Object.values(groups));
 
-  // Bench: a dark worktop that catches the key light and fades out before the frame does.
-  const radial = painted(256, 256, (x) => {
-    const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-    for (const [stop, v] of [[0, 255], [.35, 165], [.7, 43], [1, 0]] as const) g.addColorStop(stop, `rgb(${v},${v},${v})`);
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  });
-  const benchTop = new MeshStandardMaterial({ color: 0x3a3936, roughness: .5, metalness: .1, alphaMap: radial, transparent: true, depthWrite: false, envMapIntensity: .15 });
-  const bench = new Mesh(new PlaneGeometry(14, 10), benchTop);
+  // The studio's floor is the page's own ground; the object only brings its shadow.
+  const floor = new ShadowMaterial({ color: 0x14120e, transparent: true, depthWrite: false }), bench = new Mesh(new PlaneGeometry(16, 12), floor);
   bench.rotation.x = -Math.PI / 2; bench.position.y = FLOOR; bench.receiveShadow = true; bench.renderOrder = -2; root.add(bench);
   const contact = painted(256, 128, (x) => { x.filter = 'blur(13px)'; x.fillStyle = '#000'; x.fillRect(36, 44, 184, 40); });
   const touch = PLATE_PART.map((part, i) => {
@@ -158,7 +126,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
   });
 
   const key = new SpotLight(0xfff1dc, 0, 0, .34, 1, 1.6);
-  key.castShadow = true; key.shadow.mapSize.setScalar(phone ? 1024 : 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 5;
+  key.castShadow = true; key.shadow.mapSize.setScalar(phone ? 1024 : 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = phone ? 5 : 11;
   key.shadow.camera.near = 3; key.shadow.camera.far = 18;
   const rim = new DirectionalLight(0xff8a50, .9), fill = new DirectionalLight(0xcfe0ff, .1);
   rim.position.set(5, 1.6, -4.5); fill.position.set(4, 1, 6);
@@ -174,7 +142,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
   bead.add(new Mesh(new SphereGeometry(.026, 12, 8), new MeshBasicMaterial({ color: new Color(6, 3.4, 1.8) })), halo, lamp);
   root.add(bead);
 
-  const state: ObjectState = { az: -.42, el: .1, span: 4.2, x: .5, y: .5, parts: { ...CLOSED }, lay: 0, light: 0, gain: 1, key: 1, paint: 1, bench: 1, sleep: .92, wake: 0, trip: -1, rest: 0 };
+  const state: ObjectState = { az: -.42, el: .1, span: 4.2, x: .5, y: .5, parts: { ...CLOSED }, pivot: .5, lay: 0, light: 0, gain: 1, key: 1, paint: 1, bench: 1, sleep: .92, wake: 0, trip: -1, rest: 0 };
   const v = new Vector3(), a = new Vector3(), b = new Vector3();
   let width = 1, height = 1;
 
@@ -198,16 +166,17 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
 
   function apply() {
     const s = state;
-    for (const part of PARTS) { const [x, y, z, rx, ry, rz] = s.parts[part], g = groups[part]; g.position.set(x, y, z + MIDDLE); g.rotation.set(rx, ry, rz); }
+    for (const part of PARTS) { const [x, y, z, rx, ry, rz] = s.parts[part], g = groups[part]; g.position.set(x, y, z + s.pivot); g.rotation.set(rx, ry, rz); }
     root.rotation.x = -Math.PI / 2 * s.lay;
     root.updateMatrixWorld();
     light();
     asleep.sleep.value = s.sleep; awake.wake.value = s.wake; pane.visible = s.wake > 0;
-    for (const { m, material, part } of touch) { const [x, y, z] = s.parts[part]; m.position.set(x, FLOOR + .004, z + MIDDLE - .1); material.opacity = .85 * s.bench * (1 - Math.min(1, Math.abs(y) * 2.5)); m.visible = material.opacity > .01; }
-    benchTop.opacity = s.bench; bench.visible = s.bench > .01;
-    const dist = s.span / (2 * Math.tan(camera.fov * Math.PI / 360));
+    for (const { m, material, part } of touch) { const [x, y, z] = s.parts[part]; m.position.set(x, FLOOR + .004, z + s.pivot - .1); material.opacity = .85 * s.bench * (1 - Math.min(1, Math.abs(y) * 2.5)); m.visible = material.opacity > .01; }
+    floor.opacity = .42 * s.bench; bench.visible = s.bench > .01;
+    // The camera keeps its distance and zooms. So the letter has the same perspective at every size, and one still fits them all.
+    camera.fov = 2 * Math.atan(s.span / 2 / DISTANCE) * 180 / Math.PI; camera.updateProjectionMatrix();
     // The turning point is the middle of the front plate when seen from the front, so that a face-on screen has no parallax to correct.
-    camera.position.set(Math.sin(s.az) * Math.cos(s.el) * dist, Math.sin(s.el) * dist, Math.cos(s.az) * Math.cos(s.el) * dist);
+    camera.position.set(Math.sin(s.az) * Math.cos(s.el) * DISTANCE, Math.sin(s.el) * DISTANCE, Math.cos(s.az) * Math.cos(s.el) * DISTANCE);
     camera.lookAt(0, 0, 0);
     camera.setViewOffset(width, height, (.5 - s.x) * width, (.5 - s.y) * height, width, height);
     scene.environmentRotation.set(0, -s.light * 1.15, 0);
@@ -223,7 +192,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
 
   return {
     state,
-    resize(w, h, dpr) { width = w; height = h; camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); },
+    resize(w, h, dpr) { width = w; height = h; camera.aspect = w / h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); },
     render() { apply(); renderer.render(scene, camera); },
     project(part, x, y, z = 0) { v.set(x, y, z).applyMatrix4(groups[part].matrixWorld).project(camera); return [(v.x + 1) / 2 * width, (1 - v.y) / 2 * height]; },
     async ready() {
