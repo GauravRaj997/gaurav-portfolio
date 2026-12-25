@@ -8,7 +8,12 @@
 .lifting .lid { will-change: transform; }
 .open .lid { cursor: default; }
 .open .lid input { pointer-events: none; }
-.under { position: absolute; inset: 0; transform-origin: 50% 100%; container-type: inline-size; overflow: hidden; visibility: hidden; font-family: var(--display); --min: var(--fs-small); }
+.under { position: absolute; inset: 0; transform-origin: 50% 100%; container-type: inline-size; overflow: hidden; visibility: hidden; font-family: var(--display); }
+/* A plate's text grows with the plate. On a small one it stops shrinking at a size that can still be read, and its cells have room for that size. */
+.under > * { --min: var(--fs-small); }
+@container (max-width: 1000px) {
+  .under > * { --min: var(--fs-plate-min); }
+}
 .under svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
 .under path { fill: none; vector-effect: non-scaling-stroke; }
 .under.copper {
@@ -69,14 +74,12 @@
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .xbar .acts { gap: 8px; flex-wrap: nowrap; }
   .xbar .btn .face { padding: 12px 14px 13px; white-space: nowrap; }
-  .under { --min: var(--fs-plate-min); }
   .cell.raised, .cell.copper, .cell.steel { padding-inline: .5em; }
   .phone { width: calc(48vw * var(--k, 1)); padding: 5px; border-radius: 26px; }
   .phone .shot, .phone .bed, .phone .lid, .phone .under { border-radius: 21px; }
 }
 
 @media (max-height: 559px) and (min-aspect-ratio: 1/1) {
-  .under { --min: var(--fs-plate-min); }
   .xbar p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .dock { margin-left: calc(50% + 176px); }
 }

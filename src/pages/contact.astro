@@ -31,7 +31,6 @@ const OPENERS = ['A product to build', 'Something that needs fixing', 'A role on
             <h3>Or start with the subject filled in</h3>
             <ul>{OPENERS.map((subject) => <li><a href={`mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`}>{subject}</a></li>)}</ul>
           </div>
-          <p class="aside">A form will go here once it is connected. Until then, email reaches me.</p>
         </div>}
       </div>
       {PUBLIC_TURNSTILE_SITE_KEY && <p class="only-nojs">The form needs JavaScript. Email works without it: <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>}

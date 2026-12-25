@@ -1,6 +1,6 @@
 /* GateGard: blued steel, because it is a gate. The camera's picture is behind a shutter that runs up into its housing. */
 .guard {
-  --gw: min(64vw, max(560px, (100svh - 240px) * 1.778)); --gh: calc(var(--gw) / 1.778); display: grid; grid-template-columns: minmax(0, 1fr) var(--gw); gap: 7svh 4.5vw; align-items: end; z-index: 1;
+  --gw: min(64vw, (100svh - 200px) * 1.778); --gh: calc(var(--gw) / 1.778); display: grid; grid-template-columns: minmax(0, 1fr) var(--gw); gap: 7svh 4.5vw; align-items: end; z-index: 1;
   margin-top: -72px; padding: calc(72px + 13svh) 0 calc(72px + 13svh) var(--pad); overflow: clip;
   background: radial-gradient(70vw 70svh at 74% 62%, var(--steel-29), var(--steel-22) 55%, var(--steel-19)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 72px), calc(100% - 72px) 100%, 0 100%);
 }
@@ -51,8 +51,9 @@
 .under .run.off { opacity: 0; }
 
 @media (max-width: 1180px) and (min-width: 900px) {
-  .guard { --gw: 62vw; }
-  .guard-text { gap: 14px; }
+  .guard { --gw: min(100vw - var(--pad), (100svh - 200px) * 1.778); display: block; }
+  .guard-text { grid-template-columns: 1fr 1fr; gap: 14px 4vw; margin: 30px var(--pad) 0 0; align-items: start; }
+  .guard-side { width: var(--gw); margin: calc(7svh + 34px) 0 0 auto; }
   #bar-guard p { font-size: var(--fs-small); line-height: 1.3; }
 }
 

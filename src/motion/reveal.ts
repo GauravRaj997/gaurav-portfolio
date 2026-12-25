@@ -1,7 +1,7 @@
 // Ways of arriving that more than one scene uses.
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
-import { make, maybe, one } from './dom';
+import { all, make, maybe, one } from './dom';
 import type { Mode } from './mode';
 import { arrivals } from './scroll';
 import { EASE, TIME } from './tokens';
@@ -23,6 +23,6 @@ export function lightCut(box: HTMLElement, { trigger = box as Element, fromRight
   const glint = maybe('.glint', box) ?? box.appendChild(make('i', 'glint')), cut = { duration: TIME.plate, ease: EASE.drop }, across = () => box.clientWidth;
   glint.setAttribute('aria-hidden', 'true');
   gsap.timeline({ scrollTrigger: { trigger, start: 'top 72%' } })
-    .fromTo(one('img, video', box), { clipPath: fromRight ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ...cut }, 0)
+    .fromTo(all('img, video', box), { clipPath: fromRight ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ...cut }, 0)
     .fromTo(glint, { x: fromRight ? across : 0 }, { x: fromRight ? 0 : across, ...cut }, 0).set(glint, { opacity: 1 }, 0).set(glint, { opacity: 0 }, TIME.plate);
 }

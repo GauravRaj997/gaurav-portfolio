@@ -10,7 +10,8 @@ const FIELDS = [
   { name: 'subject', label: 'Subject', autocomplete: 'off', type: 'text' },
 ] as const;
 ---
-<form class="note" novalidate data-key={siteKey} aria-label="Message to Gaurav">
+{/* method="dialog" sends nothing: until the script is ready, Enter must not put a message in the address bar. */}
+<form class="note" method="dialog" novalidate data-key={siteKey} aria-label="Message to Gaurav">
   {FIELDS.map(({ name, label, autocomplete, type }) => <div class={`slot of-${name}`}>
     <label for={name}>{label}</label>
     <div class="edge"><input id={name} name={name} type={type} autocomplete={autocomplete} required aria-describedby={`${name}-bad`} /></div>

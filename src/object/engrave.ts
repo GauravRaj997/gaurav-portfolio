@@ -5,7 +5,7 @@ import { DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RGBA
 export type Point = readonly [x: number, y: number];
 export type Path = readonly Point[];
 type Rect = readonly [x: number, y: number, w: number, h: number];
-interface Board { c: CanvasRenderingContext2D; weight: number }
+export interface Board { c: CanvasRenderingContext2D; weight: number }
 export interface Plate { draw(b: Board): void; light: readonly Path[] }
 
 /** Holes shared by two plates: where the light leaves one and lands on the next. `back` goes through all four. */
@@ -23,15 +23,15 @@ const SUMS = [-.3, -.07, .16, .39];
 
 /** Depth 0 is the untouched face, 1 the bottom of the deepest cut. Drawn as a height map, so white is the face. */
 const tone = (depth: number) => { const v = Math.round(255 * (1 - depth)); return `rgb(${v},${v},${v})`; };
-const box = (x: number, y: number, w: number, h: number): Path => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2], [x - w / 2, y - h / 2]];
-const rect = ({ c }: Board, [x, y, w, h]: Rect, depth: number) => { c.fillStyle = tone(depth); c.fillRect(x - w / 2, y - h / 2, w, h); };
+export const box = (x: number, y: number, w: number, h: number): Path => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2], [x - w / 2, y - h / 2]];
+export const rect = ({ c }: Board, [x, y, w, h]: Rect, depth: number) => { c.fillStyle = tone(depth); c.fillRect(x - w / 2, y - h / 2, w, h); };
 const trace = (c: CanvasRenderingContext2D, pts: Path) => { c.beginPath(); pts.forEach(([x, y], i) => { if (i) c.lineTo(x, y); else c.moveTo(x, y); }); };
-const line = ({ c, weight }: Board, pts: Path, w = LINE, depth = 1) => {
+export const line = ({ c, weight }: Board, pts: Path, w = LINE, depth = 1) => {
   c.strokeStyle = tone(depth); c.lineWidth = w * weight; trace(c, pts);
   if (String(pts[0]) === String(pts.at(-1))) c.closePath();
   c.stroke();
 };
-const disc = ({ c }: Board, [x, y]: Point, r: number, depth = 1) => { c.fillStyle = tone(depth); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+export const disc = ({ c }: Board, [x, y]: Point, r: number, depth = 1) => { c.fillStyle = tone(depth); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
 const port = (b: Board, p: Point) => { disc(b, p, .056, 1); disc(b, p, .04, 0); disc(b, p, .026, 1); };
 /** A block of records: outline, a header, and its lines. */
 const block = (b: Board, [x, y, w, h]: Rect, lines: number, bold = false) => {

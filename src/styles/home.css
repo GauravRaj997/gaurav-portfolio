@@ -4,7 +4,7 @@
 .melt { --p: 138%; position: absolute; left: 0; top: 0; color: transparent; text-shadow: none; background: linear-gradient(90deg, var(--ivory) calc(var(--p) - 34%), var(--copper-83) calc(var(--p) - 14%), var(--ember-73) calc(var(--p) - 3%), var(--copper-96b) calc(var(--p) - .6%), transparent var(--p)); -webkit-background-clip: text; background-clip: text; }
 .bench { display: grid; grid-template-columns: 1.62fr 1fr; gap: clamp(28px, 4vw, 72px); margin-top: 7svh; align-items: end; }
 .flare .shot { position: relative; overflow: hidden; clip-path: polygon(30px 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%, 0 30px); }
-.flare video { width: 100%; height: auto; }
+.flare :is(img, video) { width: 100%; height: auto; }
 .job-text { display: grid; gap: 12px; margin-top: 24px; max-width: 34em; }
 .job h3 { font-size: var(--fs-sub); }
 .toolpath { width: 100%; height: auto; background: linear-gradient(130deg, var(--stone-41), var(--stone-29) 60%, var(--stone-35)); clip-path: polygon(0 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }

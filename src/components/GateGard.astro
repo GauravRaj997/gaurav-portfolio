@@ -9,7 +9,7 @@ const { pitch } = Astro.props;
   <h2 id="guard-h">GateGard</h2>
   <div class="guard-text">
     <p class="lead">{pitch}</p>
-    <p>When it is not sure, it says so instead of guessing. When two rules tie, the answer is no. Every decision is saved with its reason.</p>
+    <p>When it is not sure, it says so instead of guessing. When two rules tie, the answer is no. Every decision is saved with its reason. Its rules run on this page: lift the screen and move the bicycle.</p>
     <p class="built">Python, FastAPI, YOLO, React. The picture is a drawn test scene with simulated detections, and the door is simulated too. The source is private.</p>
     <p class="acts"><Btn look="solid" href="/work/gategard">Read the case study</Btn></p>
   </div>
@@ -19,7 +19,7 @@ const { pitch } = Astro.props;
       <Screen of="gategard" />
       <div class="shutter" aria-hidden="true"><b></b></div>
       <div class="spill" aria-hidden="true"></div>
-      <Btn look="lift needs-js">Lift the screen</Btn>
+      <Btn look="lift needs-js">Lift the screen and try it</Btn>
     </div>
     <Xbar of="gategard" id="bar-guard" />
   </div>

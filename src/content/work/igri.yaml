@@ -59,9 +59,12 @@ decisions:
       not every second.
 
 outcome:
-  - Live on Vercel. On 25 December 2026 all six public pages loaded, and the organiser's panel sent a signed-out visitor to the login page.
-  - A production build passes from a clean install, checked on 24 December 2026.
-  - All nine database updates ran on an in-memory Postgres, and ten checks passed, covering scoring, swapped places, closed registration, duplicate teams, access rules and the activity log. Sign-in and file storage were stand-ins in that run.
+  - text: Live on Vercel. All six public pages loaded, and the organiser's panel sent a signed-out visitor to the login page.
+    note: Checked on 25 December 2026.
+  - text: A production build passes from a clean install.
+    note: Checked on 24 December 2026.
+  - text: All nine database updates ran on an in-memory Postgres, and ten checks passed, covering scoring, swapped places, closed registration, duplicate teams, access rules and the activity log.
+    note: Sign-in and file storage were stand-ins in that run.
 
 limits:
   - The live site has no season in it yet, so its pages show placeholders. The screenshots use sample teams.

@@ -119,13 +119,13 @@ export function decide(rules: readonly Rule[], d: Detection, options: Options = 
   };
 }
 
-/** The rules in assets/shots/gategard/rules.webp. The first three ship with the product, the rest are sample setup. */
+/** The rules in assets/shots/gategard/rules.webp. The first three ship with the product, the rest are sample setup. The ids are ours, not the program's. */
 export const SAMPLE_RULES: readonly Rule[] = [
-  { id: 'rule_deny_visual_restrictions', name: 'Deny Restricted Entities', target: '*', effect: 'deny', priority: 100, recognitionPolicy: 'deny' },
-  { id: 'rule_deny_dog', name: 'Deny Dogs', target: 'dog', effect: 'deny', priority: 10, minConfidence: 0.8 },
-  { id: 'rule_allow_person', name: 'Allow Persons', target: 'person', effect: 'allow', priority: 5, minConfidence: 0.5 },
-  { id: 'rule_hold_bags', name: 'Hold bags at the service door', target: 'backpack', effect: 'monitor', priority: 20, minConfidence: 0.6, zones: ['zone_service'] },
-  { id: 'rule_allow_van', name: 'Allow vans in the lane', target: 'truck', effect: 'allow', priority: 8, minConfidence: 0.7, zones: ['zone_lane'] },
-  { id: 'rule_allow_bicycle', name: 'Allow bicycles', target: 'bicycle', effect: 'allow', priority: 8, minConfidence: 0.6 },
-  { id: 'rule_deny_bicycle_walkway', name: 'No bicycles on the walkway', target: 'bicycle', effect: 'deny', priority: 8, minConfidence: 0.6, zones: ['zone_walkway'] },
+  { id: 'block-list', name: 'Deny Restricted Entities', target: '*', effect: 'deny', priority: 100, recognitionPolicy: 'deny' },
+  { id: 'no-dogs', name: 'Deny Dogs', target: 'dog', effect: 'deny', priority: 10, minConfidence: 0.8 },
+  { id: 'people', name: 'Allow Persons', target: 'person', effect: 'allow', priority: 5, minConfidence: 0.5 },
+  { id: 'watch-bags', name: 'Hold bags at the service door', target: 'backpack', effect: 'monitor', priority: 20, minConfidence: 0.6, zones: ['service'] },
+  { id: 'vans-in-lane', name: 'Allow vans in the lane', target: 'truck', effect: 'allow', priority: 8, minConfidence: 0.7, zones: ['lane'] },
+  { id: 'bicycles', name: 'Allow bicycles', target: 'bicycle', effect: 'allow', priority: 8, minConfidence: 0.6 },
+  { id: 'no-bicycles-on-walkway', name: 'No bicycles on the walkway', target: 'bicycle', effect: 'deny', priority: 8, minConfidence: 0.6, zones: ['walkway'] },
 ];

@@ -2,27 +2,27 @@ import { describe, expect, it } from 'vitest';
 import { decide, matching, SAMPLE_RULES, type Detection, type Options, type Rule, type Streaks } from '../../src/mechanisms/gategard';
 
 // Every expected value was printed by GateGard's own Python rule and decision engines at b8a8012, run on these inputs on
-// 25 December 2026. None was worked out by hand or taken from the port.
+// 25 December 2026. None was worked out by hand or taken from the port. Ids of rules, zones and the camera were renamed afterwards.
 
 const seen = (target: string, confidence: number, zone?: string, more: Partial<Detection> = {}): Detection =>
-  ({ target, confidence, camera: 'camera_01', ...(zone ? { zones: [zone] } : {}), ...more });
+  ({ target, confidence, camera: 'camera', ...(zone ? { zones: [zone] } : {}), ...more });
 
 describe('GateGard decisions with the rules in rules.webp', () => {
   it.each<[string, Detection, string, string | null, string]>([
-    ['allows a person', seen('person', 0.94, 'zone_walkway'), 'ALLOWED', 'rule_allow_person', 'Authorized object permitted: Allow Persons'],
-    ['denies when allow and deny tie', seen('bicycle', 0.86, 'zone_walkway'), 'DENIED', 'rule_deny_bicycle_walkway', 'Restricted object detected: No bicycles on the walkway'],
-    ['allows the same bicycle elsewhere', seen('bicycle', 0.86), 'ALLOWED', 'rule_allow_bicycle', 'Authorized object permitted: Allow bicycles'],
-    ['denies a dog', seen('dog', 0.91, 'zone_walkway'), 'DENIED', 'rule_deny_dog', 'Restricted object detected: Deny Dogs'],
-    ['counts a rule threshold as met when equal', seen('dog', 0.8, 'zone_walkway'), 'DENIED', 'rule_deny_dog', 'Restricted object detected: Deny Dogs'],
-    ['has no rule for a less certain dog', seen('dog', 0.76, 'zone_walkway'), 'UNKNOWN', null, "No policy rules matched target 'dog'"],
-    ['allows a truck in the lane', seen('truck', 0.89, 'zone_lane'), 'ALLOWED', 'rule_allow_van', 'Authorized object permitted: Allow vans in the lane'],
+    ['allows a person', seen('person', 0.94, 'walkway'), 'ALLOWED', 'people', 'Authorized object permitted: Allow Persons'],
+    ['denies when allow and deny tie', seen('bicycle', 0.86, 'walkway'), 'DENIED', 'no-bicycles-on-walkway', 'Restricted object detected: No bicycles on the walkway'],
+    ['allows the same bicycle elsewhere', seen('bicycle', 0.86), 'ALLOWED', 'bicycles', 'Authorized object permitted: Allow bicycles'],
+    ['denies a dog', seen('dog', 0.91, 'walkway'), 'DENIED', 'no-dogs', 'Restricted object detected: Deny Dogs'],
+    ['counts a rule threshold as met when equal', seen('dog', 0.8, 'walkway'), 'DENIED', 'no-dogs', 'Restricted object detected: Deny Dogs'],
+    ['has no rule for a less certain dog', seen('dog', 0.76, 'walkway'), 'UNKNOWN', null, "No policy rules matched target 'dog'"],
+    ['allows a truck in the lane', seen('truck', 0.89, 'lane'), 'ALLOWED', 'vans-in-lane', 'Authorized object permitted: Allow vans in the lane'],
     ['has no rule for a truck outside it', seen('truck', 0.89), 'UNKNOWN', null, "No policy rules matched target 'truck'"],
-    ['only monitors a bag', seen('backpack', 0.72, 'zone_service'), 'MONITOR', 'rule_hold_bags', 'Observation flagged for monitoring: Hold bags at the service door'],
-    ['will not decide on low confidence', seen('person', 0.41, 'zone_service'), 'LOW_CONFIDENCE', null, 'Detection confidence 0.41 is below threshold 0.50'],
-    ['decides at exactly the threshold', seen('person', 0.5), 'ALLOWED', 'rule_allow_person', 'Authorized object permitted: Allow Persons'],
+    ['only monitors a bag', seen('backpack', 0.72, 'service'), 'MONITOR', 'watch-bags', 'Observation flagged for monitoring: Hold bags at the service door'],
+    ['will not decide on low confidence', seen('person', 0.41, 'service'), 'LOW_CONFIDENCE', null, 'Detection confidence 0.41 is below threshold 0.50'],
+    ['decides at exactly the threshold', seen('person', 0.5), 'ALLOWED', 'people', 'Authorized object permitted: Allow Persons'],
     ['has no rule for a cat', seen('cat', 0.9), 'UNKNOWN', null, "No policy rules matched target 'cat'"],
-    ['ignores case and spaces in the target', seen(' DOG ', 0.9), 'DENIED', 'rule_deny_dog', 'Restricted object detected: Deny Dogs'],
-    ['puts the block list first', seen('person', 0.94, undefined, { recognitionPolicy: 'deny' }), 'DENIED', 'rule_deny_visual_restrictions', 'Restricted object detected: Deny Restricted Entities'],
+    ['ignores case and spaces in the target', seen(' DOG ', 0.9), 'DENIED', 'no-dogs', 'Restricted object detected: Deny Dogs'],
+    ['puts the block list first', seen('person', 0.94, undefined, { recognitionPolicy: 'deny' }), 'DENIED', 'block-list', 'Restricted object detected: Deny Restricted Entities'],
     ['checks confidence before the block list', seen('person', 0.3, undefined, { recognitionPolicy: 'deny' }), 'LOW_CONFIDENCE', null, 'Detection confidence 0.30 is below threshold 0.50'],
     ['rounds the message like Python', seen('dog', 0.499), 'LOW_CONFIDENCE', null, 'Detection confidence 0.50 is below threshold 0.50'],
   ])('%s', (_, detection, outcome, rule, reason) => {
@@ -51,7 +51,7 @@ describe('GateGard rule conditions', () => {
   ])('%s', (_, detection, outcome, rule) => expect(decide(rules, detection)).toMatchObject({ outcome, rule }));
   it('lists what applies, highest priority first, without reordering its input', () => {
     const before = SAMPLE_RULES.map((r) => r.id);
-    expect(matching(SAMPLE_RULES, seen('bicycle', 0.86, 'zone_walkway')).map((r) => r.id)).toEqual(['rule_allow_bicycle', 'rule_deny_bicycle_walkway']);
+    expect(matching(SAMPLE_RULES, seen('bicycle', 0.86, 'walkway')).map((r) => r.id)).toEqual(['bicycles', 'no-bicycles-on-walkway']);
     expect(SAMPLE_RULES.map((r) => r.id)).toEqual(before);
   });
 });

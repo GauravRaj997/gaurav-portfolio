@@ -11,10 +11,14 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: .95; le
 p { text-wrap: pretty; }
 a { color: inherit; }
 img, video, picture, canvas, svg { display: block; max-width: 100%; }
+/* A video lies on its own first picture. */
+img + video { position: absolute; inset: 0; }
 [hidden] { display: none !important; }
 ul, ol { list-style: none; padding: 0; }
 button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--copper); outline-offset: 4px; }
+:root { --ring: var(--copper); }
+/* clip-path and overflow cut a ring off. Whatever is cut to a shape draws its ring inside, on something that is not. */
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .built { color: var(--ash); font-size: var(--fs-small); }
 .acts { display: flex; flex-wrap: wrap; gap: 12px; }

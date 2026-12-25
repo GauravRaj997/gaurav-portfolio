@@ -18,6 +18,8 @@ const STILLS = [
   }] as const),
 ] as const;
 
+const PARTS = ['picture', 'zone', 'rules', 'decision', 'door', 'photo', 'queue', 'reader', 'gate', 'copy', 'person'] as const;
+
 /** The part of the frame that holds a plate. The same for all four, or they would no longer stack. */
 const PLATE_BOX = { left: 300, top: 160, width: 1220, height: 970 };
 const page = '<!doctype html><style>body{margin:0}canvas{display:block}</style><canvas></canvas>';
@@ -43,6 +45,21 @@ try {
     const picture = sharp(await sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize(out).toBuffer());
     if (name.startsWith('plate-')) picture.extract(PLATE_BOX);
     await picture.webp({ quality: 80, alphaQuality: 70 }).toFile(`src/assets/stills/${name}.webp`);
+    await tab.close();
+  }
+  // The stations of the two project diagrams, from scripts/parts.ts. A picture is 4.8 units square; case.css counts in those units.
+  for (const name of PARTS) {
+    if (!`part-${name}`.includes(only)) continue;
+    const tab = await browser.newPage({ viewport: { width: 600, height: 600 } });
+    tab.on('pageerror', (e) => { console.error(e); });
+    await tab.goto('http://localhost:4399/bench');
+    const url = await tab.evaluate(async (name) => {
+      const path = '/scripts/parts.ts', { drawPart } = await import(/* @vite-ignore */ path), canvas = document.querySelector('canvas');
+      if (!canvas) throw new Error('No canvas');
+      await drawPart(canvas, name, 600, 4.8);
+      return canvas.toDataURL('image/png');
+    }, name);
+    await sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize(900).webp({ quality: 80, alphaQuality: 70 }).toFile(`src/assets/stills/part-${name}.webp`);
     await tab.close();
   }
 } finally { await browser.close(); await server.close(); }

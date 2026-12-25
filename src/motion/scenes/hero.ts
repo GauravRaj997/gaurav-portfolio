@@ -7,7 +7,10 @@ import { bringObject, progress, spring } from '../stage';
 import { EASE, TIME } from '../tokens';
 
 /** The entrance plays once per visit, and not for someone who arrives further down the page. */
-const seen = () => sessionStorage.getItem('entered') === '1' || scrollY > 40;
+const seen = () => remembered() || scrollY > 40;
+// Reading the storage at all throws where a visitor has blocked it. Then the entrance simply plays each time.
+const remembered = () => { try { return sessionStorage.getItem('entered') === '1'; } catch { return false; } };
+const remember = () => { try { sessionStorage.setItem('entered', '1'); } catch { /* blocked: see above */ } };
 const idle = (then: () => void) => { if ('requestIdleCallback' in window) requestIdleCallback(then, { timeout: 1500 }); else setTimeout(then, 200); };
 
 /** One strip light crosses from the left. It finds the object's edges and cuts the name out as it passes. */
@@ -26,14 +29,16 @@ function entrance(lit: HTMLElement, rim: HTMLElement, signal: AbortSignal) {
     .from('.chip-plate', { y: () => innerHeight * .24, duration: TIME.heading, stagger: .09 }, .75);
   addEventListener('keydown', () => intro.progress(1), { once: true, signal });
   // Three.js arrives only after the picture is finished, and takes over from an identical still.
-  intro.eventCallback('onComplete', () => { sessionStorage.setItem('entered', '1'); idle(() => { void bringObject(); }); });
+  intro.eventCallback('onComplete', () => { remember(); idle(() => { void bringObject(); }); });
   if (seen()) intro.progress(1);
 }
 
+const say = (tap: HTMLElement, apart: boolean) => { tap.setAttribute('aria-pressed', String(apart)); relabel(tap, apart ? 'Put it together' : 'Pull the G apart'); };
 /** Pull the plates apart: by the slider, by dragging the object, or with one button. */
 function handle(signal: AbortSignal, tall: boolean) {
   const range = one<HTMLInputElement>('#pull'), grab = one('.grab'), tap = one('.pull-tap');
-  const show = (apart: boolean) => { tap.setAttribute('aria-pressed', String(apart)); relabel(tap, apart ? 'Put it together' : 'Pull the G apart'); };
+  const show = (apart: boolean) => { say(tap, apart); };
+  show(spring.to > .5);
   const pullTo = (v: number) => { spring.to = v; range.value = String(v * 100); show(v > .5); };
   range.addEventListener('input', () => { spring.to = Number(range.value) / 100; show(spring.to > .5); }, { signal });
   tap.addEventListener('click', () => { pullTo(spring.to > .5 ? 0 : 1); }, { signal });
@@ -54,11 +59,10 @@ export const hero: Scene = ({ mode: { tall, short, still }, signal }) => {
   if (still) {
     // The same action, swapping two finished pictures.
     const tap = one('.pull-tap'), together = { src: lit.src, srcset: lit.srcset };
-    tap.addEventListener('click', () => {
-      const apart = tap.getAttribute('aria-pressed') !== 'true';
-      tap.setAttribute('aria-pressed', String(apart)); relabel(tap, apart ? 'Put it together' : 'Pull the G apart');
-      Object.assign(lit, apart ? { src: lit.dataset['apart'] ?? '', srcset: '' } : together);
-    }, { signal });
+    const swap = (apart: boolean) => { say(tap, apart); Object.assign(lit, apart ? { src: lit.dataset['apart'] ?? '', srcset: '' } : together); };
+    swap(false);
+    tap.addEventListener('click', () => { swap(tap.getAttribute('aria-pressed') !== 'true'); }, { signal });
+    signal.addEventListener('abort', () => { swap(false); }, { once: true }); // the next layout starts from the finished picture
     return;
   }
   entrance(lit, rim, signal); handle(signal, tall);
@@ -69,5 +73,5 @@ export const hero: Scene = ({ mode: { tall, short, still }, signal }) => {
   const drive = (trigger: string, start: string) => gsap.timeline({ defaults: { ease: EASE.scrub }, scrollTrigger: { trigger, start, end: 'bottom top', scrub: tall ? .4 : true, invalidateOnRefresh: true } });
   // The name's two lines part at different speeds as the products come up between them.
   if (!short) drive('.hero', 'top top').to('.n1', { y: () => innerHeight * .2 }, 0).to('.n2', { y: () => innerHeight * -.1 }, 0).to('.who, .pull', { opacity: 0, duration: .3 }, .2);
-  drive('.strip', 'top bottom').fromTo('.s1', { y: 0 }, { y: -30 }, 0).fromTo('.s2', { y: 0 }, { y: tall ? -44 : -110 }, 0).fromTo('.s3', { y: 0 }, { y: tall ? -40 : -60 }, 0);
+  drive('.strip', 'top bottom').fromTo('.s1', { y: 0 }, { y: -30 }, 0).fromTo('.s2', { y: 0 }, { y: tall ? -44 : -110 }, 0).fromTo('.s3', { y: 0 }, { y: tall ? -40 : -60 }, 0).fromTo('.s4', { y: 0 }, { y: tall ? -20 : -130 }, 0);
 };

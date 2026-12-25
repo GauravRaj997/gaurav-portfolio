@@ -78,7 +78,9 @@ the chapter into place. It ends with "Change a result yourself", which opens the
 | Contact form | idle, invalid, sending, sent, failed. Without a Turnstile key at build time the plate holds the email address instead |
 | Mobile menu | plates dealt in from the right; Escape closes; focus returns |
 
-Focus: 2px copper on dark, ink on ivory, 4px offset. Touch targets at least 44px.
+Focus: 2px in `--ring`, copper on dark and ink on ivory or copper, 4px offset. A ground sets `--ring` once for everything on it. Whatever is
+cut to a shape (`clip-path`, `overflow`) draws its ring on something inside that is not cut. `tests/e2e/focus.e2e.ts` compares pictures of every
+stop with and without the focus. Touch targets at least 44px. While the menu is open the page behind it does not scroll.
 
 ## Motion system
 
@@ -102,7 +104,7 @@ Focus: 2px copper on dark, ink on ivory, 4px offset. Touch targets at least 44px
 
 | Movement | How | Stagger |
 |---|---|---|
-| Hero entrance | the light sweeps for 1.2 s; the name is cut out of the dark behind it; role at 0.5 s, pitch at 0.62 s, actions at 0.85 s; products rise from 0.75 s | letters 38 ms, products 90 ms |
+| Hero entrance | from the first paint the object's edges are there, faint; the light sweeps for 1.2 s; the name is cut out of the dark behind it; role at 0.5 s, pitch at 0.62 s, actions at 0.85 s; products rise from 0.75 s | letters 38 ms, products 90 ms |
 | Headings | masked wipe from the left; Winter Arc's letters flip up instead; contact rises line by line | letters 40 ms, lines 90–100 ms |
 | Layers chapter | pinned; scroll separates the plates and draws a line to each name | by scroll |
 | IGRI | pinned; screens arrive as a tilted stack, separate, then seat flat | by scroll |
@@ -112,7 +114,7 @@ Focus: 2px copper on dark, ink on ivory, 4px offset. Touch targets at least 44px
 | Hover on a screen | the image grows 3.5% | |
 | Mobile menu | plates swing in, 750 ms | 65 ms |
 | Page transition | the chosen project's screen seats itself as the case-study header; 600 ms, shared-element view transition | |
-| Case study | the closed stack is dealt downwards and each plate brings its text; pictures are cut in by the light; each decision's line is ruled before its cost is entered; checks are ticked as they are reached; limits do not move | lines 90 ms |
+| Case study | IGRI and Winter Arc: the closed stack is dealt downwards and each plate brings its text; GateGard and MedRead: a light runs along the channel and each station is set down as it arrives; pictures are cut in by the light; each decision's line is ruled before its cost is entered; checks are ticked as they are reached; limits do not move | lines 90 ms |
 | About | a loupe opens over each screen while the picture settles to its size; marks are pressed into the parts list | marks 60 ms |
 | 404 | the copper plate slips out of the stack; reaching for the homepage link puts it back | |
 | Contact form | invalid: the field's edge lights copper and the message wipes in; sending: the light runs along the button; sent: the plate seats; failed: it lifts back with the reason | |
@@ -127,8 +129,9 @@ One template, `src/pages/work/[slug].astro`. The words come from the project's Y
 and one place for every picture; the build fails if a picture has none. Two sections on the same ground are one room, with no edge between them.
 
 - **Challenges** are told beside the screen they are about. One without a picture is set large.
-- **Decisions** are a ledger: the choice, the reason, and what it costs. The cost is the last part of the text from "The cost is".
-- **Outcome** is a list of checks. A line that says something has *not been* checked gets an empty box, never a tick.
+- **How it is built** shows the monogram's four plates for IGRI and Winter Arc. GateGard and MedRead show what one thing goes through instead: `path` in their YAML lists the stations, and the four layers follow in words. The stations are machined from the same materials (`scripts/parts.ts`) and stand on one channel along the plates' own two directions; below 900px the channel runs straight down.
+- **Decisions** are a ledger: the choice, the reason, and what it costs. The cost is the last part of the text from "The cost is". Without a cost, the reason takes its room.
+- **Outcome** is a list of checks: `text` says what passed, `note` says when, on which commit and with what. `partial: true` gives an open box with a bar and says "Partly", never a tick. What was not checked is a limit, not an outcome.
 - **Limits** come last, small and still.
 
 ## The X-ray
@@ -136,10 +139,11 @@ and one place for every picture; the build fails if a picture has none. Two sect
 The second half of the signature. A product is built like the monogram: its screenshot is the ivory interface plate, with a copper logic
 plate and a blued-steel data plate beneath, the same size and in register with the screen.
 
-- **Open:** press the copper "Lift the screen" tab, or drag it with a mouse. On touch it is tap only, so swipes always scroll. The screen tilts away on its edge and light crosses the plate. Past halfway it stays open; a short pull falls back.
+- **Open:** press the copper "Lift the screen" tab ("Lift the screen and try it" where a rule runs on the plate), or drag it with a mouse. On touch it is tap only, so swipes always scroll. The screen tilts away on its edge and light crosses the plate. Past halfway it stays open; a short pull falls back.
 - **Close:** "Put the screen back" or Escape. That button must be in view whenever an X-ray is open.
 - **Content:** milled outlines of the real screen regions, with runs from each source to the region it feeds. Only facts checked against the project's source.
-- **Text:** at least 15px on desktop and 13px on phones, the one exception to the 15px rule.
+- **Text:** grows with the plate, never under 15px, or 13px on plates narrower than 1000px, the one exception to the 15px rule. So a plate must be wide enough for its cells: on low and narrow windows the layout changes and the plate stays large. `tests/e2e/plates.e2e.ts` checks every plate at eight sizes.
+- **On a case study** the rest of the opening goes away while a plate is open, for the keyboard too, and the controls line up with the plate.
 - Phones get a portrait drawing, not a smaller one. Swiping over a screen scrolls the page.
 - Closed content cannot be focused. Reduced motion toggles between the two states.
 - **Live rule:** on IGRI's logic plate, visitors change match 2 and save. The project's own scoring rule runs, rows trade places, and the lifted screen shows the new ranking, marked as recalculated here with sample data. Two teams on one place are refused with the product's own message.

@@ -1,5 +1,5 @@
 ---
-import { getImage, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 import map from '../../assets/shots/winter-arc/90-day-map.webp';
 import poster from '../../assets/shots/winter-arc/focus-set-logger.webp';
 import rest from '../../assets/shots/winter-arc/rest-timer.webp';
@@ -11,7 +11,6 @@ import Xbar from './Xbar.astro';
 interface Props { pitch: string }
 const { pitch } = Astro.props;
 const side = { widths: [320, 480, 640], sizes: '(max-width: 899px) and (max-aspect-ratio: 1/1) 44vw, 17vw', loading: 'lazy' as const };
-const first = await getImage({ src: poster, width: 640 });
 ---
 <article class="bay arc" id="winter-arc" aria-labelledby="arc-h">
   <div class="arc-head">
@@ -25,7 +24,7 @@ const first = await getImage({ src: poster, width: 640 });
       <div class="phone mid" data-screen="winter-arc" data-bar="#bar-arc"><Screen of="winter-arc" />
         <Btn look="lift needs-js">Lift the screen</Btn>
       </div>
-      <div class="phone"><div class="shot"><video src="/shots/winter-arc-log-set.mp4" poster={first.src} width="780" height="1688" muted loop playsinline preload="none" aria-label="Logging a set, resting, and moving to the next set"></video></div></div>
+      <div class="phone"><div class="shot"><Image src={poster} {...side} alt="" /><video src="/shots/winter-arc-log-set.mp4" width="780" height="1688" muted loop playsinline preload="none" aria-label="Logging a set, resting, and moving to the next set"></video></div></div>
       <div class="phone"><div class="shot"><Image src={rest} {...side} alt="Rest timer counting down from ninety seconds" /></div></div>
     </div>
   </div>

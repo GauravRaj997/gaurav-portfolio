@@ -1,15 +1,15 @@
 ---
-import { getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import hook from '../../assets/shots/gitflare/buzzword-warning.webp';
 import Btn from './Btn.astro';
 import Slots from './Slots.astro';
-const poster = await getImage({ src: hook, width: 1280, quality: 78 });
+// The picture under the video stands in for its poster, which browsers load at once however far down the page it is.
 ---
 <section class="building" id="building" data-nav="work" aria-labelledby="building-h">
   <h2 id="building-h" class="milled"><span>Still on the bench</span><span class="melt" aria-hidden="true">Still on the bench</span></h2>
   <div class="bench">
     <article class="job flare">
-      <div class="shot"><video src="/shots/gitflare-hook.mp4" poster={poster.src} width="1280" height="800" muted loop playsinline preload="none" aria-label="Typing hype into GitFlare lowers the score, removing it raises the score"></video></div>
+      <div class="shot"><Image src={hook} widths={[640, 1280]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 96vw, 56vw" quality={78} loading="lazy" alt="" /><video src="/shots/gitflare-hook.mp4" width="1280" height="800" muted loop playsinline preload="none" aria-label="Typing hype into GitFlare lowers the score, removing it raises the score"></video></div>
       <div class="job-text">
         <h3>GitFlare</h3>
         <p>Drafts posts, résumé bullets and READMEs from real commits, and marks down buzzwords.</p>

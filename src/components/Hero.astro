@@ -4,16 +4,17 @@ import { getImage } from 'astro:assets';
 import apart from '~/assets/stills/hero-apart.webp';
 import lit from '~/assets/stills/hero.webp';
 import rim from '~/assets/stills/hero-rim.webp';
+import gate from '~/assets/cuts/gategard-gate.webp';
 import board from '~/assets/cuts/igri-leaderboard.webp';
 import today from '../../assets/shots/winter-arc/today-dashboard.webp';
 import medread from '../../assets/shots/medread/home-dark.webp';
 import Btn from './Btn.astro';
-const still = { alt: '', widths: [900, 1400, 2040], sizes: '(max-width: 899px) and (max-aspect-ratio: 1/1) 160vw, 100vw', loading: 'eager' as const, quality: 80 };
+const still = { alt: '', widths: [900, 1150, 1400, 2040], sizes: '(max-width: 899px) and (max-aspect-ratio: 1/1) 160vw, 100vw', loading: 'eager' as const, quality: 80 };
 const pulled = await getImage({ src: apart, width: 1400, quality: 80 });
 ---
 <section class="hero" aria-labelledby="name">
   <h1 id="name" aria-label="Gaurav Raj Gurjar"><span class="n1" aria-hidden="true">GAURAV</span><span class="n2" aria-hidden="true"><span>RAJ</span> <span>GURJAR</span></span></h1>
-  <div class="slot" aria-hidden="true"><div class="seat"><Image class="poster rim" src={rim} {...still} /><Image class="poster lit" src={lit} {...still} fetchpriority="high" data-apart={pulled.src} /></div></div>
+  <div class="slot" aria-hidden="true"><div class="seat"><Image class="poster rim" src={rim} {...still} quality={60} fetchpriority="high" /><Image class="poster lit" src={lit} {...still} data-apart={pulled.src} /></div></div>
   <div class="who">
     <p class="role">Software engineer</p>
     <p class="pitch">I design and build complete products: web apps, mobile apps, and the systems behind them.</p>
@@ -29,6 +30,7 @@ const pulled = await getImage({ src: apart, width: 1400, quality: 80 });
 
 <div class="strip">
   <a class="chip-plate s1" href="#igri"><span class="shot"><Image src={board} widths={[640, 960, 1500]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 100vw, 45vw" loading="eager" alt="IGRI leaderboard ranking four sample teams" /></span><span class="cap">IGRI Season 2, a tournament platform</span></a>
-  <a class="chip-plate s2" href="#winter-arc"><span class="shot"><Image src={today} widths={[320, 640]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 36vw, 16vw" loading="eager" alt="Winter Arc today screen, day 38 of 90" /></span><span class="cap">Winter Arc, a training app</span></a>
-  <a class="chip-plate s3" href="#medread"><span class="shot"><Image src={medread} widths={[640, 960, 1500]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 74vw, 48vw" loading="eager" alt="MedRead home page with its upload form" /></span><span class="cap">MedRead, a prescription reader</span></a>
+  <a class="chip-plate s2" href="#winter-arc"><span class="shot"><Image src={today} widths={[320, 640]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 36vw, 16vw" loading="eager" fetchpriority="low" alt="Winter Arc today screen, day 38 of 90" /></span><span class="cap">Winter Arc, a training app</span></a>
+  <a class="chip-plate s3" href="#gategard"><span class="shot"><Image src={gate} widths={[480, 800, 1200]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 60vw, 28vw" loading="eager" fetchpriority="low" alt="A drawn gate as GateGard sees it, with a bicycle marked denied" /></span><span class="cap">GateGard, software that watches a gate</span></a>
+  <a class="chip-plate s4" href="#medread"><span class="shot"><Image src={medread} widths={[640, 960, 1500]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 100vw, 40vw" loading="eager" fetchpriority="low" alt="MedRead home page with its upload form" /></span><span class="cap">MedRead, a prescription reader</span></a>
 </div>

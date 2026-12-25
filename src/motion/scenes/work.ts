@@ -2,7 +2,7 @@
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { all, one } from '../dom';
-import { hideHeader, liveDay, liveReview, openGateGard, openIgri, openMedRead, openMedReadPhone, openWinterArc, passLight } from '../products';
+import { hideHeader, liveDay, liveReview, openGateGard, openIgri, openMedRead, openMedReadPhone, openWinterArc, passLight, reframe } from '../products';
 import { drive, settlesWith, wipe } from '../reveal';
 import { arrivals, topOf, travel } from '../scroll';
 import type { Scene } from '../setup';
@@ -13,7 +13,7 @@ export const igri: Scene = (context) => {
   const { mode, signal } = context, { tall, short, still, flat } = mode, pin = one('.igri-pin'), deck = one('.deck'), rear = all('.fwd');
   const x = openIgri(pin, context, {
     place: (a) => { deck.style.setProperty('--a', a.toFixed(4)); },
-    onChange: (open) => { hideHeader(open); for (const b of rear) { b.toggleAttribute('inert', open); b.setAttribute('aria-pressed', 'false'); } },
+    onChange: (open) => { if (flat) reframe(pin, 60, still)(open); else hideHeader(open); for (const b of rear) { b.toggleAttribute('inert', open); b.setAttribute('aria-pressed', 'false'); } },
   });
   for (const b of rear) b.addEventListener('click', () => { const on = b.getAttribute('aria-pressed') !== 'true'; for (const r of rear) r.setAttribute('aria-pressed', String(r === b && on)); }, { signal });
   for (const b of all('[data-expose]')) b.addEventListener('click', () => {

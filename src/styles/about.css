@@ -77,6 +77,6 @@
 
 @media (max-height: 559px) and (min-aspect-ratio: 1/1) {
   .who { padding-top: 92px; }
-  .tower { --p: min(32vw, 84svh); justify-self: start; }
+  .tower { --p: min(32vw, 84svh, 44vw - 134px); justify-self: start; } /* the last: room for the names beside the plates */
   .parts-text { position: static; }
 }

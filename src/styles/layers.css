@@ -34,6 +34,7 @@
 .plates p { font-size: var(--fs-note); line-height: 1.4; color: var(--stone-86); margin-bottom: 8px; }
 .plates b { display: block; font-weight: 500; color: var(--ivory); }
 .plates .proof { font-size: var(--fs-small); color: var(--ash); }
+.plates .proof a { padding-inline: 8px; margin-inline: -8px; }
 .plates .proof a:hover { color: var(--white); text-decoration-color: var(--copper); }
 /* Not visibility: hidden. Tab has to reach these, and whatever holds focus is always uncovered. */
 .js:not(.flat) .plates li { clip-path: inset(0 100% 0 0); transition: clip-path var(--t-reveal) var(--in-out); }
@@ -42,6 +43,11 @@
 .flat .layers-pin, .flat .igri-pin { position: relative; }
 .flat .poster-open, .nogl .poster-open { display: block; }
 .poster-open img { position: absolute; left: 60%; top: -4%; height: 100%; width: auto; max-width: none; transform: translateX(-50%); z-index: -1; }
+
+/* Low windows: smaller and higher, clear of the captions. src/motion/stage.ts does the same to the live object. */
+@media (max-height: 759px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+  .poster-open img { height: 80%; top: 1%; }
+}
 
 @media (max-width: 1180px) and (min-width: 900px) {
   .plates p { font-size: var(--fs-small); }

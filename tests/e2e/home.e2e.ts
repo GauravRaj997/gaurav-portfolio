@@ -12,6 +12,14 @@ test.describe('desktop', () => {
     expect(await page.locator('link[rel=canonical]').getAttribute('href')).toBeTruthy();
   });
 
+  test('Back pressed while the page is still travelling ends the travel', async ({ page }) => {
+    await open(page);
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work' }).click();
+    await page.waitForTimeout(500);
+    await page.goBack(); await page.waitForTimeout(2000);
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(50);
+  });
+
   test('header links travel to their section, and Back undoes the jump', async ({ page }) => {
     await open(page);
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work' }).click();
@@ -109,6 +117,9 @@ test.describe('phone', () => {
     await open(page);
     const menu = page.getByRole('dialog', { name: 'Menu' }), button = page.getByRole('button', { name: 'Menu' });
     await button.tap(); await expect(menu).toBeVisible();
+    await page.mouse.move(195, 500); await page.mouse.wheel(0, 400); await page.waitForTimeout(300);
+    expect(await page.evaluate(() => scrollY)).toBe(0); // the page behind stays where it is
+    expect(await violations(page)).toEqual([]);
     await page.keyboard.press('Escape'); await expect(menu).toBeHidden(); await expect(button).toBeFocused();
     await button.tap(); await page.waitForTimeout(900);
     await menu.getByRole('link', { name: 'Layers' }).tap();
@@ -199,4 +210,57 @@ test('without WebGL the rendered still stays, with its captions', async ({ page 
   await expect(page.locator('.hero .lit')).toBeVisible();
   await bring(page, '#layers', -.5);
   await expect(page.locator('.poster-open img')).toBeVisible();
+});
+
+test('a visitor who blocks site storage still gets a working page', async ({ page }) => {
+  await page.addInitScript(() => { Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }); });
+  await page.setViewportSize(PHONE.viewport);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/\brun\b/);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+});
+
+test('the light over MedRead can be dragged by its handle', async ({ page }) => {
+  await page.setViewportSize(DESKTOP.viewport);
+  await open(page);
+  await bring(page, '.pass', .1);
+  const box = await page.locator('.pass-bar i').boundingBox();
+  if (!box) throw new Error('no handle');
+  const x = box.x + box.width / 2, y = box.y + box.height / 2, before = Number(await page.locator('#pass').inputValue());
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 300, y, { steps: 6 }); await page.mouse.up();
+  expect(Number(await page.locator('#pass').inputValue())).toBeLessThan(before - 10);
+});
+
+test('one broken scene does not take the menu along', async ({ page }) => {
+  const errors: string[] = [];
+  page.removeAllListeners('pageerror'); page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => { addEventListener('DOMContentLoaded', () => { document.querySelector('.guard-gate')?.remove(); }); });
+  await page.setViewportSize(PHONE.viewport);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveClass(/\brun\b/);
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+  expect(errors.join()).toContain('.guard-gate');
+});
+
+test('losing the graphics card puts the still back and the controls away', async ({ page }) => {
+  await page.setViewportSize(DESKTOP.viewport);
+  await open(page);
+  await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 15_000 });
+  await page.evaluate(() => { document.querySelector<HTMLCanvasElement>('.set canvas')?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(); });
+  await expect(page.locator('html')).toHaveClass(/\bnogl\b/);
+  await expect(page.locator('.pull')).toBeHidden();
+  await expect(page.locator('.hero .lit')).toBeVisible();
+});
+
+test('with less movement, a new layout starts with the finished picture and its label', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize(DESKTOP.viewport);
+  await page.goto('/'); await expect(page.locator('html')).toHaveClass(/\brun\b/);
+  await page.getByRole('button', { name: 'Pull the G apart' }).click();
+  await expect(page.locator('.hero .lit')).toHaveAttribute('src', /hero-apart/);
+  await page.setViewportSize(PHONE.viewport);
+  await expect(page.locator('.hero .lit')).not.toHaveAttribute('src', /hero-apart/);
+  await expect(page.getByRole('button', { name: 'Pull the G apart' })).toHaveAttribute('aria-pressed', 'false');
 });

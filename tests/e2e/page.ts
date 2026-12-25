@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test as base } from '@playwright/test';
+import sharp from 'sharp';
 
 export const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } as const;
 export const DESKTOP = { viewport: { width: 1440, height: 900 } } as const;
@@ -48,4 +49,25 @@ export async function tab(page: Page): Promise<string | null | undefined> {
     const r = e.getBoundingClientRect(), x = Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), y = Math.min(innerHeight - 2, Math.max(1, r.top + r.height / 2)), hit = document.elementFromPoint(x, y);
     return r.bottom > 0 && r.top < innerHeight && hit && (e.contains(hit) || hit.contains(e)) ? null : `${e.tagName} ${e.textContent.trim().slice(0, 40)} ${Math.round(r.top)}`;
   });
+}
+
+/** WCAG luminance of one pixel. */
+const light = (d: Buffer, i: number) => [.2126, .7152, .0722].reduce((sum, k, n) => { const c = (d[i + n] ?? 0) / 255; return sum + k * (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); }, 0);
+/** Takes the focused thing's picture with and without the focus, and counts the pixels that change by at least 3 to 1, as a share of its outline. */
+export async function ring(page: Page): Promise<{ name: string; share: number }> {
+  const at = await page.evaluate(() => {
+    const e = document.activeElement ?? document.body, shown = e.id === 'pass' ? document.querySelector('.pass-bar i') ?? e : e; // MedRead's slider covers the picture; its handle is what is seen
+    const { left, top, right, bottom } = shown.getBoundingClientRect(), x = Math.max(0, left - 14), y = Math.max(0, top - 14);
+    return { name: `${e.tagName} ${e.id} ${e.textContent.trim().slice(0, 30)}`, clip: { x, y, width: Math.min(innerWidth, right + 14) - x, height: Math.min(innerHeight, bottom + 14) - y } };
+  });
+  if (at.clip.width <= 0 || at.clip.height <= 0) return { name: `${at.name} (off the screen)`, share: 0 };
+  const shoot = async () => sharp(await page.screenshot({ clip: at.clip, animations: 'disabled' })).removeAlpha().raw().toBuffer();
+  const lit = await shoot();
+  // The next Tab still goes on from here. The clock button inside a time field cannot be blurred, so there the ring is only read.
+  const held = await page.evaluate(() => { const e = document.activeElement; if (e instanceof HTMLElement) e.blur(); return document.activeElement === e && e ? getComputedStyle(e).outlineStyle : ''; });
+  if (held) return { name: at.name, share: held === 'solid' ? 1 : 0 };
+  const dark = await shoot();
+  let changed = 0;
+  for (let i = 0; i < lit.length; i += 3) { const a = light(lit, i), b = light(dark, i); if ((Math.max(a, b) + .05) / (Math.min(a, b) + .05) >= 3) changed++; }
+  return { name: at.name, share: changed / (2 * (at.clip.width + at.clip.height)) };
 }

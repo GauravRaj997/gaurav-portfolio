@@ -1,0 +1,27 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+/** What one thing goes through, as machined stations on one channel, and under them the four layers in words. */
+type Work = CollectionEntry<'work'>['data'];
+interface Props { path: NonNullable<Work['path']>; layers: Work['layers'] }
+const { path, layers } = Astro.props;
+const pictures = import.meta.glob<ImageMetadata>('../assets/stills/part-*.webp', { eager: true, import: 'default' });
+const picture = (part: string) => { const found = pictures[`../assets/stills/part-${part}.webp`]; if (!found) throw new Error(`No picture for ${part}: run scripts/render-stills.ts`); return found; };
+/** Where each station stands, in the units it was drawn in. The channel runs along the plates' own two directions, so a leg goes right and down, the next right and up.
+    After the fifth the way is over; a sixth is the other exit of the fourth. The same numbers are in case.css. */
+const AT = [[0, 0], [3.17, 1.09], [4.92, -.08], [8.09, 1], [9.84, -.17], [11.26, 2.09]] as const;
+const d = `M${AT.slice(0, 5).map((p) => p.join(' ')).join('L')}`, fork = path.length > 5 ? `M${AT[3].join(' ')}L${AT[5].join(' ')}` : '';
+---
+<div class:list={['way', fork && 'forked']}>
+  <svg class="way-track" viewBox="-1.6 -1.6 14.4 4.8" aria-hidden="true">{['bed', 'lit', 'run'].map((look) => <><path class={look} pathLength="1" d={d} />{fork && <path class={`${look} exit`} pathLength="1" d={fork} />}</>)}</svg>
+  <ol>
+    {path.map(({ part, title, body }) => <li>
+      <div class="way-part">{['dark', 'bright'].map((look) => <Image class={look} src={picture(part)} widths={[320, 540, 900]} sizes="(max-width: 899px) 46vw, 34vw" loading="lazy" alt="" />)}</div>
+      <div class="way-text"><h3>{title}</h3><p>{body}</p></div>
+    </li>)}
+  </ol>
+</div>
+<ul class="in-layers">
+  {([['Interface', layers.interface], ['Logic', layers.logic], ['Data', layers.data], ['Delivery', layers.delivery]] as const).map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}
+</ul>

@@ -62,7 +62,6 @@
 .openers ul { margin-top: 6px; }
 .openers a { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); font: 500 var(--fs-fact)/1.2 var(--display); text-decoration: none; transition: padding var(--t-response) var(--out); }
 .openers a:is(:hover, :focus-visible) { padding-left: 14px; box-shadow: inset 4px 0 0 var(--copper-61); }
-.aside { color: var(--ink-2); font-size: var(--fs-small); }
 .js .only-nojs { display: none; }
 .only-nojs { position: relative; padding: 40px; }
 

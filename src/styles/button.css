@@ -27,7 +27,7 @@
 .btn.lift:active { cursor: grabbing; }
 .lifting .btn.lift { opacity: 0 !important; }
 .open .btn.lift { visibility: hidden; transition: opacity var(--t-response), visibility 0s var(--t-response); }
-:is(.ivory, .arc, .light) :focus-visible { outline-color: var(--ink); }
+:is(.ivory, .arc, .light, .copper) { --ring: var(--ink); }
 :is(.arc, .ivory, .light) .btn:not(.solid, .lift) { --face: var(--stone-83); --lip: var(--stone-99); --txt: var(--ink); }
 :is(.arc, .ivory, .light) .btn.solid { --face: var(--ink); --lip: var(--stone-41); --txt: var(--ivory); }
 :is(.arc, .light) .btn.quiet { --face: transparent; --lip: transparent; --txt: var(--ink-2); }

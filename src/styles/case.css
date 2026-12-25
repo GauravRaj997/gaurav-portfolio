@@ -33,23 +33,23 @@
 .opening .dock b { color: var(--fg); }
 .opening .guard-gate .lift { bottom: -26px; }
 
-/* An open plate has the page to itself. */
-.opening > :not(.op-side) { transition: opacity var(--t-move); }
-.opening:has(.lifting) > :not(.op-side) { opacity: .12; }
+/* An open plate has the page to itself: what it would cover is gone, also for the keyboard, until the screen is back. */
+.opening > :not(.op-side) { transition: opacity var(--t-response), visibility 0s; }
+.opening:has(.lifting) > :not(.op-side) { opacity: 0; visibility: hidden; transition: opacity var(--t-response), visibility 0s var(--t-response); }
 .opening:has(.lifting) .op-side { z-index: 2; }
 
-[data-project=igri] .opening { grid-template-columns: 1.6fr 1fr; grid-template-areas: 'name facts' 'pitch links' 'side side'; align-items: end; }
-.board { --w: min(100vw - 2 * var(--pad), (100svh - 170px) * 1.765); position: relative; width: var(--w); height: calc(var(--w) * .5667); margin: 26px auto 0; perspective: 2400px; }
+[data-project=igri] .opening { --w: min(100vw - 2 * var(--pad), (100svh - 170px) * 1.765); grid-template-columns: 1.6fr 1fr; grid-template-areas: 'name facts' 'pitch links' 'side side'; align-items: end; }
+.board { position: relative; width: var(--w); height: calc(var(--w) * .5667); margin: 26px auto 0; perspective: 2400px; }
 .board .bed { height: 100%; }
 .board .lid { box-shadow: 0 2.2vw 4vw -1vw color-mix(in srgb, var(--black) 69%, transparent); }
-[data-project=igri] .opening .dock { width: var(--w, auto); }
+[data-project=igri] .opening .dock { width: var(--w); margin-inline: auto; }
 .opening > h1 { grid-area: name; }
 .op-pitch { grid-area: pitch; }
 .op-facts { grid-area: facts; }
 .op-links { grid-area: links; }
 .op-side { grid-area: side; }
 
-[data-project=winter-arc] .opening { grid-template-columns: minmax(0, 1fr) min(25vw, (100svh - 150px) / 2.164) 15vw; grid-template-rows: auto auto auto 1fr; grid-template-areas: 'name side cover' 'pitch side cover' 'links side cover' 'facts side cover'; column-gap: 2.4vw; perspective: 2000px; padding-bottom: calc(var(--cut) + 8svh); }
+[data-project=winter-arc] .opening { grid-template-columns: minmax(0, 1fr) max(272px, min(25vw, (100svh - 150px) / 2.164)) 15vw; grid-template-rows: auto auto auto 1fr; grid-template-areas: 'name side cover' 'pitch side cover' 'links side cover' 'facts side cover'; column-gap: 2.4vw; perspective: 2000px; padding-bottom: calc(var(--cut) + 8svh); }
 [data-project=winter-arc] .opening h1 { font-size: var(--fs-project-full); line-height: .8; margin-bottom: .1em; }
 [data-project=winter-arc] :is(.op-pitch, .op-facts) { margin-right: 13vw; }
 [data-project=winter-arc] .opening .phone { width: 100%; }
@@ -65,14 +65,36 @@
 [data-project=gategard] .opening .guard-gate .lid { transform-origin: 100% 50%; }
 .arrived .opening .shutter { display: none; }
 
-[data-project=medread] .opening { --pw: min(64vw, max((100svh - 330px) * 1.72, 48vw)); grid-template-columns: var(--pw) minmax(0, 1fr); grid-template-areas: 'name pitch' 'side facts' 'side links'; grid-template-rows: auto auto 1fr; padding-left: 0; align-items: start; }
+[data-project=medread] .opening { --pw: 64vw; grid-template-columns: var(--pw) minmax(0, 1fr); grid-template-areas: 'name pitch' 'side facts' 'side links'; grid-template-rows: auto auto 1fr; padding-left: 0; align-items: start; }
 [data-project=medread] .opening h1 { margin-left: var(--pad); }
 [data-project=medread] .op-pitch { align-self: end; }
 .opening .pass { margin: 40px 0 0; }
 [data-project=medread] .op-facts { margin-top: 40px; }
-[data-project=medread] .opening .dock { margin-left: var(--pad); }
+/* The lifted plate moves to the middle of the window (medread.css), and its controls with it. */
+[data-project=medread] .opening #bar { width: var(--pw); margin-left: calc((100vw - var(--pw)) / 2); }
 .opening .pass .lift { left: var(--pad); }
 .opening .med-phone, .opening #bar-medp { display: none; }
+
+/* Low windows: the name moves up beside the gate, so the plate stays large enough to read. IGRI's facts share two rows, so its screen shows. */
+@media (max-height: 799px) and (min-width: 1181px) {
+  .opening .dock p { font-size: var(--fs-small); line-height: 1.35; }
+  [data-project=igri] .opening { padding-top: 92px; grid-template-columns: 1.3fr 1fr; row-gap: 20px; }
+  [data-project=igri] .opening h1 { font-size: min(var(--fs-project-wide), 15svh); }
+  [data-project=igri] .op-facts { grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+  [data-project=gategard] .opening { --gw: min(60vw, (100svh - 200px) * 1.778); grid-template-areas: 'name side' 'pitch side' 'facts side'; grid-template-rows: auto auto 1fr; align-items: start; row-gap: 26px; }
+  [data-project=gategard] .opening h1 { font-size: min(var(--fs-project-wide), 7.4vw); }
+  [data-project=gategard] .op-pitch { justify-self: start; margin-right: 0; }
+}
+
+/* Narrow windows: the plate gets a row of its own. */
+@media (max-width: 1180px) and (min-width: 900px), (max-width: 1180px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
+  [data-project=gategard] .opening { --gw: min(100vw - var(--pad), (100svh - 200px) * 1.778); grid-template-columns: 1fr 1fr; grid-template-areas: 'name pitch' 'side side' 'facts facts'; grid-template-rows: auto; row-gap: 40px; align-items: end; }
+  [data-project=gategard] .op-side { width: var(--gw); justify-self: end; }
+  [data-project=gategard] .op-facts { margin: 60px var(--pad) 0 0; }
+  [data-project=medread] .opening { --pw: 88vw; grid-template-columns: 1fr 1fr; grid-template-areas: 'name pitch' 'side side' 'facts links'; grid-template-rows: auto; }
+  [data-project=medread] .op-side { width: var(--pw); }
+  [data-project=medread] :is(.op-facts, .op-links) { margin: 90px 0 0 var(--pad); }
+}
 
 /* The problem is said large, once. What he made sits under it, beside the product. */
 .why { display: grid; grid-template-columns: 1fr 1.7fr; gap: 9svh 5vw; align-items: start; }
@@ -105,6 +127,65 @@
 .stack-text > * { margin-left: 7vw; }
 .stack-text p { margin-top: 8px; color: var(--soft); max-width: 27em; }
 .stack h3 { font-size: var(--fs-plate); }
+
+/* GateGard and MedRead: what one thing goes through, set out as stations on one channel. --u is one unit of the stations' own drawing (4.8 to a picture). */
+.way { --n: 12.9; --u: min((100vw - 2 * var(--pad)) / var(--n), 122px); position: relative; }
+.way.forked { --n: 14.4; }
+.way ol { position: relative; }
+.way-part img { width: 100%; max-width: none; height: auto; }
+/* The same picture, before the light gets there. */
+.way-part .dark { filter: brightness(.36) saturate(.7); }
+.way-part .bright { position: absolute; inset: 0; }
+.way-track { position: absolute; overflow: visible; pointer-events: none; }
+.way-track path { fill: none; stroke-linecap: square; }
+.way-track .bed { stroke: var(--black); stroke-width: .17; }
+.way-track .lit { stroke: color-mix(in srgb, var(--fg) 30%, transparent); stroke-width: .02; transform: translateY(.1px); }
+.way-track .run { stroke: var(--copper-78); stroke-width: .07; stroke-dasharray: 1; }
+.way h3 { font-size: var(--fs-tool); }
+.way p { margin-top: 7px; color: var(--soft); font-size: var(--fs-note); line-height: 1.42; }
+.in-layers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px clamp(20px, 2.6vw, 48px); margin-top: 8svh; }
+.in-layers li { padding-top: 14px; border-top: 1px solid var(--line); }
+.in-layers h3 { font-size: var(--fs-tool); }
+.in-layers p { margin-top: 8px; color: var(--soft); font-size: var(--fs-note); line-height: 1.5; }
+
+@media (min-width: 900px) {
+  /* The top station of the row is the door, 2.2 units high, with its text above it. */
+  .way { height: calc(var(--u) * 4.9 + 250px); margin-top: calc(var(--fs-section) * -1); } /* the heading keeps the corner that is empty */
+  .way ol, .way-track { position: absolute; left: calc(var(--u) * 1.6); top: calc(var(--u) * 2.55 + 118px); }
+  .way-track { margin: calc(var(--u) * -1.6) 0 0 calc(var(--u) * -1.6); width: calc(var(--u) * 14.4); height: calc(var(--u) * 4.8); }
+  .way li { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: 0; }
+  .way li:nth-child(1) { --x: 0; --y: 0; }
+  .way li:nth-child(2) { --x: 3.17; --y: 1.09; z-index: 2; }
+  .way li:nth-child(3) { --x: 4.92; --y: -.08; z-index: 1; }
+  .way li:nth-child(4) { --x: 8.09; --y: 1; z-index: 2; }
+  .way li:nth-child(5) { --x: 9.84; --y: -.17; z-index: 1; }
+  .way li:nth-child(6) { --x: 11.26; --y: 2.09; z-index: 3; }
+  /* The middle of a station's floor is at 50% and 60% of its picture. */
+  .way-part { position: absolute; width: calc(var(--u) * 4.8); left: calc(var(--u) * -2.4); top: calc(var(--u) * -2.89); }
+  .way-text { position: absolute; left: calc(var(--u) * -1.5); top: calc(var(--u) * 1.02); width: max(190px, var(--u) * 2.65); }
+  .way li:is(:nth-child(3), :nth-child(5)) .way-text { top: auto; bottom: calc(var(--h, 1.5) * var(--u)); left: calc(var(--u) * -.7); }
+  .way:not(.forked) li:nth-child(5) { --h: 2.5; }
+}
+
+@media (max-width: 899px) {
+  .way { --u: 11vw; }
+  .way-track { display: none; }
+  /* The channel runs down behind the stations. */
+  .way ol::before, .way ol::after { content: ''; position: absolute; top: 60px; bottom: 90px; left: calc(var(--u) * 1.75 - 7px); width: 14px; background: var(--black); box-shadow: 1px 0 0 color-mix(in srgb, var(--fg) 30%, transparent); }
+  .way ol::after { margin-left: 4px; width: 6px; background: var(--copper-78); box-shadow: none; transform: scaleY(var(--lit, 1)); transform-origin: 50% 0; }
+  .way li { position: relative; z-index: 1; display: grid; grid-template-columns: calc(var(--u) * 3.6) minmax(0, 1fr); align-items: center; gap: 14px; }
+  .way li + li { margin-top: -8px; }
+  .way-part { position: relative; width: calc(var(--u) * 4.8); margin: calc(var(--u) * -.55) 0 calc(var(--u) * -.7) calc(var(--u) * -.65); }
+  .in-layers { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 899px) and (min-aspect-ratio: 1/1) {
+  .way { --u: 58px; }
+}
+
+@media (max-width: 520px) {
+  .in-layers { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* What was hard: each one told beside the screen it was about. The one without a picture is told larger. */
 .hard { display: grid; gap: 15svh 0; }
@@ -142,7 +223,10 @@
 .chose li::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--line); transform: scaleX(var(--ruled)); transform-origin: 0 50%; }
 .case .chose h3 { font-size: var(--fs-plate); line-height: 1; }
 .chose p { color: var(--soft); }
-.cost { align-self: start; padding: 14px 18px 16px; color: var(--fg); font-weight: 500; background: color-mix(in srgb, var(--line) 26%, transparent); box-shadow: inset 3px 0 0 var(--mark); }
+/* Without a cost, the reason takes the room of both. */
+.chose li:not(:has(.cost)) p { grid-column: 2 / -1; max-width: 46em; }
+.cost { align-self: start; padding: 14px 18px 16px; color: var(--fg); font-weight: 500; background: color-mix(in srgb, var(--fg) 8%, transparent); box-shadow: inset 3px 0 0 var(--mark); }
+.copper .cost { background: color-mix(in srgb, var(--copper-96b) 26%, transparent); }
 
 /* What was checked, exactly. Then, calmly, what it does not do. */
 .proof { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12svh 6vw; align-items: start; }
@@ -150,9 +234,10 @@
 .checked li { --tick: 1; position: relative; padding-left: 58px; font: 500 var(--fs-proof)/1.38 var(--display); max-width: 34em; }
 .checked li::before { content: ''; position: absolute; left: 0; top: .1em; width: 32px; height: 32px; background: linear-gradient(130deg, var(--copper-71), var(--copper-61)); clip-path: polygon(7px 0, 100% 0, 100% 25px, 25px 100%, 0 100%, 0 7px); }
 .checked li::after { content: ''; position: absolute; left: 9px; top: calc(.1em + 7px); width: 14px; height: 8px; border: solid var(--copper-18); border-width: 0 0 3px 3px; rotate: -45deg; clip-path: inset(0 calc(100% - var(--tick) * 100%) 0 0); }
-/* Not checked: the box stays empty. */
-.checked li.open::before { background: var(--line); clip-path: polygon(7px 0, 100% 0, 100% 25px, 25px 100%, 0 100%, 0 7px, 7px 0, 9px 2px, 2px 8px, 2px 30px, 24px 30px, 30px 24px, 30px 2px, 9px 2px); }
-.checked li.open::after { content: none; }
+/* Passed in part: an open box with a bar in it, not a tick. */
+.checked li.partly::before { background: var(--line); clip-path: polygon(7px 0, 100% 0, 100% 25px, 25px 100%, 0 100%, 0 7px, 7px 0, 9px 2px, 2px 8px, 2px 30px, 24px 30px, 30px 24px, 30px 2px, 9px 2px); }
+.checked li.partly::after { left: 8px; top: calc(.1em + 14px); width: 16px; height: 4px; border: 0; rotate: none; background: var(--mark); }
+.checked small { display: block; margin-top: 8px; font: 400 var(--fs-small)/1.5 var(--text); color: var(--quiet); }
 .case .limits h2 { font-size: var(--fs-plate); }
 .limits { grid-column: 1 / 3; display: grid; grid-template-columns: 1fr 2.6fr; gap: 0 6vw; }
 .limits ul { columns: 2; column-gap: 4vw; }
@@ -178,7 +263,7 @@
   .next:hover img { transform: scale(1.03); }
   .next:hover .next-name { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: .06em; text-underline-offset: .1em; }
 }
-.others { position: relative; margin: 0 calc(var(--pad) * -1); padding: 10px var(--pad); display: flex; flex-wrap: wrap; gap: 0 28px; max-width: none !important; background: var(--carbon); color: var(--ivory); }
+.others { --ring: var(--copper); position: relative; margin: 0 calc(var(--pad) * -1); padding: 10px var(--pad); display: flex; flex-wrap: wrap; gap: 0 28px; max-width: none !important; background: var(--carbon); color: var(--ivory); }
 .others a { display: inline-flex; align-items: center; min-height: 48px; text-underline-offset: 4px; text-decoration-color: var(--stone-58); }
 
 @media (max-width: 1180px) and (min-width: 900px) {
@@ -203,7 +288,8 @@
   .opening .dock:not(#x) p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .case .opening .dock { width: auto; margin: 14px calc(var(--pad) * -1) -62px; }
   .opening .lift { left: 50%; translate: -50%; white-space: nowrap; }
-  .board { --w: min(100%, (100svh - 150px) / 1.4744, 560px); height: auto; aspect-ratio: 780 / 1150; margin: 0 auto; perspective: 1200px; }
+  [data-project=igri] .opening { --w: min(100%, (100svh - 150px) / 1.4744, 560px); }
+  .board { height: auto; aspect-ratio: 780 / 1150; margin: 0 auto; perspective: 1200px; }
   [data-project=winter-arc] .opening .phone.mid { width: min(76vw, 400px, (100svh - 110px) / 2.164); margin: 0 auto; }
   .op-cover { display: none; }
   [data-project=gategard] .opening { --gw: min(100vw - var(--pad), 560px, (100svh - 84px) / 1.4274); --gh: calc(var(--gw) * 1.4274); }
@@ -236,6 +322,7 @@
   .case .story.words h3 { font-size: var(--fs-section-tall); }
   .story.words:has(.gate) { grid-template-columns: minmax(0, 1fr); }
   .chose li { grid-template-columns: minmax(0, 1fr); padding: 24px 0 36px; }
+  .chose li:not(:has(.cost)) p { grid-column: 1; }
   .proof { display: block; }
   .limits, .proof:has(.upright) .limits { display: block; margin-top: 9svh; }
   .limits ul { columns: 1; margin-top: 18px; }
@@ -251,15 +338,15 @@
 
 @media (max-height: 559px) and (min-aspect-ratio: 1/1) {
   .case .opening { min-height: 0; padding-top: 92px; align-items: start; }
-  .board { --w: min(100vw - 2 * var(--pad), 860px); }
+  [data-project=igri] .opening { --w: min(100vw - 2 * var(--pad), 860px); }
   .opening .dock p { position: absolute; }
   .opening .dock { justify-content: flex-end; }
   [data-project=winter-arc] .opening { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: 'name side' 'pitch side' 'links side' 'facts side'; column-gap: 12vw; }
   [data-project=winter-arc] :is(.op-pitch, .op-facts) { margin-right: 0; }
   .op-cover { display: none; }
-  [data-project=gategard] .opening { --gw: min(74vw, 860px); grid-template-columns: 1fr; grid-template-areas: 'name' 'pitch' 'side' 'facts'; padding-left: var(--pad); }
+  [data-project=gategard] .opening { --gw: min(76vw, 860px); grid-template-columns: 1fr; grid-template-areas: 'name' 'pitch' 'side' 'facts'; padding-left: var(--pad); }
   [data-project=gategard] .op-pitch { justify-self: start; }
-  [data-project=gategard] .op-side { margin-left: auto; }
+  [data-project=gategard] .op-side { width: var(--gw); margin-left: auto; }
   [data-project=medread] .opening { grid-template-columns: 1fr 300px; grid-template-areas: 'name side' 'pitch side' 'facts side' 'links side'; padding-left: var(--pad); }
   [data-project=medread] .opening h1 { margin-left: 0; }
   .opening .pass, [data-project=medread] .opening #bar { display: none; }

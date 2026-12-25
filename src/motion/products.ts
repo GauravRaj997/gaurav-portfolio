@@ -14,7 +14,7 @@ type Opens = (host: HTMLElement, context: SceneContext, own?: Partial<XrayOption
 
 export const hideHeader = (open: boolean): void => { if (open) document.documentElement.classList.add('down'); };
 /** An unpinned plate moves the page when it opens, by the least that shows the whole plate and its control. */
-const reframe = (host: HTMLElement, above: number, still: boolean) => (open: boolean) => {
+export const reframe = (host: HTMLElement, above: number, still: boolean) => (open: boolean) => {
   hideHeader(open);
   if (!open) return;
   const b = one('.bed', host).getBoundingClientRect(), room = innerHeight - b.height - 70, low = Math.max(8, Math.min(above, room));
@@ -74,7 +74,7 @@ let lightHeld = false;
 /** The light that crosses MedRead's page and turns it from dark to light. Returns the way to move it for them. */
 export function passLight(signal: AbortSignal): (percent: number) => void {
   const pass = one('.pass'), slider = one<HTMLInputElement>('#pass');
-  const put = (v: number) => { pass.style.setProperty('--cut', `${v.toFixed(2)}%`); };
+  const put = (v: number) => { pass.style.setProperty('--light', `${v.toFixed(2)}%`); };
   slider.addEventListener('input', () => { lightHeld = true; put(Number(slider.value)); }, { signal });
   return (v) => { if (lightHeld) return; put(v); slider.value = String(v); };
 }

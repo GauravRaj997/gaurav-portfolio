@@ -51,12 +51,12 @@ src/
   mechanisms/             rules ported from the projects, each naming its source file and commit
   motion/                 setup (GSAP, Lenis, reduced motion), one entry per page (home, case, about, contact, lost), one module per scene;
                           products.ts has the X-rays and live rules both kinds of page use
-  object/                 three.js scene, plates, lighting; exports mount, setSpread, destroy
+  object/                 three.js scene, plates, lighting; exports mount
   components/             one per section or control; Screen and Xbar are shared by the homepage and the case studies
   styles/                 tokens.css, then one sheet per part of the page
   pages/                  index, work/[slug], about, contact, 404, robots.txt, api/contact.ts
 public/early.js           sets the mode before first paint and names the screen that travels between pages; a file, because the policy allows no inline scripts
-scripts/render-stills.ts  renders the object's fallback images
+scripts/render-stills.ts  renders the object's fallback images, and the stations of the two diagrams that scripts/parts.ts describes
 scripts/cut-shots.ts      crops the screenshots the X-rays are drawn over
 tests/
 ```
@@ -67,10 +67,11 @@ tests/
 
 - One setup module registers plugins and decides the mode once: desktop, phone or still, through `gsap.matchMedia()`.
 - Each scene is a function that takes its section and is reverted by the same `matchMedia` context.
+- A scene that throws is reported and skipped; the others, and the menu, still start. The contact form is not a scene: it starts once and no layout change touches it.
 - Content is in the HTML and visible by default. Hiding for a reveal happens only under a class that script adds.
 - The object renders only when something changed and it is on screen. Pixel ratio is capped at 1.5 on desktop and 1.75 on phones; 2 cost about 12 fps.
 - The object is built in small steps with a pause between them. In one piece it blocked the page for half a second.
-- Fallbacks: no WebGL, reduced motion or a failed download all leave the still image in place.
+- Fallbacks: no WebGL, a lost graphics context, reduced motion or a failed download all leave the still image in place.
 
 ## Fonts
 
@@ -84,6 +85,10 @@ subset. **Option 3 is in use** until Gaurav says whether the repository will be 
 
 With option 3, request each family in its own stylesheet link. On 2026-12-24 a request for two families returned only the first, which left
 concepts A and B partly in a system font until it was caught.
+
+## Development dependencies
+
+`sharp` (crops, stills, comparing pictures in tests) and `vite` (serves the bench that renders the stills) also come with Astro. They are declared because scripts import them.
 
 ## Performance budgets
 
@@ -103,7 +108,7 @@ No real phone and no Safari has been tested yet.
 
 1. Require a JSON body under 16 KB and a same-origin request.
 2. Validate with the shared schema. Lengths are capped and line breaks are rejected in name and subject.
-3. Honeypot field, then Cloudflare Turnstile verification on the server (the same approach as IGRI).
+3. Honeypot field, then Cloudflare Turnstile verification on the server (the same approach as IGRI). The hostname in the answer must be this site's; only Cloudflare's published test secrets are excused.
 4. Rate limit at the platform with a Vercel Firewall rule on this path. In-memory counters are not used because instances do not share memory.
 5. Send as plain text through Resend: fixed `from`, visitor address as `reply_to`.
 6. Return 200 only when Resend accepts the message; otherwise an error code the form explains.
@@ -120,6 +125,12 @@ Firewall rate limiting depends on the Vercel plan; confirm before launch. If una
 | `PUBLIC_SITE_URL` | no | canonical URLs, sitemap, share images |
 
 Missing configuration returns 503 and logs which name is absent, never a value.
+
+Without `PUBLIC_SITE_URL` a build uses `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel sets when system environment variables are exposed. A Vercel
+build with neither fails. Any other build uses localhost.
+
+In the browser a visitor check is used once and then thrown away. One that a lost connection cut off is started again when the connection is back or
+on the next Send. Nothing the visitor wrote is cleared before the mail service accepts it, and no message advises a reload.
 
 ## Security
 

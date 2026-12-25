@@ -14,6 +14,7 @@ import Plates from '~/components/Plates.astro';
 import ReviewGate from '~/components/ReviewGate.astro';
 import Screen from '~/components/Screen.astro';
 import Shot from '~/components/Shot.astro';
+import Way from '~/components/Way.astro';
 import Xbar from '~/components/Xbar.astro';
 import Base from '~/layouts/Base.astro';
 import { NAME, PERSON } from '~/site';
@@ -45,8 +46,6 @@ if (placed.join() !== p.shots.map((_, i) => i).join()) throw new Error(`${id}: e
 const shot = (i: number | null | undefined) => (i === null || i === undefined ? undefined : p.shots[i]);
 /** Two sections on the same ground are one room: no edge between them. */
 const ground = (own: Ground, before: Ground) => ['ground', own, own === before && 'joined'];
-/** A line about something that was not checked must not get a tick. */
-const unchecked = (text: string) => text.includes('not been');
 /** A decision ends with what it costs. That sentence gets its own column. */
 const split = (body: string) => { const at = body.indexOf('The cost is '); return at < 0 ? [body] : [body.slice(0, at).trim(), body.slice(at)]; };
 const list = new Intl.ListFormat('en');
@@ -60,9 +59,9 @@ const facts = { '@context': 'https://schema.org', '@type': p.source ? 'SoftwareS
       <div class="op-side">
         {id === 'gategard' && <div class="guard-gate" data-screen={id} data-bar="#bar">
           <div class="housing" aria-hidden="true"></div><Screen of="gategard" loading="eager" /><div class="shutter" aria-hidden="true"><b></b></div><div class="spill" aria-hidden="true"></div>
-          <Btn look="lift needs-js">Lift the screen</Btn>
+          <Btn look="lift needs-js">Lift the screen and try it</Btn>
         </div>}
-        {id === 'igri' && <div class="board" data-screen={id} data-bar="#bar"><Screen of="igri" loading="eager" /><Btn look="lift needs-js">Lift the screen</Btn></div>}
+        {id === 'igri' && <div class="board" data-screen={id} data-bar="#bar"><Screen of="igri" loading="eager" /><Btn look="lift needs-js">Lift the screen and try it</Btn></div>}
         {id === 'winter-arc' && <div class="phone mid" data-screen={id} data-bar="#bar"><Screen of="winter-arc" loading="eager" /><Btn look="lift needs-js">Lift the screen</Btn></div>}
         {id === 'medread' && <div class="pass" data-screen={id} data-bar="#bar"><Screen of="medread" loading="eager" /><Btn look="lift needs-js">Lift the screen</Btn></div>}
         <Xbar of={id as 'igri' | 'winter-arc' | 'gategard' | 'medread'} id="bar" />
@@ -94,7 +93,7 @@ const facts = { '@context': 'https://schema.org', '@type': p.source ? 'SoftwareS
 
     <section class:list={['built-of', ground(look.built, look.why)]} aria-labelledby="built-h">
       <h2 id="built-h">How it is built</h2>
-      <Plates texts={p.layers} />
+      {p.path ? <Way path={p.path} layers={p.layers} /> : <Plates texts={p.layers} />}
     </section>
 
     <section class:list={['hard', ground(look.hard, look.built)]} aria-labelledby="hard-h">
@@ -103,7 +102,7 @@ const facts = { '@context': 'https://schema.org', '@type': p.source ? 'SoftwareS
         <article class:list={['story', picture ? (picture.src.width > picture.src.height ? 'wide' : 'upright') : 'words']}>
           <div class="story-text"><h3>{title}</h3><p>{body}</p></div>
           <Shot shot={picture} />
-          {id === 'winter-arc' && i === 0 && <DayForm title="Here the bedtime is 00:15. Sleep still comes last." sleep="00:15" />}
+          {id === 'winter-arc' && i === 0 && <DayForm title="Set the bedtime after midnight and sleep still comes last." sleep="00:15" />}
           {id === 'medread' && i === 2 && <ReviewGate />}
         </article>
       ); })}
@@ -117,7 +116,7 @@ const facts = { '@context': 'https://schema.org', '@type': p.source ? 'SoftwareS
     </section>
 
     <section class:list={['proof', ground(look.proof, look.chose)]} aria-label="Results and limits">
-      <div class="checked"><h2>What I checked</h2><ul>{p.outcome.map((text) => <li class={unchecked(text) ? 'open' : undefined}>{text}</li>)}</ul></div>
+      <div class="checked"><h2>What I checked</h2><ul>{p.outcome.map(({ text, note, partial }) => <li class={partial ? 'partly' : undefined}>{partial && <span class="vh">Partly: </span>}{text}{note && <small>{note}</small>}</li>)}</ul></div>
       {look.end.map((i) => <Shot shot={shot(i)} />)}
       <div class="limits"><h2>What it does not do</h2><ul>{p.limits.map((text) => <li>{text}</li>)}</ul></div>
     </section>

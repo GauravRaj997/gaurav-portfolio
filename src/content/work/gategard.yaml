@@ -23,6 +23,13 @@ layers:
   data: Every decision is stored with its target, confidence, zone, rule and reason. Denied and watched ones keep the picture too.
   delivery: One Python server runs the pipeline and serves the interface. It has run on my own machine only.
 
+path:
+  - { part: picture, title: Picture, body: "What the camera sees. The detector names each thing and says how sure it is." }
+  - { part: zone, title: Zone, body: "Where it stands, in the zones you marked." }
+  - { part: rules, title: Rules, body: "Every rule that fits it, highest priority first. On a tie, no wins." }
+  - { part: decision, title: Decision, body: "One of five answers, saved with its reason." }
+  - { part: door, title: Door, body: "Only an allow opens it. The door is simulated." }
+
 challenges:
   - title: Two rules that disagree
     body: >-
@@ -52,8 +59,11 @@ decisions:
       grows with every detection, because each one is an event.
 
 outcome:
-  - On 25 December 2026 a fresh copy at commit b8a8012, with the interface built, passed 222 of 224 tests. The two failures are health checks that expect free disk space, and the disk they ran on was over 95 percent full.
-  - The same copy ran from a drawn scene with simulated detections. It gave all five answers, and saved each with its reason. That is where these screenshots come from.
+  - text: A fresh copy, with the interface built, passed 222 of 224 tests.
+    note: Run on 25 December 2026 at commit b8a8012. The two failures are health checks that expect free disk space, and the disk they ran on was over 95 percent full.
+    partial: true
+  - text: The same copy ran from a drawn scene with simulated detections. It gave all five answers, and saved each with its reason.
+    note: That is where these screenshots come from.
 
 limits:
   - The door and the alarm are simulated. No hardware has been connected.

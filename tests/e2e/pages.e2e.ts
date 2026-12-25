@@ -12,7 +12,8 @@ test.describe('desktop', () => {
       await open(page, `/work/${id}`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
       await expect(page.getByRole('heading', { level: 2 })).toHaveText(['The problem', 'What I made', 'How it is built', 'What was hard', 'What I chose', 'What I checked', 'What it does not do']);
-      await expect(page.locator('.stack li')).toHaveCount(4);
+      await expect(page.locator('.stack li, .in-layers li')).toHaveCount(4);
+      await expect(page.locator('.way li')).toHaveCount({ gategard: 5, medread: 6 }[id as string] ?? 0);
       await expect(page.locator('.story')).toHaveCount(3);
       expect(await page.locator('.picture').count()).toBeGreaterThanOrEqual(3);
       await expect(page.locator('.next')).toHaveAttribute('href', `/work/${WORK[(i + 1) % 4] ?? ''}`);
@@ -30,10 +31,18 @@ test.describe('desktop', () => {
     await expect(page.locator('.op-links a')).toHaveCount(1);
   });
 
-  test('something that was not checked gets no tick', async ({ page }) => {
-    await open(page, '/work/medread');
-    await expect(page.locator('.checked li.open')).toHaveCount(1);
-    await expect(page.locator('.checked li.open')).toContainText('has not been verified');
+  test('a check that passed in part does not get a plain tick', async ({ page }) => {
+    await open(page, '/work/gategard');
+    await expect(page.locator('.checked li.partly')).toHaveText(/^Partly: .*222 of 224 tests/);
+    await expect(page.locator('.checked li')).toHaveCount(2);
+  });
+
+  test('an open plate has the page to itself, for the keyboard too', async ({ page }) => {
+    await open(page, '/work/winter-arc');
+    await page.locator('.opening .lift').click(); await page.waitForTimeout(1300);
+    await expect(page.getByRole('link', { name: 'View the source' })).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('link', { name: 'View the source' })).toBeVisible();
   });
 
   for (const id of WORK) {
@@ -150,9 +159,9 @@ for (const [name, device] of [['phone', PHONE], ['desktop', DESKTOP]] as const) 
   });
 }
 
-for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
-  test(`nothing runs past the side at ${width}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
+for (const [width, height] of [[320, 800], [375, 800], [390, 800], [667, 375], [720, 450], [768, 800], [1024, 800], [1366, 640], [1440, 800], [1920, 800]] as const) {
+  test(`nothing runs past the side at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     for (const path of [...ROUTES, '/404']) {
       await open(page, path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);

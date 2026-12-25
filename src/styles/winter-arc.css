@@ -16,6 +16,9 @@
 .row:has(.lifting) .phone:not(.mid) { opacity: .16; }
 .arc-foot { display: grid; grid-template-columns: 1fr 1.65fr; gap: 7vw; padding: calc(9svh + 60px) var(--pad) 0; }
 .arc-text { display: grid; gap: 18px; align-content: start; }
+.day { --ring: var(--ink); }
+/* The clock button inside takes the focus as well, and then only :focus-within matches. */
+.day-in input:focus-within { outline: 2px solid var(--ring); outline-offset: 4px; }
 .day h3, .gate h3 { font-size: var(--fs-tool); font-weight: 500; }
 .day-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 26px; }
 .day-in label { font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); display: block; }

@@ -29,4 +29,5 @@ const copy: Scene = ({ signal }) => {
   }, { signal });
 };
 
-void run([lay, copy, ...(maybe('.note') ? [form] : []), footer, ...chrome]);
+if (maybe('.note')) form();
+void run([lay, copy, footer, ...chrome]);

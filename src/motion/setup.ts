@@ -20,7 +20,8 @@ export async function run(scenes: readonly Scene[]): Promise<void> {
     const mode = modeFrom(conditions), scene = new AbortController(), { signal } = scene;
     arrivals.length = 0;
     if (mode.smooth) void smoothWheel(signal);
-    for (const start of scenes) start({ mode, signal });
+    // One broken scene must not take the menu and everything below it along. The error is still reported.
+    for (const start of scenes) try { start({ mode, signal }); } catch (e) { reportError(e); }
     document.documentElement.classList.add('run');
     return () => { scene.abort(); };
   });

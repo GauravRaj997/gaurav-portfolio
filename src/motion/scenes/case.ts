@@ -51,6 +51,26 @@ export const built: Scene = ({ mode }) => {
   });
 };
 
+/** A light runs along the channel. Each station is dark until it arrives, and is set down as it does. */
+export const way: Scene = ({ mode }) => {
+  if (mode.still) return;
+  const line = maybe('.way');
+  if (!line) return;
+  const stations = all('li', line), runs = all('.run', line), list = one('ol', line), wide = runs.some((r) => r.checkVisibility());
+  const t = drive(mode, line, wide ? 'top 62%' : 'top 74%', wide ? 'top 3%' : 'bottom 72%');
+  if (wide) {
+    t.fromTo(runs.filter((r) => !r.matches('.exit')), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1 }, 0);
+    const exit = runs.filter((r) => r.matches('.exit'));
+    if (exit.length) t.fromTo(exit, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .25 }, .75);
+  } else t.fromTo(list, { '--lit': 0 }, { '--lit': 1, duration: 1 }, 0);
+  stations.forEach((station, i) => {
+    const at = Math.min(i, wide ? 4 : stations.length - 1) / (wide ? 4 : stations.length - 1);
+    t.fromTo(one('.way-part', station), { y: -26 }, { y: 0, duration: .16, ease: EASE.separate }, Math.max(0, at - .1))
+      .fromTo(one('.bright', station), { opacity: 0 }, { opacity: 1, duration: .16 }, Math.max(0, at - .1))
+      .fromTo(one('.way-text', station), { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .16 }, Math.max(0, at - .06));
+  });
+};
+
 /** Each picture is cut in by the light, from the side its text is on. */
 export const hard: Scene = ({ mode: { still }, signal }) => {
   if (maybe('.day')) liveDay(signal);
@@ -76,7 +96,7 @@ export const chose: Scene = ({ mode: { still } }) => {
 /** Each check is ticked as it is reached. The limits stay still. */
 export const proof: Scene = ({ mode: { still } }) => {
   if (still) return;
-  for (const item of all('.checked li:not(.open)')) gsap.fromTo(item, { '--tick': 0 }, { '--tick': 1, duration: TIME.reveal, ease: EASE.drop, scrollTrigger: { trigger: item, start: 'top 78%' } });
+  for (const item of all('.checked li')) gsap.fromTo(item, { '--tick': 0 }, { '--tick': 1, duration: TIME.reveal, ease: EASE.drop, scrollTrigger: { trigger: item, start: 'top 78%' } });
   for (const picture of all('.proof .picture .shot')) lightCut(picture);
 };
 

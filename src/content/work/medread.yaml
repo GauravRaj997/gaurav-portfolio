@@ -22,6 +22,14 @@ layers:
   data: Results in Postgres, files in private storage. Both are set to be deleted after 24 hours.
   delivery: Two web apps and a background worker in one repository, joined by a job queue.
 
+path:
+  - { part: photo, title: Photo, body: "Stored when you upload it, and put in the queue." }
+  - { part: queue, title: Queue, body: "Holds each photo until the worker is free." }
+  - { part: reader, title: Reader, body: "A separate worker turns the photo into text." }
+  - { part: gate, title: Gate, body: "Is there text, is it a prescription, and is the reading sure enough?" }
+  - { part: copy, title: Typed copy, body: "Three times yes: a page with the doctor, the clinic and the medicines it found." }
+  - { part: person, title: Person, body: "One no: a reviewer looks first, and no download is made." }
+
 challenges:
   - title: Reading takes longer than a page should wait
     body: >-
@@ -55,11 +63,13 @@ decisions:
       app to deploy.
 
 outcome:
-  - The whole repository installs and builds, and the linter passes, checked on 24 December 2026 at commit d495a9d.
-  - The public site ran from a production build with nothing connected behind it. That is where these screenshots come from.
-  - The full path, from upload to typed copy, has not been verified. It needs a database, a queue, file storage and a reading service connected together.
+  - text: The whole repository installs and builds, and the linter passes.
+    note: Checked on 24 December 2026 at commit d495a9d.
+  - text: The public site ran from a production build with nothing connected behind it.
+    note: That is where these screenshots come from.
 
 limits:
+  - I have not run the full path, from upload to typed copy, in one piece for this page. It needs a database, a queue, file storage and a reading service connected together.
   - It is not for clinical use. Every detail needs checking with a doctor or pharmacist.
   - I have not measured how accurate the reading is.
   - The medicine list is short, about 50 names.

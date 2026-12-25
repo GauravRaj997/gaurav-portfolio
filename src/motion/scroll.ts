@@ -15,6 +15,8 @@ export async function smoothWheel(signal: AbortSignal): Promise<void> {
   if (signal.aborted) return;
   const l = lenis = new Lenis({ lerp: .11 }), raf = (t: number) => { l.raf(t * 1000); };
   l.on('scroll', ScrollTrigger.update); gsap.ticker.add(raf); gsap.ticker.lagSmoothing(0);
+  // Back during a travel: the browser puts the page where it was, so the travel must let go.
+  addEventListener('popstate', () => { if (!l.isStopped) { l.stop(); l.start(); } }, { signal });
   signal.addEventListener('abort', () => { gsap.ticker.remove(raf); l.destroy(); lenis = undefined; }, { once: true });
 }
 

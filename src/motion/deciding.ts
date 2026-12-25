@@ -35,7 +35,7 @@ export function deciding({ plates }: Xray): void {
   answer.setAttribute('role', 'status'); answer.append(word, why);
 
   const draw = () => {
-    const bike: Detection = { target: 'bicycle', confidence: seen.confidence, camera: 'camera_01', zones: seen.walkway ? ['zone_walkway'] : [] };
+    const bike: Detection = { target: 'bicycle', confidence: seen.confidence, camera: 'camera', zones: seen.walkway ? ['walkway'] : [] };
     const { outcome, reason, rule } = decide(SAMPLE_RULES, bike), unread = outcome === 'LOW_CONFIDENCE', found = unread ? [] : matching(SAMPLE_RULES, bike);
     where.setAttribute('aria-checked', String(seen.walkway)); panel.classList.toggle('away', !seen.walkway);
     read.textContent = `${Math.round(seen.confidence * 100)}%`;

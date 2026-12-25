@@ -3,15 +3,14 @@
 import type { ContactErrorCode, ContactReply, FieldErrors, validateContact } from '~/lib/contact';
 import { EMAIL } from '~/site';
 import { all, one } from '../dom';
-import type { Scene } from '../setup';
 
-interface Turnstile { render(box: HTMLElement, options: Record<string, unknown>): string | undefined; reset(id?: string): void }
+interface Turnstile { render(box: HTMLElement, options: Record<string, unknown>): string | undefined; remove(id: string): void }
 declare global { interface Window { turnstile?: Turnstile } }
 
 const WHY: Record<ContactErrorCode, string> = {
   invalid: 'Some fields need another look.',
-  cross_origin: 'This page could not show where the message came from, so nothing was sent. Reload the page and try again.',
-  not_json: 'Something is wrong with this page, not with your message. Nothing was sent. Reload the page and try again.',
+  cross_origin: 'This page could not show where the message came from, so nothing was sent. The email link below already holds your message.',
+  not_json: 'Something is wrong with this page, not with your message. Nothing was sent. The email link below already holds your message.',
   too_large: 'The message is too large to send from here. Shorten it and try again.',
   not_configured: 'This form is not connected yet, so nothing was sent.',
   visitor_check_failed: 'The visitor check did not pass, so nothing was sent. It is running again. Wait for it, then send again.',
@@ -21,7 +20,11 @@ const WHY: Record<ContactErrorCode, string> = {
   rate_limited: 'Too many messages came in a short time, so this one was not sent. Wait a little, then send it again.',
 };
 const NO_ANSWER = 'No answer came back, so I cannot tell whether your message was sent. Check your connection first.';
-const isReply = (value: unknown): value is ContactReply => typeof value === 'object' && value !== null && ('ok' in value || 'error' in value);
+const OFFLINE = 'You seem to be offline, so nothing was sent. What you wrote is still here. Send it again once you are connected.';
+/** An error code this page has no words for is not an answer it understands. */
+const isReply = (value: unknown): value is ContactReply => typeof value === 'object' && value !== null && (('ok' in value && value.ok === true) || ('error' in value && typeof value.error === 'string' && Object.hasOwn(WHY, value.error)));
+/** How long a check may take before Send starts it again, in milliseconds. */
+const PATIENCE = 10_000;
 
 /** The check's script comes from Cloudflare, and only once somebody starts to write. */
 const loadCheck = () => new Promise<Turnstile>((done, fail) => {
@@ -32,10 +35,11 @@ const loadCheck = () => new Promise<Turnstile>((done, fail) => {
   document.head.append(script);
 });
 
-export const form: Scene = ({ signal }) => {
+/** Once per page. Nothing here depends on the layout, so a turned phone cannot interrupt a message on its way. */
+export function form(): void {
   const letter = one('.letter'), note = one<HTMLFormElement>('.note'), sent = one('.sent'), failed = one('.failed'), said = one('.said'), button = one('[type=submit]', note), check = one('#token');
   const fields = all<HTMLInputElement | HTMLTextAreaElement>('input:not([name=token]), textarea', note);
-  let validate: Promise<typeof validateContact> | undefined, widget: string | undefined, checking = false, busy = false, tried = false;
+  let validate: Promise<typeof validateContact> | undefined, widget: string | undefined, asked = 0, checking = false, busy = false, tried = false;
   const state = (name: 'idle' | 'sending' | 'sent' | 'failed') => { letter.dataset['state'] = name; };
   const values = () => Object.fromEntries([...new FormData(note)].filter((pair): pair is [string, string] => typeof pair[1] === 'string'));
 
@@ -52,25 +56,30 @@ export const form: Scene = ({ signal }) => {
     if (count && focus) one('.wrong :is(input, textarea, #token)', note).focus();
   };
 
+  /** A check counts once, and one that was cut off never finishes: both are thrown away. */
+  const dropCheck = () => { if (widget !== undefined) window.turnstile?.remove(widget); widget = undefined; };
   const startCheck = async () => {
     if (checking || widget !== undefined) return;
     checking = true;
     try {
       const turnstile = window.turnstile ?? await loadCheck();
-      if (signal.aborted) return;
-      check.replaceChildren(); // what an earlier run left, after the layout changed
+      asked = performance.now(); complain('token');
       widget = turnstile.render(check, {
         sitekey: note.dataset['key'], 'response-field-name': 'token', theme: 'light', size: 'flexible',
         callback: () => { if (tried) recheck(); },
-        'error-callback': () => { complain('token', 'The visitor check could not finish. Reload the page, or write to me by email.'); return true; },
+        'error-callback': () => { asked = -PATIENCE; complain('token', 'The visitor check could not finish. Press Send to run it again, or write to me by email.'); return true; },
       });
-    } catch { complain('token', 'The visitor check could not load. A blocker may have stopped it. You can write to me by email instead.'); }
+    } catch { complain('token', 'The visitor check could not load. Your connection or a blocker may have stopped it. Press Send to try again, or write to me by email.'); }
     finally { checking = false; }
   };
-  const start = () => { validate ??= import('~/lib/contact').then((m) => m.validateContact); void startCheck(); return validate; };
+  const start = () => {
+    validate ??= import('~/lib/contact').then((m) => m.validateContact, (e: unknown) => { validate = undefined; throw e; });
+    void startCheck();
+    return validate;
+  };
 
   /** After a first try, what has been put right stops being marked at once. */
-  const recheck = () => { void start().then((judge) => { const result = judge(values()); showErrors('fields' in result ? result.fields : {}, false); }); };
+  const recheck = () => { void start().then((judge) => { const result = judge(values()); showErrors('fields' in result ? result.fields : {}, false); }, () => undefined); };
 
   const fail = (text: string) => {
     state('failed');
@@ -81,20 +90,26 @@ export const form: Scene = ({ signal }) => {
     failed.hidden = false; said.textContent = ''; failed.scrollIntoView({ block: 'nearest' });
   };
 
-  note.addEventListener('focusin', () => { void start(); }, { signal });
-  note.addEventListener('input', () => { if (tried) recheck(); }, { signal });
-  note.addEventListener('submit', (e) => { e.preventDefault(); void send(); }, { signal });
+  note.addEventListener('focusin', () => { start().catch(() => undefined); });
+  note.addEventListener('input', () => { if (tried) recheck(); });
+  note.addEventListener('submit', (e) => { e.preventDefault(); void send(); });
+  // Back from a lost connection: have a fresh check ready before the next Send.
+  addEventListener('online', () => { if (!busy && validate && !values()['token']) { dropCheck(); void startCheck(); } });
 
   async function send() {
     if (busy) return;
+    let used = false;
     busy = true; tried = true; failed.hidden = true; state('idle');
     try {
+      if (!navigator.onLine) { fail(OFFLINE); return; }
+      if (!values()['token'] && performance.now() - asked > PATIENCE) dropCheck();
       const result = (await start())(values());
       if ('fields' in result) { showErrors(result.fields); return; }
       showErrors({});
       state('sending'); said.textContent = 'Sending.'; button.setAttribute('aria-disabled', 'true');
       for (const field of fields) field.readOnly = true;
       let reply: ContactReply | null = null;
+      used = true;
       try {
         const answer = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(result.data), signal: AbortSignal.timeout(30_000) });
         if (answer.status === 429) reply = { error: 'rate_limited' };
@@ -106,13 +121,13 @@ export const form: Scene = ({ signal }) => {
         note.reset(); said.textContent = ''; one('h2', sent).focus();
       } else if (reply?.error === 'invalid' && reply.fields) { state('failed'); showErrors(reply.fields); }
       else fail(reply ? WHY[reply.error] : NO_ANSWER);
-    } catch { fail('This page is missing a part it needs, so nothing was sent. Reload the page and try again.'); }
+    } catch { fail('This page could not load a part it needs, so nothing was sent. What you wrote is still here. Check your connection and send again.'); }
     finally {
       busy = false; button.removeAttribute('aria-disabled');
       for (const field of fields) field.readOnly = false;
-      if (letter.dataset['state'] !== 'idle' && widget !== undefined) window.turnstile?.reset(widget); // a check counts once
+      if (used) { dropCheck(); if (navigator.onLine) void startCheck(); }
     }
   }
 
-  one('[data-again]', sent).addEventListener('click', () => { state('idle'); sent.hidden = true; note.hidden = false; one('#name', note).focus(); }, { signal });
-};
+  one('[data-again]', sent).addEventListener('click', () => { state('idle'); sent.hidden = true; note.hidden = false; one('#name', note).focus(); });
+}

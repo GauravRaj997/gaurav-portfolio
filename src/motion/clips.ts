@@ -9,7 +9,7 @@ export const clips: Scene = ({ mode: { still }, signal }) => {
   const onScreen = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       if (!(target instanceof HTMLVideoElement)) continue;
-      if (isIntersecting && !held.has(target)) target.play().catch(() => undefined); else target.pause(); // refused autoplay leaves the poster and the button
+      if (isIntersecting && !held.has(target)) target.play().catch(() => undefined); else target.pause(); // refused autoplay leaves the picture under it and the button
     }
   }, { threshold: .25 });
   for (const button of all('[data-video]')) {

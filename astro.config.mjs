@@ -5,9 +5,14 @@ import vercel from '@astrojs/vercel';
 
 const secret = () => envField.string({ context: 'server', access: 'secret', optional: true });
 
+// Canonical links, share pictures, the sitemap and robots.txt need the real address: PUBLIC_SITE_URL, or else the production domain
+// Vercel gives every build (without https://). Only a build on this computer may fall back to localhost.
+const { PUBLIC_SITE_URL, VERCEL_PROJECT_PRODUCTION_URL, VERCEL } = process.env;
+const site = PUBLIC_SITE_URL || (VERCEL_PROJECT_PRODUCTION_URL && `https://${VERCEL_PROJECT_PRODUCTION_URL}`) || (VERCEL ? '' : 'http://localhost:4331');
+if (!site) throw new Error('The site has no public address. Set PUBLIC_SITE_URL in the Vercel project, for example https://example.com, or turn on "Automatically expose System Environment Variables".');
+
 export default defineConfig({
-  // Canonical URLs, sitemap and share images need the real address. It is not chosen yet, so set PUBLIC_SITE_URL when deploying.
-  site: process.env.PUBLIC_SITE_URL ?? 'http://localhost:4331',
+  site,
   // Pages are static. Only src/pages/api/contact.ts runs on demand. LOCAL_SERVER builds something that can be run and tested here.
   adapter: process.env.LOCAL_SERVER ? node({ mode: 'standalone' }) : vercel(),
   integrations: [sitemap()],

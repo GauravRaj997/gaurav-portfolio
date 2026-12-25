@@ -41,6 +41,9 @@ function parse(text: string): unknown {
   }
 }
 
+/** Cloudflare's published test secrets. Their answers always name example.com. */
+const TEST_SECRET = /^[123]x0+AA$/;
+
 const timedOut = (e: unknown) => e instanceof Error && e.name === 'TimeoutError';
 
 /** The steps are in architecture.md, "Contact endpoint". Nothing the visitor typed is ever passed to `log`. */
@@ -68,7 +71,7 @@ export async function handleContact(request: Request, config: ContactConfig, { f
       body: new URLSearchParams({ secret: config.TURNSTILE_SECRET_KEY ?? '', response: token }),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const verdict = (await response.json()) as { success?: boolean; 'error-codes'?: string[] };
+    const verdict = (await response.json()) as { success?: boolean; hostname?: string; 'error-codes'?: string[] };
     if (verdict.success !== true) {
       const codes = verdict['error-codes'] ?? [];
       if (codes.some((code) => code.endsWith('-input-secret'))) {
@@ -77,6 +80,9 @@ export async function handleContact(request: Request, config: ContactConfig, { f
       }
       return codes.includes('internal-error') ? fail(502, 'visitor_check_unavailable') : fail(403, 'visitor_check_failed');
     }
+    // A check passed on some other site that uses the same key does not count here. `origin` was compared with this host above.
+    const here = new URL(request.headers.get('origin') ?? '').hostname;
+    if (verdict.hostname !== here && !TEST_SECRET.test(config.TURNSTILE_SECRET_KEY ?? '')) return fail(403, 'visitor_check_failed');
   } catch (e) {
     log(`contact: visitor check ${timedOut(e) ? 'timed out' : 'unreachable'}`);
     return fail(502, 'visitor_check_unavailable');

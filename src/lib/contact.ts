@@ -33,7 +33,7 @@ export const contactSchema = z.object({
   token: z
     .string({ error: 'Complete the visitor check.' })
     .min(1, 'Complete the visitor check.')
-    .max(2048, 'The visitor check is not valid. Reload the page and try again.'),
+    .max(2048, 'The visitor check is not valid. Write to me by email instead.'),
 });
 
 export type Contact = z.output<typeof contactSchema>;

@@ -33,8 +33,6 @@ export interface MachinedObject {
   project(plate: 0 | 1 | 2 | 3, x: number, y: number, z?: number): Point;
   /** Shaders and pictures reach the graphics card in small steps, so the page keeps scrolling meanwhile. */
   ready(): Promise<unknown>;
-  setSpread(spread: number): void;
-  destroy(): void;
 }
 
 const FLOOR = -1.378;
@@ -228,17 +226,6 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
       const pictures = new Set(cuts.flatMap(({ material: m, light: l }) => [m.map, m.normalMap, m.roughnessMap, m.bumpMap, m.aoMap, l.route.value]));
       for (const t of pictures) if (t) { await breathe(); renderer.initTexture(t); }
       await breathe();
-    },
-    setSpread(spread) { state.explode = spread; },
-    destroy() {
-      scene.environment?.dispose();
-      scene.traverse((o) => {
-        if (!(o instanceof Mesh || o instanceof Sprite)) return;
-        if (o instanceof Mesh) (o.geometry as BufferGeometry).dispose();
-        for (const m of [o.material].flat() as Material[]) { for (const t of Object.values(m)) if (t && typeof t === 'object' && 'isTexture' in t) (t as { dispose(): void }).dispose(); m.dispose(); }
-      });
-      for (const { light: l } of cuts) l.route.value.dispose();
-      renderer.dispose();
     },
   };
 }

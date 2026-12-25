@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { MachinedObject, ObjectState } from '~/object';
 import type { Point } from '~/object/engrave';
-import { all, clamp, lerp, maybe, one, pick, smooth } from './dom';
+import { all, clamp, lerp, one, pick, smooth } from './dom';
 import type { Mode } from './mode';
 import type { Scene } from './setup';
 
@@ -63,9 +63,9 @@ function pose({ state: s }: MachinedObject) {
   // Wide: it stays put while the page moves past, and turns towards its open pose on the way.
   const p = progress.open, gone = scrollY / innerHeight, due = Math.max(0, layersTop - scrollY) / innerHeight;
   const t = mode.flat ? 0 : tall ? +(gone > .7) : smooth(progress.enter);
-  // Narrow desktops: back away so the open object keeps its place beside the heading. Short phones: make room for the captions.
-  const wide = tall ? 1 : Math.max(1, 1.5 * innerHeight / innerWidth), short = tall ? Math.max(0, 820 / innerHeight - 1) : 0;
-  const from: Pose = { ...set.hero, ...slot }, to: Pose = { ...set.open, span: set.open.span * wide * (1 + short), y: set.open.y - .18 * short };
+  // Narrow desktops: back away so the open object keeps its place beside the heading. Low windows and short phones: smaller and higher, clear of the captions.
+  const wide = tall ? 1 : Math.max(1, 1.5 * innerHeight / innerWidth), short = Math.max(0, (tall ? 820 : 800) / innerHeight - 1);
+  const from: Pose = { ...set.hero, ...slot }, to: Pose = { ...set.open, span: set.open.span * wide * (1 + short), y: set.open.y - (tall ? .18 : .12) * short };
   if (tall) { from.y -= gone; to.y += due; }
   for (const k of KEYS) s[k] = lerp(from[k], to[k], t);
   const pulled = spring.x * (1 - t);
@@ -98,7 +98,8 @@ function drawLeaders() {
     const box = layersPin.getBoundingClientRect();
     anchors = labels.map((li) => { const r = li.getBoundingClientRect(); return [r.left - box.left, r.top - box.top - (tall ? 0 : 16), r.width]; });
   }
-  const pictured = (i: number): Point => { const [x, y] = pick(STILL_ANCHORS, i); return [innerWidth * .6 + (x - 750) / 900 * innerHeight, (y / 900 - .04) * innerHeight]; }; // the picture hangs 4% high, clear of the captions
+  const [size, top] = innerHeight < 760 ? [.8, .01] : [1, -.04]; // the picture's height and place in the window, as in layers.css
+  const pictured = (i: number): Point => { const [x, y] = pick(STILL_ANCHORS, i); return [innerWidth * .6 + (x - 750) / 900 * size * innerHeight, (y / 900 * size + top) * innerHeight]; };
   for (const i of PLATE_INDEX) {
     const [lx, ly, w] = pick(anchors, i), [x, y] = !object || mode.still ? pictured(i) : tall ? object.project(i, -1.2, -.9) : object.project(i, [-.2, .5, .7, .8][i] ?? 0, -1.28, .08);
     const points = tall ? [[x, y], [lx, y + Math.abs(x - lx) * .5], [lx, ly]] : [[x, y], [x, ly], [lx, ly], [lx + w * .92, ly]];
@@ -130,11 +131,11 @@ function tick(_time: number, ms: number) {
 
 /** Downloads the object and swaps it in for the still, which it matches. Safe to call again after a layout change. */
 export async function bringObject(): Promise<void> {
-  if (object || loading || mode.still) return;
+  if (object || loading || mode.still || root.classList.contains('nogl')) return;
   loading = true;
   try {
     const { mount } = await import('~/object'), o = await mount(canvas, { phone: mode.tall });
-    canvas.addEventListener('webglcontextlost', () => { object = null; host?.classList.remove('live'); root.classList.replace('gl', 'nogl'); }, { once: true });
+    canvas.addEventListener('webglcontextlost', () => { object = null; host?.classList.remove('live'); root.classList.remove('gl'); root.classList.add('nogl'); }, { once: true });
     const set = one(progress.inFooter ? '.foot-set' : '.stage .set');
     measure(); o.resize(set.clientWidth, set.clientHeight, Math.min(devicePixelRatio, RATIO[shape()]));
     pose(o); await o.ready(); o.render(); // the shadow map and shaders are warm before anyone sees it
@@ -145,8 +146,7 @@ export async function bringObject(): Promise<void> {
     if (mode.tall && scrollY < 40) spring.v = 2.6; // it gives a little by itself, once: a hint that it comes apart
     ScrollTrigger.refresh();
   } catch {
-    root.classList.add('nogl'); // the rendered stills stay in place
-    for (const control of ['.pull', '.pull-tap']) { const c = maybe(control); if (c) c.hidden = true; }
+    root.classList.add('nogl'); // the rendered stills stay in place, and hero.css puts away the controls that would pull nothing
   } finally { loading = false; }
 }
 

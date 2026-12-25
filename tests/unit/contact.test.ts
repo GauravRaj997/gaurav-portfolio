@@ -19,7 +19,7 @@ function run(req: Request, { check, send, settings = config }: { check?: () => P
   const log = vi.fn<(line: string) => void>();
   const fetch = vi.fn<typeof globalThis.fetch>((url) =>
     String(url).includes('cloudflare')
-      ? (check ?? (async () => Response.json({ success: true })))()
+      ? (check ?? (async () => Response.json({ success: true, hostname: 'site.test' })))()
       : (send ?? (async () => Response.json({ id: '1' })))(),
   );
   return { fetch, log, done: handleContact(req, settings, { fetch, log, timeoutMs: 20 }) };
@@ -37,7 +37,7 @@ describe('schema', () => {
     ['email', `${'x'.repeat(250)}@b.co`, /too long/], ['email', 'a@b.co, c@d.co', /name@example.com/],
     ['subject', ' ', /subject/], ['subject', 'x'.repeat(151), /150/], ['subject', 'Hi\r\nBcc: a@b.co', /one line/], ['subject', 'Hi\u2028there', /one line/],
     ['message', 'short', /10/], ['message', 'x'.repeat(4001), /4,000/], ['message', 7, /message/],
-    ['token', '', /visitor check/], ['token', 'x'.repeat(2049), /Reload/],
+    ['token', '', /visitor check/], ['token', 'x'.repeat(2049), /by email/],
   ] as const)('refuses %s = %j', (field, value, message) => {
     const result = validateContact({ ...good, [field]: value });
     expect(Object.keys('fields' in result ? result.fields : {})).toEqual([field]);
@@ -112,6 +112,7 @@ describe('endpoint', () => {
   const verdict = (code: string) => async () => Response.json({ success: false, 'error-codes': [code] });
   it.each([
     ['a failed check', { check: verdict('timeout-or-duplicate') }, 403, 'visitor_check_failed', 1],
+    ['a check passed on another site', { check: async () => Response.json({ success: true, hostname: 'evil.test' }) }, 403, 'visitor_check_failed', 1],
     ['a refused secret', { check: verdict('invalid-input-secret') }, 503, 'not_configured', 1],
     ['a fault at Cloudflare', { check: verdict('internal-error') }, 502, 'visitor_check_unavailable', 1],
     ['a check that is not JSON', { check: async () => new Response('<html>', { status: 500 }) }, 502, 'visitor_check_unavailable', 1],
@@ -124,6 +125,10 @@ describe('endpoint', () => {
     expect(await outcome(r)).toEqual([status, { error }]);
     expect(r.fetch).toHaveBeenCalledTimes(calls);
     expect(r.log.mock.calls.join()).not.toMatch(/asha|project|talk|value|example/i);
+  });
+  it("lets Cloudflare's test secret answer for another host", async () => {
+    const settings = { ...config, TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA' };
+    expect((await outcome(run(request(good), { settings, check: async () => Response.json({ success: true, hostname: 'example.com' }) })))[0]).toBe(200);
   });
   it('gives both services a deadline', async () => {
     const r = run(request(good));

@@ -56,9 +56,11 @@ decisions:
       Node alone and finish in under a second.
 
 outcome:
-  - All 14 unit tests pass, run again on 25 December 2026 at commit eb61215.
-  - The type check is clean, and the web and Android bundles export, checked on 24 December 2026.
-  - In a browser at phone size, setup and a full workout of 18 sets were completed and saved.
+  - text: All 14 unit tests pass.
+    note: Run again on 25 December 2026 at commit eb61215.
+  - text: The type check is clean, and the web and Android bundles export.
+    note: Checked on 24 December 2026.
+  - text: In a browser at phone size, setup and a full workout of 18 sets were completed and saved.
 
 limits:
   - The checks above ran in a browser, not on a phone or in a simulator.
