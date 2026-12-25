@@ -30,7 +30,7 @@ const ANSWERS = [
 
 <section class="ground ivory light five" aria-labelledby="five-h">
   <h2 id="five-h" class="small">Five answers, and one of them opens the gate</h2>
-  <ol>{ANSWERS.map(([name, does], i) => <li class={i ? 'shut' : 'open'}><h3>{name}</h3><p>{does}</p></li>)}</ol>
+  <ol>{ANSWERS.map(([name, does], i) => <li class={['open', 'shut denied'][i] ?? 'shut'}><h3>{name}</h3><p>{does}</p></li>)}</ol>
 </section>
 
 <section class="ground night hard" aria-labelledby="tie-h">

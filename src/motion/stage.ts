@@ -10,7 +10,7 @@ import { SCREEN } from '~/object/state';
 import { SplitText } from 'gsap/SplitText';
 import { board } from './board';
 import { all, canDraw, lerp, one } from './dom';
-import { type Box, closingPose, awake, editable, poseAt, present, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
+import { type Box, closingPose, awake, editable, named, poseAt, present, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
 import { chapter as whereabouts } from './place';
 import { jump, placeOf, stopTravel, topOf, travel, travelTo } from './scroll';
 import type { Scene } from './setup';
@@ -154,6 +154,7 @@ export const stage: Scene = ({ mode, signal }) => {
   function words(s: number) {
     hero.classList.toggle('gone', !present(s, SCENE.letter));
     for (const { node, scene } of scenes) node.classList.toggle('gone', !present(s, scene));
+    for (const li of names) li.classList.toggle('gone', !named(s, shape));
     // The form stays while there is something to change: from the product to its data.
     entry.classList.toggle('gone', !editable(s));
     const light = studioLight(s);

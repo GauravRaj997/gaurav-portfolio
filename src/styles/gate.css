@@ -46,12 +46,13 @@
 .seen[data-outcome=ALLOWED] { --c: var(--ivory); }
 .seen[data-outcome=MONITOR] { --c: var(--copper-85); }
 
-.ask { grid-column: 1; display: grid; grid-template-columns: 1fr; gap: 14px; padding: 18px 0 22px; width: min(100%, 86svh); }
-.ask legend { float: left; width: 6.4em; padding: 11px 0; font-size: var(--fs-small); color: var(--steel-77); }
-.ask fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.ask { grid-column: 1; display: flex; flex-wrap: wrap; gap: 14px clamp(20px, 1.8vw, 44px); padding: 18px 0 22px; }
+.ask .sure { flex: 1 1 100%; }
+.ask legend { padding: 0 0 6px; font-size: var(--fs-small); color: var(--steel-77); }
+.ask fieldset { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .ask fieldset label { position: relative; cursor: pointer; }
 .ask input[type=radio] { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
-.ask fieldset span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; font-size: var(--fs-small); font-weight: 500; color: var(--steel-96); background: var(--steel-28); clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); transition: background var(--t-response), color var(--t-response), transform var(--t-response) var(--out); }
+.ask fieldset span { display: flex; align-items: center; min-height: 44px; padding: 0 clamp(12px, .95vw, 18px); font-size: var(--fs-small); font-weight: 500; color: var(--steel-96); background: var(--steel-28); clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); transition: background var(--t-response), color var(--t-response), transform var(--t-response) var(--out); }
 @media (hover: hover) { .ask fieldset label:not(:has(:checked)):hover span { background: var(--steel-39); } }
 .ask input:checked + span { background: var(--ivory); color: var(--ink); }
 .ask input:active + span { transform: translateY(2px); transition-duration: var(--t-press); }
@@ -105,7 +106,7 @@
   .gate-tool:not(.drawn) .camera { aspect-ratio: auto; height: min(100vw, 44svh); max-height: none; }
   .gate-tool { padding-bottom: 40px; }
   .say .outcome { font-size: min(13vw, 84px); margin-bottom: 6px; }
-  .ask legend { float: none; width: 100%; padding: 0 0 4px; }
+  .ask legend { padding: 0 0 4px; }
   .tags { display: none; }
   .camera { overflow: visible; }
   .gate-tool > .ask, .gate-tool:not(.drawn) .ask { grid-row: 3; padding: 0 0 22px; gap: 10px; }

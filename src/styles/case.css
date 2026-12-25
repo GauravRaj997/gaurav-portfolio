@@ -171,6 +171,8 @@
 [data-project=gategard] .opening .facts dl { grid-template-columns: 1fr 1fr; gap: 14px 24px; }
 [data-project=gategard] .opening .facts dl div:nth-child(2) { grid-row: 1 / 3; grid-column: 2; }
 [data-project=gategard] .opening .gate-tool { grid-column: 1 / 3; margin-bottom: var(--cut); }
+/* The model, the answer and the choices are in the first window together. */
+@media (min-aspect-ratio: 1/1) and (min-height: 560px) { [data-project=gategard] .opening .gate-tool:not(.drawn) .camera { max-height: 45svh; margin-top: -5svh; } }
 .arrive { position: absolute; z-index: 5; inset: 0 0 auto; height: 100vh; height: 100svh; overflow: hidden; pointer-events: none; visibility: hidden; container-type: size; }
 .js:not(.still, .run, .arrived) .arrive { visibility: visible; }
 .half { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; font-style: normal; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--black) 34%, transparent) 0 2px, color-mix(in srgb, var(--steel-80) 26%, transparent) 2px 3px, transparent 3px 11.11%), linear-gradient(var(--steel-52), var(--steel-39) 18%, var(--steel-33) 74%, var(--steel-22)); box-shadow: 0 0 40px color-mix(in srgb, var(--black) 60%, transparent); }
@@ -181,7 +183,7 @@
 .five li { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0 5vw; align-items: center; padding: 1.4svh 0; border-top: 2px solid var(--ink); }
 .five li:last-child { border-bottom: 2px solid var(--ink); }
 .case .five h3 { font-size: min(8.4vw, 13svh); line-height: 1; letter-spacing: -.025em; padding-bottom: .06em; }
-.five .shut h3 { color: var(--steel-33); } .five .open h3 { color: var(--copper-52); }
+.five .shut h3 { color: var(--steel-33); } .five .shut.denied h3 { color: var(--copper-52); } .five .open h3 { color: var(--ink); }
 .hard { display: grid; gap: 14svh 0; }
 .across { display: grid; grid-template-columns: 1fr 1.75fr; gap: 28px 5vw; align-items: center; }
 .across .picture { margin-right: calc(var(--pad) * -1); }

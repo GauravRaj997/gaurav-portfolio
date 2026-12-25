@@ -14,7 +14,7 @@ export const closing: Scene = ({ mode }) => {
   drive(mode, '.blank', 'top 100%', 'top 42%').fromTo('.fixture', { xPercent: 24, yPercent: 9 }, { xPercent: 0, yPercent: 0, ease: EASE.settle });
   byLine('.bg-line', { yPercent: 104 });
   // Each rule is read first, then struck out, and only then does the other one arrive. That order is the point.
-  for (const row of all('.crossed li')) gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 74%' } })
+  for (const row of all('.crossed li')) gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 90%' } })
     .fromTo(one('del', row), { '--cut': '0%' }, { '--cut': '100%', duration: TIME.reveal, delay: TIME.settle, ease: EASE.wipe })
     .fromTo(one('.now', row), { clipPath: 'inset(-10% 100% -10% 0%)' }, { clipPath: 'inset(-10% 0% -10% 0%)', duration: TIME.heading, ease: EASE.arrive, clearProps: 'clipPath' }, '>-.12');
 };

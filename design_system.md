@@ -9,7 +9,7 @@ Source: a precision workshop and its photo studio. Objects made of plates; a lit
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
-| `--studio-1` to `--studio-3` | `#D6D2C9` `#B4AFA4` `#918C81` | the lit studio: opening, About, 404, footers of the inner pages | see `docs/v3.1-accessibility.md` |
+| `--studio-1` to `--studio-3` | `#D6D2C9` `#B4AFA4` `#918C81` | the lit studio: opening, About, 404, footers of the inner pages | see `docs/v3.1-quality.md` |
 | `--carbon` | `#141412` | page | |
 | `--graphite` | `#22221F` | raised dark surface | |
 | `--ivory` | `#EEECE4` | text on dark; ground of the light sections | 15.6 on carbon, 13.5 on graphite |
@@ -42,6 +42,8 @@ Both may be used on this site. Their files **may not be committed to a public re
 | lead | `clamp(18px, 1.45vw, 24px)` | same | 1.42 |
 | body | 17px | 17px | 1.55 |
 | small | 15px | 15px | 1.5 |
+
+Text sizes up to about 20px are in rem, so they grow with the browser's own text setting. Display sizes are not: they are already large and must fit their line. From a setting of 20px the page takes its plain layout (`.flat .large`), where everything may grow downwards.
 
 Sentence case everywhere except the name, which is a wordmark. No label above a heading. Nothing under 15px, except inside a product's own screen, which keeps the product's sizes (12px at least). Lines under 68 characters.
 

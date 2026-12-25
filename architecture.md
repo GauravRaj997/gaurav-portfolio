@@ -71,8 +71,10 @@ tests/
 
 ## Motion architecture
 
-- One setup module registers plugins and decides the mode once: wide, tall, short or still, through `gsap.matchMedia()`. Still, short and no graphics card share one layout, `.flat`: an ordinary page.
+- One setup module registers plugins and decides the mode once: wide, tall, short or still, through `gsap.matchMedia()`. Still, short, a very low upright window, a larger text setting and no graphics card share one layout, `.flat`: an ordinary page.
 - Each scene is a function that takes its section and is reverted by the same `matchMedia` context.
+- The first scene starts at once, the others one turn of the event loop apart. In one go they held a slow phone for a quarter of a second.
+- A turned phone or a resized window keeps its reader: `motion/place.ts` remembers what stood in the middle and returns to it after the new layout is measured.
 - A scene that throws is reported and the page falls back to its plain layout, `.flat`; the others, and the menu, still start. The contact form is not a scene: it starts once and no layout change touches it.
 - Content is in the HTML and visible by default. Hiding for a reveal happens only under a class that script adds.
 
@@ -85,6 +87,10 @@ tests/
 - One canvas serves the letter. It moves to the footer for the last scene.
 - A word is present or not, never in between: `present(s, scene)` toggles a class, and the change takes its own short time in CSS (`--on`, a registered property).
 - The materials are three's own, with a few lines added to their shaders (`onBeforeCompile` in `object/materials.ts`): grain, polished edges, the reflection of the plates in each other. An upgrade of three has to be looked at, not only compiled.
+
+### The first frame
+
+Programs are linked beside the page (`compileAsync`), but the first frame then asks about all of them, and each question waits for the graphics card. So `warm()` in `object/materials.ts` draws the first frame one material at a time, hidden things included. Two rules follow from it: what can be shown later must be visible during `warm()`, and the number of lights never changes, because every light more or less means new programs for every metal. The library's own shader checks run only in development.
 
 ### The yard
 

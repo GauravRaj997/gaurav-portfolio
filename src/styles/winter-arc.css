@@ -8,11 +8,12 @@
 .arc .built { color: var(--ink-2); }
 .arc-text { display: grid; gap: 16px; }
 /* Beside the instrument: what to do, the same four times to type, then the app they come from, one screen at a size that can be read. */
-.arc .aside { padding-left: clamp(24px, 3vw, 56px); gap: 22px; align-content: start; }
+.arc .aside { padding-left: clamp(24px, 3vw, 56px); gap: 22px; grid-template-rows: auto auto auto minmax(0, 1fr); align-content: stretch; }
 .arc-side { display: contents; }
 .arc-side .turn { font-weight: 500; max-width: 24em; }
-.arc .times { order: 1; } .arc .app { order: 2; } .arc .aside .built { order: 3; }
-.app { height: min(23vw, 44svh); overflow: hidden; -webkit-mask: linear-gradient(var(--black) 84%, transparent); mask: linear-gradient(var(--black) 84%, transparent); }
+.arc .times { order: 1; } .arc .aside .built { order: 2; } .arc .app { order: 3; }
+/* It stands on the lower edge of the section, and the edge cuts it. */
+.app { contain: size; min-height: 200px; margin-bottom: -14svh; overflow: hidden; }
 .app .phone { width: min(100%, 22vw, 380px); padding: 7px; border-radius: 34px; }
 .app .phone img { display: block; width: 100%; height: auto; border-radius: 27px; }
 @media (min-width: 900px) and (max-width: 1179px), (max-width: 1179px) and (min-aspect-ratio: 1/1) {
@@ -31,7 +32,7 @@
   .arc .plan-phone { width: 100%; }
   .arc .aside { gap: 0; }
   .arc .aside .arc-side .turn { order: -1; margin: 0 0 20px; }
-  .app { height: 62svh; margin: 34px 0 0; } .app .phone { width: min(100%, 340px); }
+  .app { contain: none; height: 62svh; margin: 34px 0 -10svh; } .arc .aside .arc-side .app { order: 9; } .app .phone { width: min(100%, 340px); }
   .arc .times { display: grid; }
 }
 @media (max-height: 559px) and (min-aspect-ratio: 1/1) {

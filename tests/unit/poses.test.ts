@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { facing, matrixFor, type Quad } from '~/lib/homography';
-import { closingPose, awake, editable, poseAt, present, SCENE, sceneAt, type Slots, studioLight, TRACK, windowsFor } from '~/motion/poses';
+import { closingPose, awake, editable, named, poseAt, present, SCENE, sceneAt, type Slots, studioLight, TRACK, windowsFor } from '~/motion/poses';
 import { CLOSED, HIDDEN, type Part } from '~/object/state';
 
 const slots: Slots = { letter: { x: .63, y: .6, h: .58 }, apart: { x: .57, y: .57, h: .54 }, screen: { x: .26, y: .51, h: .75 }, together: { x: .7, y: .53, h: .52 } };
@@ -44,6 +44,7 @@ describe.each(SHAPES)('the opening chapter, %s', (shape) => {
 it('no two texts share the page', () => {
   for (let s = 0; s <= 5; s += .01) expect(Object.values(SCENE).filter((scene) => present(s, scene)).length, s.toFixed(2)).toBeLessThanOrEqual(1);
   for (const scene of Object.values(SCENE)) expect(present(scene, scene)).toBe(true);
+  for (const shape of ['wide', 'tall'] as const) for (let s = 0; s <= 5; s += .01) if (named(s, shape)) expect(present(s, SCENE.apart), 'a name without its sentence').toBe(true);
 });
 it('the light crosses a plate only while it faces the reader, and the form is there only with the screen', () => {
   for (const shape of SHAPES) for (let s = 0; s <= 5; s += .01) { if (awake(s)) { const { az, el } = poseAt(s, slots, rest, shape); expect(Math.abs(az) + Math.abs(el), s.toFixed(2)).toBeLessThan(.001); } if (editable(s)) expect(awake(s)).toBe(true); }
