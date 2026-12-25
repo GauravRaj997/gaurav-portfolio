@@ -6,7 +6,7 @@ import '~/styles/chrome.css';
 import '~/styles/studio.css';
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
-import card from '~/assets/stills/open.webp';
+import card from '~/assets/stills/letter.webp';
 import Footer from '~/components/Footer.astro';
 import Header from '~/components/Header.astro';
 import { NAME } from '~/site';
@@ -14,7 +14,7 @@ import { NAME } from '~/site';
 interface Props { title: string; description: string; /** Picture shown when the page is shared. */ image?: ImageMetadata; /** Structured data. */ facts?: object }
 const { title, description, image = card, facts } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const shared = await getImage({ src: image, width: 1200, height: 630, fit: 'contain', background: '#141412', format: 'jpg' });
+const shared = await getImage({ src: image, width: 1200, height: 630, fit: 'contain', background: image === card ? '#bbb6aa' : '#141412', format: 'jpg' });
 ---
 <!doctype html>
 <html lang="en" class="nojs still flat">

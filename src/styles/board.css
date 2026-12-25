@@ -89,3 +89,9 @@
 .entry-host .save { height: 48px; padding: 0 20px; background: var(--stone-42); --i-paper: var(--ivory); }
 .entry-host .save.ready { background: var(--i-red-ink); }
 .entry-host .reset { grid-column: 3; grid-row: 1; height: 30px; align-self: start; }
+/* The narrowest phones: every target keeps its 44 pixels, so the space between them gives way. */
+@media (max-width: 359px) {
+  .entry-host .entry { padding-inline: 14px; gap: 6px; }
+  .entry-host .step { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .entry-host .save { margin: 0; padding: 0 4px; font-size: 14px; }
+}

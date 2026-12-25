@@ -1,16 +1,10 @@
 // A photo goes down MedRead's three checks and stops at the first it fails. gate() is the project's own; the texts are made up.
 import { gsap } from 'gsap';
-import { type FlagReason, gate } from '~/mechanisms/medread';
+import { type FlagReason, gate, PHOTOS } from '~/mechanisms/medread';
 import { all, maybe, one, pick } from '../dom';
 import type { Scene } from '../setup';
 import { EASE, TIME } from '../tokens';
 
-/** What a reader might return for each photo, and how sure it might be. */
-export const SHEETS: Record<string, { text: string; sure: number }> = {
-  clear: { text: 'Sample Clinic Dr Example Reg. No. 0000 Date 1/1/26 Rx Paracetamol once daily', sure: .91 },
-  smudged: { text: 'Sample Clinic Dr Example Reg. No. 0000 Date 1/1/26 Rx Paracetml once dly', sure: .62 },
-  list: { text: 'Milk and bread, two kilos of rice, eggs, tomatoes, washing soap', sure: .94 }, blank: { text: '', sure: 0 },
-};
 const WHY: Record<FlagReason, string> = {
   BLANK_PAGE: 'There is no text to read. A person looks first, and no download is made.', GIBBERISH_TEXT: 'What was read is not words. A person looks first, and no download is made.',
   NOT_A_PRESCRIPTION: 'It reads well, but nothing in it looks like a prescription. A person looks first, and no download is made.', LOW_CONFIDENCE: 'It is a prescription, but the reading is only 62% sure. Under 75% a person looks first, and no download is made.',
@@ -23,7 +17,7 @@ export const checks: Scene = ({ mode: { still, tall }, signal }) => {
   let moving: gsap.core.Timeline | undefined;
   const at = (i: number) => { const s = pick(stops, i); return tall ? { x: 0, y: s.offsetTop + s.offsetHeight / 2 } : { x: s.offsetLeft + s.offsetWidth / 2, y: 0 }; };
   const go = (by: 'visitor' | 'page') => {
-    const id = radios.find((r) => r.checked)?.value ?? 'clear', sheet = SHEETS[id];
+    const id = radios.find((r) => r.checked)?.value ?? 'clear', sheet = PHOTOS[id];
     if (!sheet) return;
     const result = gate(sheet.text, sheet.sure), end = result.stop ?? 3;
     const light = (n: number) => { stops.forEach((s, i) => { s.dataset['is'] = i < n ? 'passed' : i === n && n === end ? (result.stop === null ? 'passed' : 'failed') : ''; }); };

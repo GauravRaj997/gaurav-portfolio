@@ -1,12 +1,12 @@
 /* 404. The copper plate has slipped out of the stack. Reaching for the way home puts it back. */
-.lost { min-height: 100svh; display: grid; grid-template-columns: 1fr 1.05fr; gap: 6svh 4vw; align-items: center; padding: calc(82px + 4svh) var(--pad) 12svh; background: radial-gradient(60vw 70svh at 74% 50%, var(--stone-38), var(--stone-26) 55%, var(--carbon)); overflow: clip; }
+.lost { min-height: 100svh; display: grid; grid-template-columns: 1fr 1.05fr; gap: 6svh 4vw; align-items: center; padding: calc(82px + 4svh) var(--pad) 12svh; background: radial-gradient(74vw 62svh at 66% 34%, var(--studio-1), var(--studio-2) 52%, var(--studio-3)); color: var(--ink); --ring: var(--ink); overflow: clip; }
 .lost h1 { font-size: var(--fs-section); max-width: 6em; }
-.lost .lead { margin-top: 24px; color: var(--stone-86); max-width: 25em; }
+.lost .lead { margin-top: 24px; color: var(--ink-soft); max-width: 25em; }
 .lost .acts { margin-top: 32px; }
 .lost nav { margin-top: 7svh; }
-.lost h2 { font: 500 var(--fs-note)/1.4 var(--text); letter-spacing: 0; color: var(--ash); }
+.lost h2 { font: 500 var(--fs-note)/1.4 var(--text); letter-spacing: 0; color: var(--ink-soft); }
 .lost ul { display: flex; flex-wrap: wrap; gap: 0 30px; }
-.lost li a { display: inline-flex; align-items: center; min-height: 48px; font: 500 var(--fs-large)/1.2 var(--display); text-underline-offset: 6px; text-decoration-thickness: 1px; text-decoration-color: var(--stone-58); }
+.lost li a { display: inline-flex; align-items: center; min-height: 48px; font: 500 var(--fs-large)/1.2 var(--display); text-underline-offset: 6px; text-decoration-thickness: 1px; text-decoration-color: currentcolor; }
 .broken { --p: min(42vw, 66svh); position: relative; width: var(--p); aspect-ratio: 1220 / 1420; justify-self: center; }
 .broken img { position: absolute; left: 0; top: 0; width: 100%; height: auto; transition: transform var(--t-reveal) var(--out); }
 .broken .face { z-index: 4; }

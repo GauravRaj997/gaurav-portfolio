@@ -11,7 +11,7 @@ import { SplitText } from 'gsap/SplitText';
 import { board } from './board';
 import { all, clamp, one } from './dom';
 import { type Box, closingPose, poseAt, presence, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
-import { stopTravel, travelTo } from './scroll';
+import { stopTravel, topOf, travel, travelTo } from './scroll';
 import type { Scene } from './setup';
 import { EASE, TIME } from './tokens';
 
@@ -28,6 +28,7 @@ let lost = 0, glanced = false;
 /** No graphics card, or it was taken away: the chapter becomes an ordinary page, with the stills and the same working product. */
 function withoutObject() {
   const { hash } = location, reading = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.igri, .hero, .layers, #work, .foot');
+  one('.stage .set').append(one('.set canvas')); // out of the footer, so that its still shows again
   root.classList.add('nogl', 'flat'); gsap.matchMediaRefresh();
   if (scrollY > 40) (reading ?? document.getElementById(hash.slice(1)))?.scrollIntoView();
 }
@@ -52,7 +53,7 @@ export const stage: Scene = ({ mode, signal }) => {
   const slot = { letter: one('.slot-letter', pin), apart: one('.slot-apart', pin), screen: one('.slot-screen', pin), together: one('.slot-together', pin) };
   const entry = one('.entry', chapter), entryHome = one('.page', chapter);
   // On a phone the organiser's form does not fit on the plate. It sits under the thumb instead.
-  if (mode.tall && !mode.flat) one('.entry-host', chapter).append(entry); else entryHome.append(entry);
+  if (mode.tall) one('.entry-host', chapter).append(entry); else entryHome.append(entry);
 
   let slots: Slots, screen = { x: 0, y: 0, w: 1, h: 1 }, top = 0, window_ = 1, target = 0, shown = 0, last = '', near = true, inFooter = false, footer = 0;
   const measure = () => {
@@ -88,7 +89,10 @@ export const stage: Scene = ({ mode, signal }) => {
   }
   signal.addEventListener('abort', () => { run?.kill(); trip.leg = -1; trip.rest = 0; }, { once: true });
 
-  if (mode.flat) return;
+  if (mode.flat) {
+    one('.open-up', pin).addEventListener('click', () => { travel(() => topOf(one('.igri', chapter))); }, { signal });
+    return;
+  }
 
   /* ----- one frame ----- */
   function place(s: number) {
@@ -184,8 +188,8 @@ export const stage: Scene = ({ mode, signal }) => {
 
   ScrollTrigger.create({ trigger: chapter, start: 'top bottom', end: 'bottom top', onToggle: (t) => { near = t.isActive; last = ''; } });
   ScrollTrigger.create({
-    trigger: '.foot', start: 'top bottom', end: 'bottom bottom', onUpdate: (t) => { footer = t.progress; },
-    onToggle: (t) => { const now = t.isActive || t.progress === 1; if (now === inFooter) return; inFooter = now; if (now) measureFoot(); moveInto(now ? footSet : set); },
+    trigger: '.foot', start: 'top bottom', end: 'bottom bottom',     // Not onToggle: a jump from above straight to the end (the End key, a restored place) never makes the trigger active.
+    onUpdate: (t) => { footer = t.progress; const now = footer > 0; if (now === inFooter) return; inFooter = now; if (now) measureFoot(); moveInto(now ? footSet : set); },
   });
   addEventListener('scroll', read, { passive: true, signal });
   let w = innerWidth;

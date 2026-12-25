@@ -58,3 +58,10 @@ export const extractDosageDetails = (line: string) => ({
   frequency: line.match(/\b\d-\d-\d\b|\bonce daily\b|\btwice daily\b|\bthrice daily\b/i)?.[0],
   duration: line.match(/\d+\s?(day|days|week|weeks)/i)?.[0],
 });
+
+/** Made up for this site: what a reader might return for four photos, and how sure it might be. */
+export const PHOTOS: Record<string, { text: string; sure: number }> = {
+  clear: { text: 'Sample Clinic Dr Example Reg. No. 0000 Date 1/1/26 Rx Paracetamol once daily', sure: .91 },
+  smudged: { text: 'Sample Clinic Dr Example Reg. No. 0000 Date 1/1/26 Rx Paracetml once dly', sure: .62 },
+  list: { text: 'Milk and bread, two kilos of rice, eggs, tomatoes, washing soap', sure: .94 }, blank: { text: '', sure: 0 },
+};

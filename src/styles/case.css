@@ -378,7 +378,7 @@
 
   [data-project=winter-arc] .opening { padding-top: 96px; }
   [data-project=winter-arc] h1 { font-size: var(--fs-project-full-tall); }
-  [data-project=winter-arc] .arc-tool { --dial: min(94vw, 46svh, 620px); grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
+  [data-project=winter-arc] .arc-tool { --dial: min(100%, 46svh, 620px); grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
   [data-project=winter-arc] .dial { order: 0; }
   [data-project=winter-arc] .plan-phone { order: 1; width: 100%; margin: 20px 0 0; }
   [data-project=winter-arc] .op-text > .facts { order: 4; width: 100%; margin-top: 26px; }

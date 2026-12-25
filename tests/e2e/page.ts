@@ -42,10 +42,17 @@ export const violations = async (page: Page) => (await new AxeBuilder({ page }).
 
 /** Presses Tab and describes the focused thing if it is off screen or covered. Undefined once the focus has left the page. */
 export async function tab(page: Page): Promise<string | null | undefined> {
-  await page.keyboard.press('Tab'); await page.waitForTimeout(140);
+  await page.keyboard.press('Tab');
+  // The page may travel to the place where the focused thing shows. It has a second for that.
+  let seen: string | null | undefined;
+  for (let i = 0; i < 9; i++) { await page.waitForTimeout(140); seen = await visible(page); if (!seen) break; }
+  return seen;
+}
+function visible(page: Page) {
   return page.evaluate(() => {
-    const e = document.activeElement;
+    let e = document.activeElement;
     if (!e || e === document.body) return undefined;
+    if (e instanceof HTMLInputElement && e.type === 'radio') e = e.labels?.[0] ?? e; // the label is what is seen
     const r = e.getBoundingClientRect(), x = Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), y = Math.min(innerHeight - 2, Math.max(1, r.top + r.height / 2)), hit = document.elementFromPoint(x, y);
     return r.bottom > 0 && r.top < innerHeight && hit && (e.contains(hit) || hit.contains(e)) ? null : `${e.tagName} ${e.textContent.trim().slice(0, 40)} ${Math.round(r.top)}`;
   });

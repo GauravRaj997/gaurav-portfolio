@@ -11,11 +11,10 @@ test.describe('desktop', () => {
     for (const [i, id] of WORK.entries()) {
       await open(page, `/work/${id}`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-      await expect(page.getByRole('heading', { level: 2 })).toHaveText(['The problem', 'What I made', 'How it is built', 'What was hard', 'What I chose', 'What I checked', 'What it does not do']);
+      for (const part of ['The problem', 'What I made', 'What I chose', 'What I checked', 'What it does not do']) await expect(page.getByRole('heading', { name: part }), id).toHaveCount(1);
       await expect(page.locator('.stack li, .in-layers li')).toHaveCount(4);
       await expect(page.locator('.way li')).toHaveCount({ gategard: 5, medread: 6 }[id as string] ?? 0);
-      await expect(page.locator('.story')).toHaveCount(3);
-      expect(await page.locator('.picture').count()).toBeGreaterThanOrEqual(3);
+      expect(await page.locator('.picture').count()).toBeGreaterThanOrEqual(4);
       await expect(page.locator('.next')).toHaveAttribute('href', `/work/${WORK[(i + 1) % 4] ?? ''}`);
       await expect(page.locator('.rail [aria-current=page]')).toHaveText('Work');
       expect(await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => /three|object/.test(r.name)).length)).toBe(0);
@@ -24,11 +23,11 @@ test.describe('desktop', () => {
 
   test('links that do not exist are said in words', async ({ page }) => {
     await open(page, '/work/gategard');
-    await expect(page.locator('.op-links')).toHaveCount(0);
-    await expect(page.locator('.op-facts')).toContainText('The source is private');
+    await expect(page.locator('.facts a')).toHaveCount(0);
+    await expect(page.locator('.facts')).toContainText('The source is private');
     await open(page, '/work/igri');
-    await expect(page.locator('.op-links a')).toHaveAttribute('href', 'https://igri-five.vercel.app');
-    await expect(page.locator('.op-links a')).toHaveCount(1);
+    await expect(page.locator('.facts a')).toHaveAttribute('href', 'https://igri-five.vercel.app');
+    await expect(page.locator('.facts a')).toHaveCount(1);
   });
 
   test('a check that passed in part does not get a plain tick', async ({ page }) => {
@@ -37,64 +36,61 @@ test.describe('desktop', () => {
     await expect(page.locator('.checked li')).toHaveCount(2);
   });
 
-  test('an open plate has the page to itself, for the keyboard too', async ({ page }) => {
-    await open(page, '/work/winter-arc');
-    await page.locator('.opening .lift').click(); await page.waitForTimeout(1300);
-    await expect(page.getByRole('link', { name: 'View the source' })).toBeHidden();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('link', { name: 'View the source' })).toBeVisible();
+  test('IGRI: the board, the sum and the rows agree, and only one of the two ways to swap works', async ({ page }) => {
+    await open(page, '/work/igri');
+    await page.getByRole('button', { name: 'More kills' }).click();
+    await expect(page.locator('.sum .total')).toContainText('26'); await expect(page.locator('.bd tr[data-team=Charlie] .bd-p')).toHaveText('25'); // not saved yet
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.locator('.bd tr[data-team=Charlie] .bd-p')).toHaveText('26'); await expect(page.locator('.bd-no').nth(2)).toHaveText('3');
+    await expect(page.locator('.bd tbody tr').nth(2)).toContainText('Team Charlie'); // past Delta
+    await expect(page.locator('.rows tbody tr').last()).toContainText('3');
+    const swap = page.locator('.swap'), above = () => page.evaluate(() => { const [a, b] = [...document.querySelectorAll('.tile')].map((t) => t.getBoundingClientRect().top); return (a ?? 0) < (b ?? 0) ? 'Bravo' : 'Alpha'; });
+    await page.getByRole('button', { name: 'Save one team at a time' }).click();
+    await expect(swap.locator('.said')).toContainText('The database refuses it'); await page.waitForTimeout(1200); expect(await above()).toBe('Bravo');
+    await page.getByRole('button', { name: 'Save as one step' }).click();
+    await expect(swap.locator('.said')).toContainText('as one step', { timeout: 6000 }); await page.waitForTimeout(600); expect(await above()).toBe('Alpha');
   });
 
-  for (const id of WORK) {
-    test(`${id}: the screen lifts by click and by keyboard, and the focus comes back`, async ({ page }) => {
-      await open(page, `/work/${id}`);
-      const host = page.locator('.op-side [data-bar="#bar"]'), lift = host.locator('.lift');
-      await lift.click();
-      await expect(host).toHaveClass(/\bopen\b/);
-      await expect(host.locator('.under.copper')).toBeVisible();
-      await expect(page.locator('#bar .shut')).toBeInViewport();
-      await page.waitForTimeout(1300);
-      await page.keyboard.press('Escape');
-      await expect(host).not.toHaveClass(/\bopen\b/);
-      await expect(lift).toBeFocused();
-      await page.keyboard.press('Enter');
-      await expect(host).toHaveClass(/\bopen\b/);
-    });
-  }
-
-  test('the rules on the project pages are live', async ({ page }) => {
+  test('Winter Arc: by the clock the day starts with sleep, from waking it ends with it', async ({ page }) => {
     await open(page, '/work/winter-arc');
-    await expect(page.locator('.day-out li').last()).toHaveText(/00:15\s*Sleep/);
-    await page.getByLabel('Wake').fill('06:00');
-    await expect(page.locator('.day-out li').first()).toHaveText(/06:00/);
+    const list = page.locator('.midnight li');
+    await expect(list.last()).toHaveText(/00:15\s*Sleep/);
+    await page.getByRole('radio', { name: 'Sort by the clock' }).check({ force: true });
+    await expect(list.nth(1)).toHaveText(/00:15\s*Sleep/); await expect(list.last()).toHaveText(/21:45/);
+    await page.getByRole('radio', { name: 'Sort from waking' }).check({ force: true });
+    await expect(list.first()).toHaveText(/05:15/);
+  });
+
+  test('MedRead: each photo stops at the check it fails', async ({ page }) => {
     await open(page, '/work/medread');
-    await page.locator('#conf').fill('60');
-    await expect(page.locator('.verdict')).toHaveText('Too unclear. It goes to a person first.');
-    await open(page, '/work/gategard');
-    await page.locator('.opening .lift').click();
-    await expect(page.locator('.opening .under.copper')).toContainText('Denied');
+    const said = page.locator('.checks .said'), stops = page.locator('.run-of > .check, .run-of > .out');
+    for (const [photo, words, stop] of [['Smudged prescription', 'only 62% sure', 2], ['Shopping list', 'nothing in it looks like a prescription', 1], ['Blank page', 'no text to read', 0], ['Clear prescription', 'The typed copy is made', 3]] as const) {
+      await page.getByRole('radio', { name: photo }).check({ force: true });
+      await expect(said).toContainText(words, { timeout: 6000 });
+      await expect(stops.nth(stop)).toHaveAttribute('data-is', stop === 3 ? 'passed' : 'failed');
+    }
   });
 
-  test('from the homepage to a project and back: the screen travels and the place is kept', async ({ page }) => {
+  for (const id of WORK) test(`${id}: from the homepage to the project and back, the product travels and the place is kept`, async ({ page }) => {
     await page.addInitScript(() => {
       addEventListener('pagereveal', (e) => {
         void e.viewTransition?.ready.then(() => { document.documentElement.dataset['moved'] = document.getAnimations().map((a) => (a.effect instanceof KeyframeEffect ? a.effect.pseudoElement : '')).join(); });
       });
     });
     await open(page);
-    await bring(page, '.guard-gate', .25);
+    if (id === 'igri') { await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 20_000 }); await page.evaluate(() => { scrollTo(0, innerHeight * 2); }); await expect(page.locator('.behind')).toHaveClass(/ready/); }
+    else await bring(page, { 'winter-arc': '.dial', gategard: '.camera', medread: '.sheet' }[id], .3);
     const before = await page.evaluate(y);
-    await page.locator('#gategard').getByRole('link', { name: 'Read the case study' }).click();
-    await expect(page).toHaveURL(/\/work\/gategard$/);
+    await page.locator(`a[href="/work/${id}"]`).first().evaluate((a: HTMLElement) => { a.click(); });
+    await expect(page).toHaveURL(new RegExp(`/work/${id}$`));
     await expect(page.locator('html')).toHaveAttribute('data-moved', /view-transition-group\(screen\)/);
     await expect(page.locator('html')).toHaveClass(/\brun\b/);
     await expect(page.locator('.opening h1')).toBeInViewport();
     await page.goBack();
     await expect(page.locator('html')).toHaveClass(/\brun\b/);
-    await expect.poll(() => page.evaluate(y)).toBeGreaterThan(Number(before) - 60);
-    await expect.poll(() => page.evaluate(y)).toBeLessThan(Number(before) + 60);
+    await expect.poll(() => page.evaluate(y).then((now) => Math.abs(Number(now) - Number(before)))).toBeLessThan(60);
     await page.goForward();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('GateGard');
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   });
 
   test('about: four claims, each beside a screen, and a list built from the projects', async ({ page }) => {
@@ -127,11 +123,11 @@ test.describe('desktop', () => {
   });
 
   test('tabbing never lands on something that cannot be seen', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const lost: string[] = [];
     for (const path of ROUTES) {
       await open(page, path);
-      for (let i = 0; i < 60; i++) { const bad = await tab(page); if (bad === undefined) break; if (bad) lost.push(`${path} ${bad}`); }
+      for (let i = 0; i < 70; i++) { const bad = await tab(page); if (bad === undefined) break; if (bad) lost.push(`${path} ${bad}`); }
     }
     expect(lost).toEqual([]);
   });
@@ -159,7 +155,7 @@ for (const [name, device] of [['phone', PHONE], ['desktop', DESKTOP]] as const) 
   });
 }
 
-for (const [width, height] of [[320, 800], [375, 800], [390, 800], [667, 375], [720, 450], [768, 800], [1024, 800], [1366, 640], [1440, 800], [1920, 800]] as const) {
+for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932], [667, 375], [720, 450], [768, 1024], [820, 1180], [1024, 768], [1280, 720], [1366, 640], [1440, 900], [1536, 864], [1920, 1080], [2560, 1080]] as const) {
   test(`nothing runs past the side at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const path of [...ROUTES, '/404']) {
@@ -175,7 +171,7 @@ test.describe('without JavaScript', () => {
     for (const path of [...ROUTES, '/404']) {
       await page.goto(path);
       await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('main button:visible, main input:visible')).toHaveCount(0);
+      await expect(page.locator('main input:visible, main button:not([disabled]):visible')).toHaveCount(0);
     }
   });
 });

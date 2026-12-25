@@ -41,7 +41,7 @@ const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
   </form>
 
   <div class="rules">
-    <h3>Rules, highest priority first</h3>
+    <p class="rules-title">Rules, highest priority first</p>
     <ol>{rules.map((r) => <li data-rule={r.id}><span>{r.name}</span><b>{EFFECT[r.effect]}</b></li>)}</ol>
     <p class="reason" role="status"></p>
   </div>

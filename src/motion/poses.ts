@@ -61,7 +61,7 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
       p = mix(p, mix(FILED[part], OUT[shape], out), turn);
     }
     // Coming home: everything returns along the axis it left by. The glass sinks back into the letter.
-    parts[part] = s > 4 ? mix(part === 'bolts' ? shift(closed, 0, 0, 3.4) : p, closed, back(i)) : p;
+    parts[part] = s > 4 ? mix(p, closed, back(i)) : p;
   });
 
   const wideOpen = ease(s, .02, .98), from = CAMERA.letter, to = CAMERA.together;
