@@ -30,8 +30,8 @@ const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
       <g class="tags"><path d="M28 303H118V329H28ZM356 144H476V170H356ZM742 153H864V179H742Z" /><text x="36" y="322">Walkway</text><text x="364" y="163">Vehicle lane</text><text x="750" y="172">Service door</text></g>
     </svg>
     <p class="seen" aria-hidden="true"><b></b></p>
-    <figcaption>A model for this page. The sightings are made up: there is no camera, and the program has no gate.</figcaption>
   </figure>
+  <p class="yard-note">A model for this page. The sightings are made up: there is no camera, and the program has no gate.</p>
 
   <form class="ask needs-js" aria-label="What turns up at the gate, and where">
     <fieldset><legend>What turns up</legend>{PIECES.map(([id, label], i) => <label><input type="radio" name="piece" value={id} checked={i === 0} /><span>{label}</span></label>)}</fieldset>

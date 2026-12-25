@@ -2,11 +2,12 @@
 // The markup starts in its finished, unpinned state; scripts and motion are switched on from there.
 (() => {
   const root = document.documentElement.classList;
-  const short = matchMedia('(max-height: 559px) and (min-aspect-ratio: 1/1)'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const short = matchMedia('(max-height: 559px) and (min-aspect-ratio: 1/1), (max-height: 499px)'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const forced = new URLSearchParams(location.search).has('still');
   const set = () => {
     const still = forced || reduced.matches || root.contains('late');
-    root.toggle('still', still); root.toggle('flat', still || short.matches || root.contains('nogl')); // short: too low to pin anything
+    const large = parseFloat(getComputedStyle(document.documentElement).fontSize) > 20;
+    root.toggle('large', large); root.toggle('still', still); root.toggle('flat', still || short.matches || large || root.contains('nogl')); // short: too low to pin anything; or a text set so large that it has to flow
   };
   root.remove('nojs'); root.add('js'); set();
   short.addEventListener('change', set); reduced.addEventListener('change', set);

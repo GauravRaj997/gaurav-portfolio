@@ -63,6 +63,8 @@
   .btn::before { display: none; }
   .puck, .loupe .ring { border: 3px solid ButtonText; -webkit-mask: none; mask: none; }
   .puck.held { border-color: Highlight; }
+  .crossed del { text-decoration: line-through; }
+  .mark, .mark * { fill: LinkText; }
   .ask input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .btn[aria-pressed=true] .face { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .rules .wins { border: 2px solid Highlight; } .rules .applies { border-inline-start: 6px solid ButtonText; }

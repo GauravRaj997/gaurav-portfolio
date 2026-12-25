@@ -11,6 +11,7 @@ import { SplitText } from 'gsap/SplitText';
 import { board } from './board';
 import { all, canDraw, lerp, one } from './dom';
 import { type Box, closingPose, awake, editable, poseAt, present, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
+import { chapter as whereabouts } from './place';
 import { jump, placeOf, stopTravel, topOf, travel, travelTo } from './scroll';
 import type { Scene } from './setup';
 import { EASE, TIME } from './tokens';
@@ -115,6 +116,15 @@ export const stage: Scene = ({ mode, signal }) => {
     run.to(trip, { rest: 0, duration: TIME.settle });
   }
   signal.addEventListener('abort', () => { run?.kill(); trip.leg = -1; trip.rest = 0; }, { once: true });
+
+  // For src/motion/place.ts: which scene the reader is in, and how to get to it in this layout.
+  const spots = [{ node: hero, scene: 0 }, ...scenes].map(({ node, scene }) => ({ node: scene === SCENE.product ? one('.igri', chapter) : node, scene }));
+  whereabouts.at = () => {
+    const box = chapter.getBoundingClientRect(), middle = innerHeight / 2; if (box.top > middle || box.bottom < middle) return null;
+    if (!mode.flat) return Math.min(SCENE.together, Math.round(target));
+    return spots.findLast(({ node }) => node.getBoundingClientRect().top <= middle)?.scene ?? 0;
+  };
+  whereabouts.go = (scene) => { if (mode.flat) jump(topOf(spots.find((x) => x.scene === scene)?.node ?? chapter)); else { start(); jump(top + windowsFor(scene, shape) * window_); read(); shown = target; last = ''; } };
 
   if (mode.flat) {
     one('.open-up', pin).addEventListener('click', () => { travel(() => topOf(one('.igri', chapter))); }, { signal });

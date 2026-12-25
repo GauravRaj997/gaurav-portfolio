@@ -24,7 +24,7 @@ export const loupe: Scene = ({ mode, signal }) => {
     if (i === line) return;
     line = i;
     rows.forEach((row, n) => { row.classList.toggle('now', n === i); if (n <= i) row.classList.add('read'); });
-    handle.ariaValueNow = String(i + 1); handle.ariaValueText = `Line ${i + 1}. ${pick(rows, i).innerText.replaceAll('\n', '. ')}`;
+    handle.ariaValueNow = String(i + 1); handle.ariaValueText = `Line ${i + 1}. ${pick(rows, i).innerText.split('\n').map((s) => s.trim().replace(/\.$/, '')).filter(Boolean).join('. ')}.`;
   };
   const draw = () => {
     const x = at.x * size.w, y = at.y * size.h;

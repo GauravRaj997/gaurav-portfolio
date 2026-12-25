@@ -166,7 +166,9 @@ export async function mountYard(canvas: HTMLCanvasElement, { phone = false }: { 
     render(w) { apply(w); renderer.render(scene, camera); },
     frame(p) {
       const [sx, sy, sz] = SIZE[p]; let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-      for (const x of [-sx, sx]) for (const y of [0, pieces[p].position.z < -.3 ? Math.min(sy, .6) /* below the lintel, or the frame would cross the sign */ : sy]) for (const z of [-sz, sz]) { v.set(x, y, z).applyMatrix4(pieces[p].matrixWorld).project(camera); const px = (v.x + 1) / 2 * width, py = (1 - v.y) / 2 * height; l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py); }
+      for (const x of [-sx, sx]) for (const y of [0, sy]) for (const z of [-sz, sz]) { v.set(x, y, z).applyMatrix4(pieces[p].matrixWorld).project(camera); const px = (v.x + 1) / 2 * width, py = (1 - v.y) / 2 * height; l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py); }
+      // Seen through the gate, the frame ends at the lintel: above it is the sign.
+      const { x, z } = pieces[p].position; if (z < WALL[0]) { v.set(x, HIGH, WALL[1]).applyMatrix4(root.matrixWorld).project(camera); t = Math.max(t, (1 - v.y) / 2 * height + 10); }
       return [l, t, r - l, b - t];
     },
     pick(x, y) {

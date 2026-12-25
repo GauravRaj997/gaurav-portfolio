@@ -10,7 +10,9 @@
 .drawn :is(.yard, .yard-still, .outcome), .gate-tool:not(.drawn) :is(.camera svg, .gateway) { display: none; }
 .say .outcome { font: 600 clamp(56px, 8.2vw, 158px)/.9 var(--display); letter-spacing: -.02em; margin: 0 0 14px -.04em; white-space: nowrap; }
 .gate-tool:not(.drawn) .reason { min-height: 4.6em; padding: 0 0 18px; }
-.gate-tool:not(.drawn) .camera figcaption { left: auto; right: 0; bottom: 6px; background: none; padding: 0; color: var(--steel-77); width: 17em; line-height: 1.4; }
+/* What it is, said beside the front corner of the model, where the picture is empty. */
+.yard-note { grid-area: 1 / 1; align-self: end; justify-self: end; z-index: 1; width: 17em; margin: 0 0 6px; font-size: var(--fs-small); line-height: 1.4; color: var(--steel-77); pointer-events: none; }
+.drawn .yard-note { grid-row: 2; width: auto; justify-self: start; padding-top: 8px; }
 /* The answer has the colour of its lamp in the model. */
 [data-outcome=DENIED] .outcome { color: var(--ember-71); } [data-outcome=MONITOR] .outcome { color: var(--copper-85); } :is([data-outcome=UNKNOWN], [data-outcome=LOW_CONFIDENCE]) .outcome { color: var(--steel-80); }
 [data-outcome=ALLOWED] .rules .wins { background: linear-gradient(100deg, var(--white), var(--stone-89)); }
@@ -42,7 +44,6 @@
 .seen[data-outcome=DENIED] { --c: var(--ember-71); }
 .seen[data-outcome=ALLOWED] { --c: var(--ivory); }
 .seen[data-outcome=MONITOR] { --c: var(--copper-85); }
-.camera figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 14px 4px; background: color-mix(in srgb, var(--black) 78%, transparent); font-size: var(--fs-small); color: var(--steel-96); }
 
 .ask { grid-column: 1; display: grid; grid-template-columns: 1fr; gap: 14px; padding: 18px 0 22px; width: min(100%, 86svh); }
 .ask legend { float: left; width: 6.4em; padding: 11px 0; font-size: var(--fs-small); color: var(--steel-77); }
@@ -92,30 +93,31 @@
 .lock { position: absolute; left: 50%; top: 7%; width: 15cqw; height: 15px; margin-left: -7.5cqw; background: linear-gradient(var(--stone-92), var(--stone-59) 45%, var(--stone-33)); box-shadow: 0 5px 10px color-mix(in srgb, var(--black) 55%, transparent); }
 .lock.low { top: auto; bottom: 7%; }
 
-/* Narrower, the model fills its picture to the corner: what it is stands under it. */
-@media (max-width: 1279px) { .gate-tool:not(.drawn) .camera figcaption { left: var(--pad); right: 0; top: 100%; bottom: auto; width: auto; } .gate-tool:not(.drawn) .ask { padding-top: 58px; } }
+/* Narrower, there is no empty corner: it stands under the model. */
+@media (max-width: 1279px) { .yard-note { grid-row: 2; justify-self: start; width: auto; margin: 0; padding-top: 6px; } .gate-tool:not(.drawn) .ask { padding-top: 34px; grid-row: 3; } .answer { grid-row: 1 / 4; } }
 
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .gate-tool { grid-template-columns: minmax(0, 1fr); }
   .camera, .ask { width: auto; }
   .camera, .gate-tool:not(.drawn) .camera { margin: 0 calc(var(--pad) * -1); clip-path: none; }
-  .gate-tool:not(.drawn) .camera { aspect-ratio: .94; max-height: none; }
+  /* What is chosen and what happens have to be on one screen: a lower picture, a short answer, and the choices right under it. */
+  .gate-tool:not(.drawn) .camera { aspect-ratio: auto; height: min(100vw, 44svh); max-height: none; }
   .gate-tool { padding-bottom: 40px; }
-  .say .outcome { font-size: min(17vw, 104px); margin-bottom: 8px; }
-  .ask legend { float: none; width: 100%; padding: 0 0 6px; }
+  .say .outcome { font-size: min(13vw, 84px); margin-bottom: 6px; }
+  .ask legend { float: none; width: 100%; padding: 0 0 4px; }
   .tags { display: none; }
   .camera { overflow: visible; }
-  .camera figcaption, .gate-tool:not(.drawn) .camera figcaption { top: 100%; bottom: auto; left: 0; right: 0; width: auto; padding: 8px var(--pad) 0; background: none; color: var(--steel-77); }
-  .ask { grid-row: 3; padding: 0 0 22px; }
+  .ask, .gate-tool:not(.drawn) .ask { grid-row: 3; padding: 0 0 22px; gap: 10px; }
   .sure input { grid-column: 1 / -1; }
   .ask fieldset { gap: 6px; }
   .ask fieldset span { padding: 0 13px; }
   .answer { display: contents; }
-  .say { grid-row: 2; padding-top: 74px; }
+  .say { grid-row: 2; padding-top: 14px; }
+  .yard-note { grid-area: 6 / 1; padding: 0; }
   .rules { padding-bottom: 16px; }
   .rules li { min-height: 34px; font-size: var(--fs-small); padding: 0 12px; }
   .rules .applies { transform: translateX(-6px); } .rules .wins { transform: translateX(-12px); }
-  .reason { font-size: var(--fs-note); } .gate-tool:not(.drawn) .reason { min-height: 5.6em; }
+  .reason { font-size: var(--fs-note); } .gate-tool:not(.drawn) .reason { min-height: 4.2em; padding-bottom: 8px; }
   .gateway { grid-column: 1; grid-row: 4; height: 24svh; min-height: 170px; margin-bottom: 34px; }
   .rules { grid-row: 5; }
   .lock { height: 11px; width: 26cqw; margin-left: -13cqw; }

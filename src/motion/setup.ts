@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { type Mode, modeFrom, QUERY } from './mode';
+import './place';
 
 export interface SceneContext { mode: Mode; /** Aborted when the scene has to go: pass it to every listener. */ signal: AbortSignal }
 /** Tweens, triggers and split text made while it runs are reverted for it. Anything else it undoes through `signal`. */

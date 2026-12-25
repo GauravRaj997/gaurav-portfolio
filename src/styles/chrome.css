@@ -29,7 +29,7 @@
 html:has(.menu[open]) { overflow: hidden; }
 .menu::backdrop { background: color-mix(in srgb, var(--stone-15) 80%, transparent); }
 .menu nav { position: absolute; inset: 0; perspective: 900px; perspective-origin: 80% 20%; }
-.menu nav a { position: absolute; left: 0; right: 0; top: calc(84px + var(--i) * (100dvh - 84px) / 4); height: calc((100dvh - 84px) / 4 + 40px); padding: 20px 24px; font: 600 var(--fs-menu)/1 var(--display); text-decoration: none; color: var(--c); background: var(--grain), var(--b); background-blend-mode: soft-light; clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); transform-origin: 100% 0; }
+.menu nav a { position: absolute; left: 0; right: 0; top: calc(84px + var(--i) * (100dvh - 84px) / 4); height: calc((100dvh - 84px) / 4 + 40px); padding: 20px 24px; font: 600 var(--fs-menu)/1 var(--display); text-decoration: none; color: var(--c); background: var(--brush), var(--b); background-blend-mode: soft-light; clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); transform-origin: 100% 0; }
 .menu nav a::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--e); }
 .menu nav a:active span { transform: translateX(10px); }
 .menu nav a:nth-child(1) { --i: 0; --b: linear-gradient(var(--stone-96), var(--stone-86)); --c: var(--ink); --e: var(--white); }

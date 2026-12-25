@@ -83,3 +83,35 @@ for (const [name, device] of [['desktop', DESKTOP], ['phone', PHONE]] as const) 
     await expect(points).toHaveText('26'); await expect(state).toHaveText('Saved');
   });
 });
+
+test.describe('what the phone review found', () => {
+  test.use(PHONE);
+  /** Which part stands under the middle of the window. */
+  const under = (page: import('@playwright/test').Page, selector: string) => page.evaluate((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return Boolean(r && r.top <= innerHeight / 2 && r.bottom >= innerHeight / 2); }, selector);
+  for (const place of ['.arc-tool', '.gate-tool', '.sheet', '.crossed li:nth-child(3)']) test(`a phone that is turned stays at ${place}, and comes back to it`, async ({ page }) => {
+    await open(page); await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 20_000 });
+    await page.evaluate((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); if (r) scrollTo(0, r.top + scrollY + r.height / 2 - innerHeight / 2); }, place); await page.waitForTimeout(500);
+    await page.setViewportSize({ width: 844, height: 390 }); await expect.poll(() => under(page, place)).toBe(true); await page.waitForTimeout(600);
+    await page.setViewportSize({ width: 390, height: 844 }); await expect.poll(() => under(page, place)).toBe(true);
+  });
+  test('a phone turned in the opening comes back to a scene, never between two', async ({ page }) => {
+    await open(page); await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 20_000 }); await page.evaluate(() => { scrollTo(0, innerHeight * 1.7); }); await page.waitForTimeout(500);
+    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(900); await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('.p-product')).not.toHaveClass(/gone/); await expect(page.locator('.behind')).toHaveClass(/ready/); await expect(page.locator('.entry')).toBeInViewport({ ratio: 1 });
+  });
+  test('what is chosen at the gate and what happens there are on one screen', async ({ page }) => {
+    await open(page); await expect(page.locator('.gate-tool')).toBeAttached(); await go(page, at('.camera', .02)); await expect(page.locator('.gate-tool')).toHaveClass(/live/, { timeout: 20_000 });
+    await page.evaluate(() => { const r = document.querySelector('.camera')?.getBoundingClientRect(); if (r) scrollTo(0, r.top + scrollY); });
+    for (const seen of ['.camera', '.outcome', '.ask fieldset:nth-of-type(1)', '.ask fieldset:nth-of-type(2)', '#camera-sure']) await expect(page.locator(seen)).toBeInViewport({ ratio: .99 });
+  });
+  test('a browser set to twice the text size gets a page that flows', async ({ page }) => {
+    await page.addInitScript(() => { new MutationObserver((_, o) => { if (document.querySelector('html')) { document.documentElement.style.fontSize = '32px'; o.disconnect(); } }).observe(document, { childList: true }); });
+    await open(page); await expect(page.locator('html')).toHaveClass(/flat/); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.locator('.pitch').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThan(28);
+    expect(await page.evaluate(() => { const a = document.querySelector('.who')?.getBoundingClientRect(), b = document.querySelector('.still.letter')?.getBoundingClientRect(); return a && b ? a.top - (b.top + b.height * .78) : -1; })).toBeGreaterThan(0); // the words stand under the letter
+  });
+  test('in high contrast a crossed-out rule still looks crossed out', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' }); await open(page);
+    expect(await page.locator('.crossed del').first().evaluate((e) => getComputedStyle(e).textDecorationLine)).toBe('line-through');
+  });
+});

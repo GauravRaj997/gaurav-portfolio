@@ -24,7 +24,7 @@
 .bd tbody tr.no::before { background: var(--i-red); transform: none; }
 .bd tbody tr::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: 0 10px 26px rgb(10 10 10 / .3); opacity: var(--up, 0); }
 .bd-no { font: 400 2.9cqh/1 var(--i-anton); }
-.bd tbody tr:nth-child(2) .bd-no { color: var(--i-red); }
+.bd tbody tr:nth-child(2) .bd-no { color: var(--i-red-ink); }
 .bd-p { font-weight: 700; font-size: 1.12em; }
 .bd-pick { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; white-space: nowrap; }
 .bd-pick:disabled { cursor: default; }
@@ -96,10 +96,13 @@
 .page:not(:has(.entry)) .bd-note { top: 82.8cqh; }
 /* The smallest: four columns, and the page's own name once. */
 @container board (max-width: 300px) {
-  .bd tr { grid-template-columns: 10% 1fr 21% 21%; }
+  .bd tr { grid-template-columns: 9% 1fr 21% 27%; }
   .bd :is(.bd-b, th:nth-child(5)), .bd-brand { display: none; }
-  .bd thead th { font-size: 10.5px; }
-  .bd-note { padding: 0 9%; font-size: 11px; }
+  .bd thead th { font-size: 12px; }
+  .bd-no { font-size: 13px; }
+  .bd-pick .vh-small { position: absolute; clip-path: inset(50%); }
+  .bd-note { display: none; }
+  .page:not(:has(.entry)) .bd tbody tr { height: 17cqh; }
 }
 .entry-host .entry { position: absolute; z-index: 3; left: 0; right: 0; top: auto; bottom: 0; padding: 12px var(--pad) max(14px, env(safe-area-inset-bottom)); grid-template-columns: 1fr 1fr auto; gap: 6px 10px; --ring: var(--copper); background: var(--stone-24); color: var(--ivory); --i-paper: #ffffff; --i-bg: transparent; --i-muted: var(--ash); --i-ink: var(--ivory); --i-red-ink: #b92f28; font-family: 'Inter Board', system-ui, sans-serif; font-size: 15px; opacity: var(--on, 1); transform: translateY(calc((1 - var(--on, 1)) * 102%)); }
 .entry-host .why { grid-column: 1 / 4; min-height: 2.7em; font: 400 var(--fs-small)/1.35 var(--text); color: var(--stone-92); }
@@ -115,7 +118,7 @@
 .entry-host .step.no output { color: var(--copper-83); }
 .entry-host .save { height: 48px; padding: 0 20px; background: var(--stone-42); --i-paper: var(--ivory); }
 .entry-host .save.ready { background: var(--i-red-ink); }
-.entry-host .reset { grid-column: 3; grid-row: 2; height: 30px; align-self: start; }
+.entry-host .reset { grid-column: 3; grid-row: 2; height: 44px; margin: -10px 0 -12px; align-self: start; z-index: 1; }
 /* The narrowest phones: every target keeps its 44 pixels, so the space between them gives way. */
 @media (max-width: 359px) {
   .entry-host .entry { padding-inline: 14px; gap: 6px; }
