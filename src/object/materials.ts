@@ -107,7 +107,7 @@ interface Finish { edge: number; side: number; cutEdge?: number }
  * smoother than the face; and less light reaches the bottom of a cut.
  */
 function machined(s: { vertexShader: string; fragmentShader: string }, { edge, side, cutEdge = 1.12 }: Finish, cuts: boolean) {
-  s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float trim; varying float vTrim; varying vec3 vRoom;\nvoid main() { vTrim = trim; vRoom = (modelMatrix * vec4(position, 1.)).xyz;');
+  s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float trim; varying float vTrim; varying vec3 vRoom;\nvoid main() { vTrim = trim; \n#ifdef USE_INSTANCING\nvRoom = (modelMatrix * instanceMatrix * vec4(position, 1.)).xyz;\n#else\nvRoom = (modelMatrix * vec4(position, 1.)).xyz;\n#endif\n');
   s.fragmentShader = s.fragmentShader
     .replace('#include <envmap_physical_pars_fragment>', 'varying vec3 vRoom;\n' + ShaderChunk.envmap_physical_pars_fragment
       .replace('vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );', 'reflectVec = normalize( reflectVec * 3.1 + vRoom ); vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );'))

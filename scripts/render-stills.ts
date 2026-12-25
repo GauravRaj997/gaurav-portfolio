@@ -48,6 +48,21 @@ try {
   };
   for (const [name, width, height, out, phone, scene, h] of STILLS) await draw(name, width, height, out, phone, scene, h);
   for (const part of SINGLE) await draw(`plate-${NAMES[part]}`, 1000, 640, 1800, false, 0, .6, part);
+  // GateGard's yard, before its model has loaded: the same frame the model starts with, for a wide window and for a phone.
+  for (const [name, width, height, out, phone] of [['yard', 1100, 632, 1700, false], ['yard-tall', 390, 415, 860, true]] as const) {
+    if (!name.includes(only)) continue;
+    const tab = await browser.newPage({ viewport: { width, height } }); await tab.goto('http://localhost:4399/bench');
+    await tab.addStyleTag({ url: 'https://api.fontshare.com/v2/css?f[]=general-sans@500&display=block' }).catch(() => undefined);
+    const url = await tab.evaluate(async ({ width, height, phone }) => {
+      await document.fonts.load('500 96px "General Sans"').catch(() => undefined);
+      const { mountYard } = await import(/* @vite-ignore */ '/src/object/yard.ts' as string), motion = await import(/* @vite-ignore */ '/src/motion/yard.ts' as string), { VIEW } = await import(/* @vite-ignore */ '/src/motion/yard.ts' as string), canvas = document.querySelector('canvas');
+      if (!canvas) throw new Error('No canvas');
+      const yard = await mountYard(canvas, { phone }), w = motion.world(), view = VIEW[phone ? 'tall' : 'wide']; motion.send(w, 'bicycle', 'walkway', false); motion.settle(w);
+      yard.resize(width, height, 2); Object.assign(yard.state, { az: view.az, el: view.el, span: view.span, y: view.y, at: view.at('walkway'), zone: 'walkway', verdict: 'shut', glow: 1, look: [w.pieces.bicycle.x, w.pieces.bicycle.z] }); await yard.ready(); yard.render(w); yard.render(w);
+      return canvas.toDataURL('image/png');
+    }, { width, height, phone });
+    await sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize(out).webp({ quality: 80, alphaQuality: 80 }).toFile(`src/assets/stills/${name}.webp`); await tab.close();
+  }
   // The stations of the two project diagrams, from scripts/parts.ts. A picture is 4.8 units square; case.css counts in those units.
   for (const name of PARTS) {
     if (!`part-${name}`.includes(only)) continue;
