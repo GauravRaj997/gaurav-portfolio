@@ -8,7 +8,7 @@ const { of } = Astro.props;
   <path class="d" d="M52 14H190V60H52Z" /><path class="d" d="M52 88H190V134H52Z" />
   <text x="66" y="117" class="b">Bravo</text>
   <path class="d c" d="M206 37C276 37 282 104 222 111M234 100L220 111L235 119" />
-  <text x="250" y="42" class="b">Alpha</text><path class="d c" d="M122 98L142 124M142 98L122 124" />
+  <text x="250" y="42" class="b">Alpha</text><path class="d c" d="M146 98L168 124M168 98L146 124" />
 </svg>}
 {of === 'rep' && <svg class="sketch" viewBox="0 0 330 150" role="img" aria-label="Three sets of 10 last time. For the next one, 11 with a question mark.">
   {[0, 1, 2].map((i) => <><path class="d f" d={`M${i * 58} 46H${i * 58 + 42}V112H${i * 58}Z`} /><text x={i * 58 + 21} y="86" class="b m inv">10</text></>)}
@@ -24,5 +24,5 @@ const { of } = Astro.props;
 {of === 'name' && <svg class="sketch" viewBox="0 0 330 150" role="img" aria-label="The sheet says Cetrizine 10mg once daily. The nearest name in the list is Cetirizine, 57 percent alike. It takes 60.">
   <text x="0" y="20">Read</text><text x="0" y="50" class="b">Cetrizine 10mg once daily</text>
   <path class="d c dash" d="M14 62V94" /><text x="30" y="84">57% alike, and it takes 60%</text>
-  <text x="0" y="120" class="b faint">Cetirizine</text><path class="d c" d="M-2 115H92" /><text x="104" y="120">nearest name</text>
+  <text x="0" y="120" class="b faint">Cetirizine</text><path class="d c" d="M-2 115H104" /><text x="122" y="120">nearest name</text>
 </svg>}

@@ -46,11 +46,12 @@ main:has(.stage) + .foot { padding-top: calc(15svh + 72px); min-height: calc(100
   .flare .shot { margin: 0 calc(var(--pad) * -1) 0 0; }
   .fixture { width: 116%; margin: 0 0 -10px -10%; }
   .ivory { margin: -34px 0; clip-path: polygon(34px 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%, 0 34px); }
-  .background { grid-template-columns: minmax(0, 1fr); padding: 10svh var(--pad) 10svh; gap: 28px; }
-  .bg-line { font-size: var(--fs-project-full-tall); }
+  .background { grid-template-columns: minmax(0, 1fr); padding: 9svh var(--pad) 9svh; gap: 20px; }
+  .bg-line { font-size: var(--fs-crossed-title); max-width: none; }
+  .background > .lead { font: 400 var(--fs-large)/1.45 var(--text); letter-spacing: 0; }
   .crossed, .bg-end { grid-column: 1; }
-  .crossed li { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0 16px; }
-  .sketch { max-width: 290px; } .sketch text { font-size: 17px; } .sketch .b { font-size: 21px; }
+  .crossed li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 0 10px; }
+  .sketch { max-width: 250px; } .sketch text { font-size: 20px; } .sketch .b { font-size: 22px; }
   .crossed .because { margin-top: 6px; font-size: var(--fs-body); }
   .bg-end { grid-template-columns: minmax(0, 1fr); padding-top: 34px; }
   main:has(.stage) + .foot { padding-top: calc(11svh + 34px); }

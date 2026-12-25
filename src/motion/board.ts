@@ -17,6 +17,8 @@ const same = (a: Results, b: Results) => TEAMS.every((t) => of(a, t).placement =
 let saved = sample(), draft = sample(), team = 'Charlie', refused: string[] = [], landed = '';
 /** The save that is on its way to the rows, by number; 0 is none. A reset or a later save makes an earlier one stale. */
 let flight = 0, flights = 0;
+/** Points still counting up. Kept outside too: a count begun in the last layout would write its old number over the new table. */
+let counts: gsap.core.Tween[] = [];
 
 export interface BoardEvents {
   /** The visitor touched a number: time to show the plate that will use it. */
@@ -105,13 +107,13 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
   /** The new ranking takes its places. A row that gains is lifted over the others; those it passes slide under it. */
   function settle() {
     const before = table, tops = new Map([...rows].map(([t, tr]) => [t, tr.offsetTop]));
-    table = rank(saved);
+    table = rank(saved); for (const c of counts) c.kill(); counts = [];
     table.forEach((r, i) => {
       const tr = row(r.team), old = before.find((b) => b.team === r.team) ?? r, set = (cell: string, text: string) => { one(cell, tr).textContent = text; };
       body.append(tr); set('.bd-no', String(i + 1)); set('.bd-k', String(r.kills)); set('.bd-b', `#${r.best}`); set('.bd-p', String(r.points));
       if (still || old.points === r.points) return;
       const n = { v: old.points }, cell = one('.bd-p', tr);
-      gsap.to(n, { v: r.points, duration: TIME.settle, ease: EASE.settle, onUpdate: () => { cell.textContent = String(Math.round(n.v)); } });
+      counts.push(gsap.to(n, { v: r.points, duration: TIME.settle, ease: EASE.settle, onUpdate: () => { cell.textContent = String(Math.round(n.v)); } }));
     });
     if (still) return;
     for (const [t, tr] of rows) {

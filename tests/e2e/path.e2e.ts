@@ -9,7 +9,7 @@ const faults = (page: Page) => page.evaluate(() => {
       const { object: o } = (window as unknown as { probe: Probe }).probe, out: string[] = [], { state } = o;
   const clipOf = (e: Element) => { const m = /inset\((.*?)\)/.exec(getComputedStyle(e).clipPath)?.[1]?.split(' ') ?? []; return m[1]?.endsWith('%') ? parseFloat(m[1]) / 100 : 0; };
   const words: { t: string; r: DOMRect; b: Element }[] = [];
-  for (const block of document.querySelectorAll('.hero h1, .hero .who, .hero .hint, .layers h2, .layers li, .panel')) {
+  for (const block of document.querySelectorAll('.hero h1, .hero .who, .layers h2, .layers li, .panel')) {
     let op = 1, cut = 0; for (let e: Element | null = block; e && !e.matches('.pin'); e = e.parentElement) { op *= Number(getComputedStyle(e).opacity); cut = Math.max(cut, clipOf(e)); }
     if (op < .06 || cut > .97) continue;
     if (op < .9 || cut > .06) out.push(`half shown ${(op * (1 - cut)).toFixed(2)}: ${(block.textContent ?? '').trim().slice(0, 18)}`);

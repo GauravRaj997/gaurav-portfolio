@@ -50,6 +50,7 @@
   --fs-button-large: 1.25rem;
   --fs-key: 24px;
 
+  --fs-crossed-title: min(12.6vw, 88px);
   --fs-role-tall: min(32px, 8.3vw);
 
   --fs-plate-tall: 34px;

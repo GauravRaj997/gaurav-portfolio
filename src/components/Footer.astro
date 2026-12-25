@@ -20,7 +20,7 @@ const current = (href: string) => (path === href ? 'page' : undefined);
     ? <div class="poster"><Image class="inside" src={project.cover.src} alt="" widths={[640, 1200]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 90vw, 52vw" loading="lazy" /><Image src={clear} alt="" widths={[1000, 2000]} sizes="160vw" loading="lazy" /></div>
     : <Image class="poster" src={view === 'plates' ? apart : view === 'evening' ? evening : letter} alt="" widths={[640, 1000, 1500]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 160vw, 80vw" loading="lazy" />}</div><i class="foot-slot" aria-hidden="true"></i>
   <div class="foot-say">
-    {writing ? <p class="foot-ask">{NAME}</p> : <h2 class="foot-ask">Tell me what you need built.</h2>}
+    {writing ? <p class="foot-ask">{NAME.replace('Raj ', 'Raj\u00a0')}</p> : <h2 class="foot-ask">Tell me what you need built.</h2>}
     {writing ? <p class="acts"><Btn href="/#work">See the projects</Btn></p> : <p class="acts"><Btn look="solid" href="/contact">Write to Gaurav</Btn></p>}
   </div>
   <ul class="foot-links">

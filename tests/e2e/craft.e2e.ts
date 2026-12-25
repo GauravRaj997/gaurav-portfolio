@@ -17,7 +17,7 @@ for (const [name, device] of [['desktop', DESKTOP], ['phone', PHONE]] as const) 
     expect((await yard(page)).walkway).toBe(0);
     await pick('Van'); await expect(tool).toHaveClass(/waiting/); expect((await yard(page)).lane).toBe(0); // nothing is said, and nothing opens, before it stands there
     await expect(page.getByRole('radio', { name: 'Vehicle lane' })).toBeChecked(); // it turns up where vans do
-    await expect(tool).toHaveAttribute('data-outcome', 'ALLOWED'); await expect(page.locator('.reason')).toHaveText('Authorized object permitted: Allow vans in the lane. The gate opens.');
+    await expect(tool).toHaveAttribute('data-outcome', 'ALLOWED'); await expect(page.locator('.reason')).toHaveText('The camera knows no vans and says truck. Authorized object permitted: Allow vans in the lane. The gate opens.');
     await expect.poll(async () => (await yard(page)).truck).toBeLessThan(-.6);
     await pick('Walkway'); await expect(tool).toHaveAttribute('data-outcome', 'UNKNOWN'); await expect(tool).not.toHaveClass(/waiting/); await page.waitForTimeout(1500);
     const refused = await yard(page); expect([refused.walkway, refused.lane, refused.service]).toEqual([0, 0, 0]); expect(refused.truck).toBeGreaterThan(0);
@@ -39,7 +39,7 @@ for (const [name, device] of [['desktop', DESKTOP], ['phone', PHONE]] as const) 
   test('what he crossed out is struck out, and can be read', async ({ page }) => {
     await open(page); await go(page, at('.crossed', .2)); const rows = page.locator('.crossed li'); await expect(rows).toHaveCount(4);
     await expect.poll(() => rows.first().locator('del').evaluate((e) => getComputedStyle(e).getPropertyValue('--cut'))).toBe('100%');
-    await expect(rows.first().locator('ins')).toHaveText('Replace the whole match at once.'); await expect(rows.first().getByRole('link')).toHaveAttribute('href', '/work/igri');
+    await expect(rows.first().locator('ins')).toHaveText('Refuse it, and say why.'); await expect(rows.first().getByRole('link')).toHaveAttribute('href', '/work/igri');
   });
   test('the last frame: no word lies on the letter, and writing to him is one step away', async ({ page }) => {
     await open(page); await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 20_000 });
@@ -69,19 +69,52 @@ for (const [name, device] of [['desktop', DESKTOP], ['phone', PHONE]] as const) 
     await expect(points).toHaveText('26'); await expect(points).toHaveAttribute('data-next', '27');
     await page.getByRole('button', { name: 'Reset' }).click(); await expect(points).toHaveText('25'); await expect(points).not.toHaveAttribute('data-next');
   });
-  test('a save on its way can be changed, reset or resized, and always ends', async ({ page }) => {
-    await open(page); await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 20_000 }); await page.evaluate(() => { scrollTo(0, innerHeight * 2); }); await expect(page.locator('.behind')).toHaveClass(/ready/);
-    const points = page.locator('.bd tr[data-team=Charlie] .bd-p'), state = page.locator('.entry-state'), more = page.getByRole('button', { name: 'More kills' }), save = page.getByRole('button', { name: 'Save', exact: true });
-    // Another change while the light travels: the first save arrives, the second number stays a draft.
-    await more.click(); await save.click(); await expect(state).toHaveText('Saving'); await more.click();
-    await expect(points).toHaveText('26', { timeout: 9000 }); await expect(state).toHaveText('Not saved yet');
-    // Reset while it travels: nothing old is written over the fresh start.
-    await save.click(); await expect(state).toHaveText('Saving'); await page.getByRole('button', { name: 'Reset' }).click(); await page.waitForTimeout(4500);
+  /* A save is on its way for about three seconds, and on a busy machine that passes between two looks of the test. So the page's own clock
+     is stopped while the save travels, the test does its part, and the clock goes on. Nothing is waited for by guessing. */
+  const clock = (page: import('@playwright/test').Page, on: boolean) => page.evaluate((on) => { const { clock } = (window as unknown as { probe: { clock: { paused(v: boolean): void } } }).probe; clock.paused(!on); }, on);
+  /** Stopped by the submit itself, in the same step of the page. Stopped any earlier, the page could still be on its way to the form. */
+  const saving = async (page: import('@playwright/test').Page) => {
+    await page.evaluate(() => { const { clock } = (window as unknown as { probe: { clock: { paused(v: boolean): void } } }).probe; document.addEventListener('submit', () => { clock.paused(true); }, { once: true, capture: true }); });
+    await page.getByRole('button', { name: 'Save', exact: true }).click(); await expect(page.locator('.entry-state')).toHaveText('Saving');
+  };
+  const atBoard = async (page: import('@playwright/test').Page) => {
+    await open(page, '/?probe'); await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 20_000 }); await page.evaluate(() => { scrollTo(0, innerHeight * 2); }); await expect(page.locator('.behind')).toHaveClass(/ready/);
+    return { points: page.locator('.bd tr[data-team=Charlie] .bd-p'), state: page.locator('.entry-state'), more: page.getByRole('button', { name: 'More kills' }), save: page.getByRole('button', { name: 'Save', exact: true }) };
+  };
+  test('a save on its way: another change stays a draft, and pressing save again saves once', async ({ page }) => {
+    const { points, state, more, save } = await atBoard(page);
+    await more.click(); await expect(state).toHaveText('Not saved yet'); await expect(points).toHaveText('25');
+    await saving(page); await expect(points).toHaveText('25'); await save.click(); await save.click(); await expect(state).toHaveText('Saving'); // nothing has arrived yet
+    await more.click(); await expect(state).toHaveText('Saving'); await clock(page, true);
+    await expect(points).toHaveText('26', { timeout: 9000 }); await expect(state).toHaveText('Not saved yet'); await expect(points).toHaveAttribute('data-next', '27');
+    await save.click(); await expect(points).toHaveText('27', { timeout: 9000 }); await expect(state).toHaveText('Saved');
+  });
+  test('a save on its way: reset wins, and nothing old is written over it', async ({ page }) => {
+    const { points, state, more } = await atBoard(page);
+    await more.click(); await saving(page); await page.getByRole('button', { name: 'Reset' }).click(); await expect(state).toHaveText(''); await clock(page, true);
+    // The light still runs its way. When it is out, the save would have landed.
+    await expect.poll(() => page.evaluate(() => (window as unknown as { probe: { trip: { leg: number } } }).probe.trip.leg), { timeout: 12_000 }).toBe(-1);
     await expect(points).toHaveText('25'); await expect(state).toHaveText('');
-    // Another layout while it travels.
-    const { width = 0, height = 0 } = page.viewportSize() ?? {};
-    await more.click(); await save.click(); await expect(state).toHaveText('Saving'); await page.setViewportSize({ width: height, height: width });
-    await expect(points).toHaveText('26'); await expect(state).toHaveText('Saved');
+  });
+  test('a save on its way: a turned screen, a long scroll and a lost graphics card all let it end', async ({ page }) => {
+    test.setTimeout(60_000); // three saves, each with its own way there
+    const { points, state, more, save } = await atBoard(page), { width = 0, height = 0 } = page.viewportSize() ?? {};
+    await more.click(); await saving(page); await page.setViewportSize({ width: height, height: width }); await clock(page, true);
+    await expect(points).toHaveText('26', { timeout: 9000 }); await expect(state).toHaveText('Saved');
+    await page.setViewportSize({ width, height }); await expect(page.locator('html')).toHaveClass(/\bgl\b/); await page.evaluate(() => { scrollTo(0, innerHeight * 2); }); await expect(page.locator('.behind')).toHaveClass(/ready/);
+    await more.click(); await saving(page); await page.evaluate(() => { scrollTo(0, 0); }); await clock(page, true); await expect(points).toHaveText('27', { timeout: 9000 }); await expect(state).toHaveText('Saved');
+    await page.evaluate(() => { scrollTo(0, innerHeight * 2); }); await expect(page.locator('.behind')).toHaveClass(/ready/); await more.click(); await saving(page);
+    await page.evaluate(() => { document.querySelector<HTMLCanvasElement>('.pin canvas')?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(); }); await clock(page, true);
+    await expect(points).toHaveText('28', { timeout: 9000 }); await expect(state).toHaveText('Saved'); await expect(save).toBeEnabled();
+  });
+  test('leaving the page during a save and coming back leaves no half-saved table', async ({ page }) => {
+    const { more } = await atBoard(page); await more.click(); await saving(page);
+    await page.goto('/about'); await page.goBack(); await expect(page.locator('html')).toHaveClass(/\brun\b/);
+    await expect(page.locator('.entry-state')).not.toHaveText('Saving'); await expect(page.locator('.bd tr[data-team=Charlie] .bd-p')).toHaveText('25');
+  });
+  test('with reduced motion a save is there at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page); const points = page.locator('.bd tr[data-team=Charlie] .bd-p');
+    await page.getByRole('button', { name: 'More kills' }).click(); await page.getByRole('button', { name: 'Save', exact: true }).click(); await expect(page.locator('.entry-state')).toHaveText('Saved'); await expect(points).toHaveText('26');
   });
 });
 
@@ -120,7 +153,8 @@ test.describe('what the phone review found', () => {
     await page.evaluate(() => { const r = document.querySelector('.dial')?.getBoundingClientRect(); if (r) scrollTo(0, r.top + scrollY - 160); }); await page.waitForTimeout(700);
     const cdp = await page.context().newCDPSession(page), b = await puck.boundingBox(), y0 = await page.evaluate(() => scrollY); if (!b) throw new Error('no handle');
     const x = b.x + b.width / 2, y = b.y + b.height / 2, touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: { x: number; y: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
-    await touch('touchStart', { x, y }); for (let i = 1; i <= 12; i++) { await touch('touchMove', { x, y: y - i * 14 }); await page.waitForTimeout(12); } await touch('touchEnd'); await page.waitForTimeout(500);
+    // The first move goes out with the touch: waiting for an answer in between can take longer than the 140 ms after which a finger counts as resting.
+    await Promise.all([touch('touchStart', { x, y }), touch('touchMove', { x, y: y - 14 }), touch('touchMove', { x, y: y - 28 })]); for (let i = 3; i <= 12; i++) { await touch('touchMove', { x, y: y - i * 14 }); await page.waitForTimeout(12); } await touch('touchEnd'); await page.waitForTimeout(500);
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 60); expect(await puck.getAttribute('aria-valuetext')).toBe(was);
     const c = await puck.boundingBox(), y1 = await page.evaluate(() => scrollY); if (!c) throw new Error('no handle'); const u = c.x + c.width / 2, v = c.y + c.height / 2;
     await touch('touchStart', { x: u, y: v }); await page.waitForTimeout(260); for (let i = 1; i <= 12; i++) { await touch('touchMove', { x: u, y: v - i * 9 }); await page.waitForTimeout(16); } await touch('touchEnd'); await page.waitForTimeout(400);

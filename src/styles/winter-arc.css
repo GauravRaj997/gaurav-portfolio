@@ -1,5 +1,5 @@
 /* Winter Arc on the homepage: a big instrument on a pale bench, the heading behind its upper edge. */
-.arc { --ring: var(--ink); position: relative; background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); color: var(--ink); padding: 13svh var(--pad) 13svh; overflow: clip; }
+.arc { --ring: var(--ink); position: relative; background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); color: var(--ink); padding: 13svh var(--pad) 13svh; overflow-x: clip; }
 .arc h2 { font-size: var(--fs-project-full); line-height: .84; letter-spacing: -.025em; white-space: nowrap; margin-left: -.04em; }
 .arc { --dial: min(46.5vw, 84svh, 900px); --list: min(22vw, 370px); --gap: clamp(24px, 3vw, 64px); }
 /* The text stands over the column it belongs to. */
@@ -8,7 +8,7 @@
 .arc .plan-phone { width: var(--list); }
 .arc .lead { color: var(--ink); }
 .arc .built { color: var(--ink-2); }
-.arc-text { display: grid; gap: 16px; }
+.arc-text { display: grid; gap: 16px; } .whole { white-space: nowrap; }
 /* Beside the instrument, and quieter than it: what to do, the same four times to type, and what this runs on. */
 .arc .aside { padding-left: var(--gap); }
 .arc-side { display: contents; }
@@ -41,4 +41,15 @@
   .arc .plan li { height: 36px; break-inside: avoid; font-size: 15px; }
   .arc .aside { grid-area: 1 / 2; }
   .arc header { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+/* The dial is too big for its own section: it lies over the edge of the next one. */
+@media (min-width: 1180px) and (min-height: 560px) {
+  .arc { z-index: 1; padding-bottom: 5svh; }
+  .arc .dial { align-self: start; margin: 7svh 0 -14svh; }
+  .arc + .guard { padding-top: 21svh; }
+}
+/* On a window twice as wide as it is high the dial stops growing: so do the name and the fields beside it. */
+@media (min-aspect-ratio: 2/1) and (min-height: 560px) {
+  .arc h2 { font-size: var(--fs-project-wide); }
+  .arc :is(.aside, .arc-text) { max-width: 640px; }
 }

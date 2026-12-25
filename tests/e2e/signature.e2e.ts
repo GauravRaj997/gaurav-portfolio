@@ -162,7 +162,9 @@ test.describe('phone', () => {
   test('the button opens it, the form is under the thumb, and what is saved outlives a turn of the phone', async ({ page }) => {
     test.setTimeout(60_000);
     await live(page);
-    await page.getByRole('button', { name: 'Open the G' }).tap();
+    // One touch, once the button has come in. `tap()` looks again at what it hit, and by then the page is on its way: it would tap a second time.
+    const open = page.getByRole('button', { name: 'Open the G' }); await expect.poll(() => open.locator('xpath=..').evaluate((e) => getComputedStyle(e).clipPath)).toBe('none');
+    const b = await open.boundingBox(); if (!b) throw new Error('no button'); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
     await expect(page.locator('.behind')).toHaveClass(/ready/, { timeout: 8000 }); expect(await misplaced(page)).toBeLessThan(2);
     const form = page.locator('.entry'); await expect(form).toBeInViewport({ ratio: 1 });
     for (const b of await form.locator('button:visible').all()) { const box = await b.boundingBox(); expect(box?.width ?? 0).toBeGreaterThanOrEqual(44); }

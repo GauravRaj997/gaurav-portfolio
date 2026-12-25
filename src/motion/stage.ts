@@ -226,7 +226,7 @@ export const stage: Scene = ({ mode, signal }) => {
       object = o;
       // The browser may take the graphics card away at any time. The still and the plain page stand in for the rest of the visit.
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost++; withoutObject(); });
-      if (import.meta.env.DEV || location.search.includes('probe')) Object.assign(window, { probe: { object: o, touch, state: () => ({ shown, target }) } });
+      if (import.meta.env.DEV || location.search.includes('probe')) Object.assign(window, { probe: { object: o, trip, clock: gsap.globalTimeline, state: () => ({ shown, target }) } });
     } catch (e) {
       if (import.meta.env.DEV) console.warn(e);
       withoutObject();

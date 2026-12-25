@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "build:local": "LOCAL_SERVER=1 astro build",
-    "start:local": "HOST=127.0.0.1 PORT=4360 node dist/server/entry.mjs",
+    "start:local": "HOST=127.0.0.1 PORT=4371 node dist/server/entry.mjs",
     "check": "astro check",
     "lint": "eslint .",
     "test": "vitest run",
