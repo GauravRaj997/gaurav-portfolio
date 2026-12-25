@@ -1,16 +1,16 @@
 // The monogram: a square-shouldered G (its tongue is cut on the diagonal, the leg of an R), machined from four plates and four bolts, with
 // one piece of dark glass where the letter was cut out. Behind that glass is a real page: see glass() in materials.ts.
 import {
-  ACESFilmicToneMapping, AdditiveBlending, type BufferGeometry, Color, CylinderGeometry, DirectionalLight, Group, type Material, Mesh, MeshBasicMaterial,
+  AdditiveBlending, type BufferGeometry, Color, CylinderGeometry, DirectionalLight, Group, type Material, Mesh, MeshBasicMaterial,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShadowMaterial, ShapeGeometry, SphereGeometry, SpotLight, Sprite, SpriteMaterial, Vector3, WebGLRenderer,
 } from 'three';
 import { at, PLATES, PORT, type Point } from './engrave';
 import { BLOCK, BOLTS, circle, CORE, G, hole, inset, pathOf, shapeOf, slab } from './geometry';
-import { cut, glass, materials, painted, soften, studio } from './materials';
+import { cut, glass, type Look, LOOKS, materials, painted, soften, studio } from './materials';
 import { CLOSED, HIDDEN, type ObjectState, type Part, PARTS } from './state';
 export { CLOSED };
 
-const FLOOR = -1.385, DISTANCE = 11.5;
+const THREAD = .55, FLOOR = -1.385, DISTANCE = 11.5;
 
 export interface MachinedObject {
   readonly state: ObjectState;
@@ -36,14 +36,14 @@ const TRIP: readonly Leg[] = [
 /** Gives the page a turn. Building everything in one go would hold it for half a second. */
 const breathe = () => new Promise<void>((next) => { setTimeout(next); });
 
-export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): Promise<MachinedObject> {
+export async function mount(canvas: HTMLCanvasElement, { phone = false, look = LOOKS.studio }: { phone?: boolean; look?: Look } = {}): Promise<MachinedObject> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMapping = look.tone;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
   await breathe();
-  scene.environment = studio(renderer);
+  scene.environment = studio(renderer, look);
   await breathe();
   const camera = new PerspectiveCamera(22, 1, .1, 90), root = new Group();
   scene.add(root);
@@ -54,16 +54,17 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
     const m = new Mesh(geometry, material); m.position.set(x, y, front - thick); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
   };
   const drill = (r: number) => BOLTS.map(([x, y]) => hole(x, y, r));
+  const round = (r: number) => BOLTS.map(([x, y]) => [x, y, r] as const);
   const lining = (parent: Group, front: number) => { add(parent, slab(shapeOf(inset(G, .05), drill(.06)), .028, .002, 1), gasket, front, .028); };
   const [facePlate, logicPlate, dataPlate, deliveryPlate] = PLATES;
   await breathe();
-  const faceCut = await cut(enamel, facePlate, phone, { depth: 5, ink: 0x2b2118, dark: .82 });
+  const faceCut = await cut(enamel, facePlate, phone, { grain: grains.brushed, depth: 7, ink: 0x6d5c47, dark: .72, corners: { lines: [inset(G, .092)], discs: round(.1) } });
   await breathe();
-  const logicCut = await cut(copper, logicPlate, phone, { grain: grains.brushed, depth: 9, ink: 0x1c0803, dark: .9, look: { color: 0xf0a47c, metalness: .82, roughness: .46, envMapIntensity: .8 } });
+  const logicCut = await cut(copper, logicPlate, phone, { grain: grains.brushed, depth: 9, ink: 0x5c2a16, dark: .7, corners: { lines: [], discs: round(.05) } });
   await breathe();
-  const dataCut = await cut(steel, dataPlate, phone, { grain: grains.brushed, depth: 8, ink: 0xc4d6e6, dark: .62, look: { metalness: .8, roughness: .5, envMapIntensity: .7 } });
+  const dataCut = await cut(steel, dataPlate, phone, { grain: grains.brushed, depth: 8, ink: 0xb8c4d0, dark: .74, corners: { lines: [], discs: round(.05) } });
   await breathe();
-  const baseCut = await cut(graphite, deliveryPlate, phone, { grain: grains.blasted, depth: 9, ink: 0x080808, dark: .75, look: { envMapIntensity: .36 } });
+  const baseCut = await cut(graphite, deliveryPlate, phone, { grain: grains.blasted, depth: 9, ink: 0x1c1b1a, dark: .7, corners: { lines: [inset(G, .07)], discs: round(.15) } });
   const cuts = [faceCut, logicCut, dataCut, baseCut] as const;
   await breathe();
 
@@ -110,14 +111,37 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
 
   // Socket-head bolts, seated flush in the face.
   const bolts = new Group(), head = slab(shapeOf(circle(0, 0, .09, 32), [hole(0, 0, .045, 6)]), .09, .014, 3), shank = new CylinderGeometry(.038, .038, .86, 16).rotateX(Math.PI / 2);
-  for (const [x, y] of BOLTS) { add(bolts, head, polished, -.012, .09, x, y); const s = new Mesh(shank, polished); s.position.set(x, y, -.5); s.castShadow = true; bolts.add(s); }
+  const screws = BOLTS.map(([x, y]) => {
+    const one = new Group(), s = new Mesh(shank, polished); one.position.set(x, y, 0); s.position.z = -.5; s.castShadow = true; one.add(s); bolts.add(one);
+    add(one, head, polished, -.012, .09); return one;
+  });
 
   const groups: Record<Part, Group> = { face, logic, data, base, glass: heart, bolts };
   root.add(...Object.values(groups));
 
   // The studio's floor is the page's own ground; the object only brings its shadow.
-  const floor = new ShadowMaterial({ color: 0x14120e, transparent: true, depthWrite: false }), bench = new Mesh(new PlaneGeometry(16, 12), floor);
+  const plates = { value: [0, 0, 0, 0] }, floor = new ShadowMaterial({ color: 0x14120e, transparent: true, depthWrite: false }), bench = new Mesh(new PlaneGeometry(16, 12), floor);
   bench.rotation.x = -Math.PI / 2; bench.position.y = FLOOR; bench.receiveShadow = true; bench.renderOrder = -2; root.add(bench);
+  // A lamp has a size: its shadow is sharp and dark at the foot of a plate and wide and pale further away.
+  floor.onBeforeCompile = (s) => {
+    s.uniforms['plates'] = plates;
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 onFloor;\nvoid main() { onFloor = vec2(position.x, -position.y);');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec2 onFloor; uniform float plates[4];
+      float lampShadow(out float away) {
+        away = 9.; for (int i = 0; i < 4; i++) away = min(away, length(vec2(max(abs(onFloor.x) - 1.1, 0.), max(abs(onFloor.y - plates[i]) - .12, 0.))));
+        #if NUM_SPOT_LIGHT_SHADOWS > 0
+          vec3 at = vSpotLightCoord[0].xyz / vSpotLightCoord[0].w; at.z += spotLightShadows[0].shadowBias;
+          if (at.x < 0. || at.x > 1. || at.y < 0. || at.y > 1.) return 1.;
+          float phi = interleavedGradientNoise(gl_FragCoord.xy) * PI2, lit = 0.; vec2 wide = (4. + 46. * smoothstep(0., 3.4, away)) / spotLightShadows[0].shadowMapSize * WIDTH;
+          for (int i = 0; i < TAPS; i++) lit += texture(spotShadowMap[0], vec3(at.xy + vogelDiskSample(i, TAPS, phi) * wide, at.z));
+          return lit / float(TAPS);
+        #else
+          return 1.;
+        #endif
+      }
+      void main() {`.replaceAll('TAPS', phone ? '10' : '20').replace('WIDTH', phone ? '.5' : '1.'))
+      .replace('opacity * ( 1.0 - getShadowMask() )', 'opacity * ( 1.0 - lampShadow(away) ) * mix(1.35, .42, smoothstep(0., 3.6, away))').replace('#include <logdepthbuf_fragment>', 'float away;\n#include <logdepthbuf_fragment>');
+  };
   const contact = painted(256, 128, (x) => { x.fillStyle = '#000'; soften(x, 13)(36, 44, 184, 40); });
   const touch = PLATE_PART.map((part, i) => {
     const material = new MeshBasicMaterial({ map: contact, transparent: true, depthWrite: false, opacity: .85 }), m = new Mesh(new PlaneGeometry(3.3, [.62, 1.1, .75, 1.1][i] ?? 1), material);
@@ -125,10 +149,10 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
     return { m, material, part };
   });
 
-  const key = new SpotLight(0xfff1dc, 0, 0, .34, 1, 1.6);
+  const key = new SpotLight(look.keyColor, 0, 0, .34, 1, 1.6);
   key.castShadow = true; key.shadow.mapSize.setScalar(phone ? 1024 : 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = phone ? 5 : 11;
   key.shadow.camera.near = 3; key.shadow.camera.far = 18;
-  const rim = new DirectionalLight(0xff8a50, .9), fill = new DirectionalLight(0xcfe0ff, .1);
+  const rim = new DirectionalLight(look.rimColor, .9), fill = new DirectionalLight(0xcfe0ff, look.fill);
   rim.position.set(5, 1.6, -4.5); fill.position.set(4, 1, 6);
   scene.add(key, key.target, rim, fill);
 
@@ -167,12 +191,15 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
   function apply() {
     const s = state;
     for (const part of PARTS) { const [x, y, z, rx, ry, rz] = s.parts[part], g = groups[part]; g.position.set(x, y, z + s.pivot); g.rotation.set(rx, ry, rz); }
+    // They are screws: they turn while the thread holds them, and slide once it is clear.
+    const out = Math.min(THREAD, Math.max(0, s.parts.bolts[2])); for (const one of screws) one.rotation.z = out * 15;
     groups.bolts.visible = s.parts.bolts[1] < HIDDEN;
     root.rotation.x = -Math.PI / 2 * s.lay;
     root.updateMatrixWorld();
     light();
     asleep.sleep.value = s.sleep; awake.wake.value = s.wake; pane.visible = s.wake > 0;
     for (const { m, material, part } of touch) { const [x, y, z] = s.parts[part]; m.position.set(x, FLOOR + .004, z + s.pivot - .1); material.opacity = .85 * s.bench * (1 - Math.min(1, Math.abs(y) * 2.5)); m.visible = material.opacity > .01; }
+    PLATE_PART.forEach((part, i) => { plates.value[i] = s.parts[part][2] + s.pivot - .1; });
     floor.opacity = .36 * s.bench; bench.visible = s.bench > .01;
     // The camera keeps its distance and zooms. So the letter has the same perspective at every size, and one still fits them all.
     camera.fov = 2 * Math.atan(s.span / 2 / DISTANCE) * 180 / Math.PI; camera.updateProjectionMatrix();
@@ -182,12 +209,12 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
     camera.setViewOffset(width, height, (.5 - s.x) * width, (.5 - s.y) * height, width, height);
     scene.environmentRotation.set(0, -s.light * 1.15, 0);
     scene.environmentIntensity = s.gain;
-    enamel.color.setHex(0xc9c1af).multiplyScalar(s.paint);
+    enamel.color.setHex(0xdfd7ca).multiplyScalar(s.paint);
     const round = -1.02 + s.light * .8;
     key.position.set(Math.sin(round) * 8.4, 5.6, Math.cos(round) * 7);
     key.target.position.set(-.45 + s.light * .5, .55, .2);
-    key.angle = .27; key.intensity = 150 * s.gain * s.key;
-    rim.intensity = .1 * s.gain;
+    key.angle = .27; key.intensity = look.key * s.gain * s.key;
+    rim.intensity = look.rim * s.gain;
     camera.updateMatrixWorld(); root.updateMatrixWorld();
   }
 

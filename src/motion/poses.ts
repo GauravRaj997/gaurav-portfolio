@@ -7,8 +7,8 @@ export const SCENE = { letter: 0, apart: 1, product: 2, logic: 3, data: 4, toget
 
 /** Windows scrolled, and the scene that is reached there. Level stretches are rests: nothing moves while something is to be read or used. */
 export const TRACK: Record<'wide' | 'tall', readonly (readonly [windows: number, s: number])[]> = {
-  wide: [[0, 0], [.78, 1], [1.06, 1], [2.02, 2], [2.36, 2], [2.74, 3], [3.06, 3], [3.42, 4], [3.74, 4], [4.32, 5], [4.5, 5]],
-  tall: [[0, 0], [.74, 1], [1, 1], [1.92, 2], [2.26, 2], [2.62, 3], [2.94, 3], [3.28, 4], [3.6, 4], [4.14, 5], [4.3, 5]],
+  wide: [[0, 0], [.8, 1], [1.14, 1], [1.98, 2], [2.36, 2], [2.74, 3], [3.08, 3], [3.42, 4], [3.76, 4], [4.32, 5], [4.5, 5]],
+  tall: [[0, 0], [.76, 1], [1.08, 1], [1.88, 2], [2.26, 2], [2.62, 3], [2.94, 3], [3.28, 4], [3.6, 4], [4.14, 5], [4.3, 5]],
 };
 const between = (x: number, track: readonly (readonly [number, number])[], from: 0 | 1, to: 0 | 1): number => {
   const n = track.findIndex((k) => k[from] >= x), b = track[n < 0 ? track.length - 1 : n], a = track[n - 1];
@@ -27,8 +27,6 @@ export interface Touch { pull: number; tiltX: number; tiltY: number; loose: numb
 
 /** Smooth from a to b with no jerk at either end: a heavy thing that is moved and set down. */
 export const ease = (s: number, a: number, b: number): number => { const t = clamp((s - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
-/** Nearly even in the middle: for something that should be followed with the eye. */
-const smooth = (s: number, a: number, b: number): number => { const t = clamp((s - a) / (b - a)); return lerp(t, t * t * (3 - 2 * t), .5); };
 const mix = (a: Place, b: Place, t: number): Place => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t), lerp(a[4], b[4], t), lerp(a[5], b[5], t)];
 const shift = (p: Place, x: number, y: number, z: number, ry = 0, rx = 0): Place => [p[0] + x, p[1] + y, p[2] + z, p[3] + rx, p[4] + ry, p[5]];
 
@@ -56,7 +54,7 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
   const parts = { ...CLOSED };
   ORDER.forEach((part, i) => {
     // Upright there is a heading above the bolts, so they are not drawn as far.
-    const far = tall && part === 'bolts' ? 2.85 : APART[part], closed = shift(CLOSED[part], 0, 0, touch.loose * APART[part] * .06), spread = shift(closed, 0, 0, far - CLOSED[part][2]);
+    const far = tall && part === 'bolts' ? 2.72 : APART[part], closed = shift(CLOSED[part], 0, 0, touch.loose * APART[part] * .06), spread = shift(closed, 0, 0, far - CLOSED[part][2]);
     let p = mix(closed, spread, gone(i));
     if (part === 'face' || part === 'glass') p = mix(p, CLOSED.face, turn);
     // Drawn out, then lifted away; never towards the camera. Laid on its back, the letter's own axis already points up.
@@ -83,20 +81,23 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
     light: lerp(lerp(lerp(.42 - touch.glance, -.8, wideOpen), .1, turn), .15, home) + touch.tiltX * .1 * free,
     bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1.08, 1.6), ease(s, 4.55, 5)),
     sleep: lerp(lerp(.87, .8, wideOpen), .87, home),
-    // The light takes its time across the plate: this is the moment the letter becomes a product.
-    wake: smooth(s, 1.46, 1.98) * (1 - ease(s, 4.02, 4.34)),
+    wake: awake(s) ? 1 : 0,
   };
 }
 
 /** The studio's lights: 1 lit, 0 only the screen. */
 export const studioLight = (s: number): number => 1 - ease(s, 1.14, 1.72) * (1 - ease(s, 4.16, 4.86));
-/** How much of a scene's text is there. It clears before the next arrives, so two never share the same place. */
-export const presence = (s: number, scene: number): number => {
-  if (scene === SCENE.letter) return 1 - clamp((s - .06) / .26);
-  if (scene === SCENE.together) return clamp((s - 4.72) / .22);
-  // The words about a plate come out with it. The product's wait until the letter has moved aside.
-  return clamp((s - scene + (scene > SCENE.product ? .7 : .46)) / .22) * (1 - clamp((s - scene - .05) / .2));
-};
+/**
+ * Between which moments a scene's words may stand. Inside, they are there; outside, they are not: scrolling decides which, and the change
+ * itself takes its own short time (`--on` in stage.css). So wherever somebody stops, no word is left half drawn. Each stretch lies where
+ * nothing that moves can touch the words: `tests/e2e/path.e2e.ts` measures that all along the way.
+ */
+const STAY: Record<number, readonly [from: number, to: number]> = { 0: [-1, .2], 1: [.86, 1.05], 2: [1.7, 2.12], 3: [2.6, 3.1], 4: [3.56, 4.05], 5: [4.86, 9] };
+export const present = (s: number, scene: number): boolean => { const [from, to] = STAY[scene] ?? [0, 0]; return s > from && s < to; };
+/** The form belongs to the product, its logic and its data. */
+export const editable = (s: number): boolean => s > 1.72 && s < 4.05;
+/** From here the front plate faces the reader and its screen is on. The light then crosses it in its own time: this is the moment the letter becomes a product. */
+export const awake = (s: number): boolean => s > 1.66 && s < 4.05;
 
 /** The end of the page: the four plates come back together as the last words are read, and the light settles on them. */
 export function closingPose(progress: number, box: Box, touch: Touch, shape: 'wide' | 'tall'): Pose {

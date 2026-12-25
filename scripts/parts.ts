@@ -6,7 +6,7 @@ import {
 } from 'three';
 import { type Board, box, disc, line, type Plate, type Point, rect } from '../src/object/engrave';
 import { circle, G, inset, pathOf, shapeOf, slab } from '../src/object/geometry';
-import { cut, materials, studio } from '../src/object/materials';
+import { cut, LOOKS, materials, studio } from '../src/object/materials';
 
 /** Square with its corners cut, like every plate on the site. */
 const square = (w: number, h = w, c = .24): Point[] => { const x = w / 2, y = h / 2; return [[x, y - c], [x - c, y], [-x + c, y], [-x, y - c], [-x, -y + c], [-x + c, -y], [x - c, -y], [x, -y + c]]; };
@@ -154,7 +154,7 @@ export async function drawPart(canvas: HTMLCanvasElement, name: PartName, size: 
   renderer.toneMapping = ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(2); renderer.setSize(size, size, false);
   const scene = new Scene(), root = new Group(), camera = new PerspectiveCamera(6, 1, 1, 200), light = .25, a = -.62 + light * .8;
-  scene.environment = studio(renderer); scene.environmentRotation.set(0, -light * 1.15, 0); scene.environmentIntensity = .95;
+  scene.environment = studio(renderer, LOOKS.studio); scene.environmentRotation.set(0, -light * 1.15, 0); scene.environmentIntensity = .95;
   // The blank lies in the V3 studio, whose soft box stands in front of the letter: tipped over, it hangs above the bench.
   if (name === 'blank') { scene.environmentRotation.set(-1.25, -.3, 0); scene.environmentIntensity = 1.15; }
   const ground = new Mesh(new PlaneGeometry(9, 9), new ShadowMaterial({ opacity: .5 })); ground.receiveShadow = true;

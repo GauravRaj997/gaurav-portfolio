@@ -38,15 +38,15 @@ const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', '
     <section class="layers" data-scene="1" aria-labelledby="layers-h">
       <h2 id="layers-h">I make every layer.</h2>
       <picture class="flat-only" aria-hidden="true"><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={apartTall.src} /><Image src={apart} widths={[900, 1500, 2400]} sizes="100vw" loading="lazy" alt="" /></picture>
-      <ol>{PLATES.map(([name, does]) => <li><h3>{name}</h3><p>{does}</p></li>)}</ol>
+      <ol>{PLATES.map(([name, does], i) => <li class={`n${i}`}><h3>{name}</h3><p>{does}</p></li>)}</ol>
     </section>
 
     <article class="igri" aria-labelledby="igri-h">
       <div class="panel p-product" data-scene="2">
         <h2 id="igri-h">IGRI Season 2</h2>
         <p class="lead">{pitch}</p>
-        <p class="try needs-js">This one runs. Give a team another kill or another place in match 2 and see what the plates behind it do.</p>
-        <p class="acts"><Btn look="solid" href="/work/igri">Read the case study</Btn><Btn href="https://igri-five.vercel.app">Open the live site</Btn></p>
+        <p class="try needs-js">This is not a picture. Change a result and the plates behind it work it out.</p>
+        <p class="acts"><Btn look="solid needs-js give-kill">Give Charlie a kill</Btn><Btn href="/work/igri">Read the case study</Btn><Btn href="https://igri-five.vercel.app">Open the live site</Btn></p>
         <p class="built">Next.js, Supabase, PostgreSQL. IGRI's own ranking rule, running here on sample teams.</p>
       </div>
       <div class="behind" data-screen="igri"><Board /></div>

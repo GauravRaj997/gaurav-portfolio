@@ -9,8 +9,8 @@ import type { Point } from '~/object/engrave';
 import { SCREEN } from '~/object/state';
 import { SplitText } from 'gsap/SplitText';
 import { board } from './board';
-import { all, clamp, lerp, one } from './dom';
-import { type Box, closingPose, poseAt, presence, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
+import { all, lerp, one } from './dom';
+import { type Box, closingPose, awake, editable, poseAt, present, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
 import { jump, placeOf, stopTravel, topOf, travel, travelTo } from './scroll';
 import type { Scene } from './setup';
 import { EASE, TIME } from './tokens';
@@ -24,6 +24,10 @@ let object: MachinedObject | null = null, loading: Promise<void> | null = null;
 const touch: Touch = { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 };
 /** One saved result on its way through the plates. */
 const trip = { leg: -1, rest: 0 };
+/** How far the light has crossed the front plate, 0 to 1. */
+let lit = 0;
+/** The plus on the form moves once, when the screen comes on: this can be used. */
+let invited = false;
 let lost = 0, glanced = false;
 /** The scene to come back to after the layout changed: a new window size or a turned tablet moves every distance. */
 let kept: number | null = null;
@@ -132,23 +136,21 @@ export const stage: Scene = ({ mode, signal }) => {
       const part = (['face', 'logic', 'data', 'base'] as const)[i];
       if (!part || !object) return;
       const [x, y] = mode.tall ? [edge, object.project(part, -1.2, 0, 0)[1]] as const : object.project(part, 0, 1.3, -.1);
-      li.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; li.style.setProperty('--on', clamp((s - .56 - i * .07) / .2).toFixed(3));
+      li.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; 
     });
   }
   function words(s: number) {
-    const letter = presence(s, SCENE.letter);
-    hero.style.setProperty('--on', letter.toFixed(3)); hero.classList.toggle('gone', letter < .02);
-    for (const { node, scene } of scenes) { const on = presence(s, scene); node.style.setProperty('--on', on.toFixed(3)); node.classList.toggle('gone', on < .02); }
+    hero.classList.toggle('gone', !present(s, SCENE.letter));
+    for (const { node, scene } of scenes) node.classList.toggle('gone', !present(s, scene));
     // The form stays while there is something to change: from the product to its data.
-    const form = clamp((s - 1.9) / .1) * (1 - clamp((s - 4.06) / .14));
-    entry.style.setProperty('--on', form.toFixed(3)); entry.classList.toggle('gone', form < .02);
+    entry.classList.toggle('gone', !editable(s));
     const light = studioLight(s);
     dusk.style.opacity = (1 - light).toFixed(3); root.classList.toggle('dim', light < .5 && scrollY < top + chapter.offsetHeight - 60);
   }
   const pose = () => {
     if (!object) return;
     if (inFooter) Object.assign(object.state, closingPose(footer, foot, touch, shape), { trip: -1, rest: 0 });
-    else Object.assign(object.state, poseAt(shown, slots, touch, shape), { trip: trip.leg, rest: trip.rest });
+    else Object.assign(object.state, poseAt(shown, slots, touch, shape), { trip: trip.leg, rest: trip.rest, wake: lit * lit * (3 - 2 * lit) * .5 + lit * .5 });
   };
 
   /* ----- pull, tilt, follow ----- */
@@ -173,8 +175,10 @@ export const stage: Scene = ({ mode, signal }) => {
     spring('pull', 120, 14, dt); spring('tiltX', 26, 8, dt); spring('tiltY', 26, 8, dt);
     // The scene follows the scroll with a little weight. The scroll itself is never touched.
     shown += (target - shown) * (1 - Math.exp(-dt * (mode.tall ? 16 : 11))); if (Math.abs(target - shown) < .0006) shown = target;
+    const on = awake(shown) ? 1 : 0; lit = on > lit ? Math.min(1, lit + dt / TIME.wake) : Math.max(on, lit - dt / TIME.reveal);
+    if (lit === 1 && !invited) { invited = true; entry.classList.add('invite'); }
     const free = inFooter || shown < 1.7 || shown > 4.05; // a screen that is being read does not follow the pointer
-    const key = [inFooter ? footer : shown, touch.pull, free ? touch.tiltX : 0, free ? touch.tiltY : 0, touch.loose, touch.glance, trip.leg, trip.rest].map((n) => n.toFixed(4)).join();
+    const key = [inFooter ? footer : shown, touch.pull, free ? touch.tiltX : 0, free ? touch.tiltY : 0, touch.loose, touch.glance, trip.leg, trip.rest, lit].map((n) => n.toFixed(4)).join();
     if (key === last) return; // nothing moved: nothing is drawn
     last = key;
     if (!inFooter) words(shown);
@@ -193,7 +197,7 @@ export const stage: Scene = ({ mode, signal }) => {
   const start = () => {
     measure();
     if (kept !== null) { const s = kept; kept = null; jump(top + windowsFor(s, shape) * window_ - (s > 0 ? .04 * window_ : 0)); }
-    read(); shown = target; words(shown); if (object) moveInto(inFooter ? footSet : set);
+    read(); shown = target; lit = awake(shown) ? 1 : 0; words(shown); if (object) moveInto(inFooter ? footSet : set);
   };
   const measureFoot = () => { const b = footSet.getBoundingClientRect(), r = footSlot.getBoundingClientRect(); foot = { x: (r.left - b.left + r.width / 2) / b.width, y: (r.top - b.top + r.height / 2) / b.height, h: r.height / b.height }; };
 
@@ -273,7 +277,7 @@ export const stage: Scene = ({ mode, signal }) => {
     set.append(canvas); // it may be in the footer
     gsap.ticker.remove(tick); ScrollTrigger.removeEventListener('refresh', start); root.classList.remove('dim', 'gl');
     under.style.cssText = ''; page.style.clipPath = ''; dusk.style.opacity = '';
-    for (const node of [hero, entry, ...names, ...scenes.map((x) => x.node)]) { node.classList.remove('gone'); node.style.removeProperty('--on'); node.style.transform = ''; }
+    for (const node of [hero, entry, ...names, ...scenes.map((x) => x.node)]) { node.classList.remove('gone'); node.style.transform = ''; }
     aim.pull = 0; touch.pull = 0;
   }, { once: true });
 };

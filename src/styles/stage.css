@@ -19,11 +19,17 @@
 .slot-together { left: 70vw; top: 53svh; height: min(52svh, 42vw); }
 
 /* ----- the letter ----- */
-.hero { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: var(--on, 1); }
+.hero { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: var(--on); }
 .hero :is(a, button) { pointer-events: auto; }
+/* Words are there or not: src/motion/poses.ts says when. The change takes its own time, longer to arrive than to leave. */
+@property --on { syntax: '<number>'; inherits: true; initial-value: 1; }
+.js:not(.flat) :is(.hero, .layers, .layers li, .panel, .entry) { transition: --on var(--t-move) var(--out); }
+.layers li { --on: 1; } .n1 { --i: 1; } .n2 { --i: 2; } .n3 { --i: 3; }
+.js:not(.flat) .layers li { transition-delay: calc(var(--i, 0) * 70ms + 90ms); }
+.js:not(.flat) :is(.hero, .layers, .layers li, .panel, .entry).gone, .js:not(.flat) .layers.gone li { --on: 0; transition: --on var(--t-response) linear; transition-delay: 0s; }
 .gone { pointer-events: none !important; }
 .gone :is(a, button, summary) { pointer-events: none !important; }
-.hero h1 { position: absolute; left: calc(var(--edge) - .045em); top: calc(5svh + 44px); font-size: var(--fs-masthead); line-height: .84; letter-spacing: -.032em; white-space: nowrap; }
+.hero h1 { position: absolute; left: calc(var(--edge) - .045em); top: calc(5svh + 44px); font-size: var(--fs-masthead); line-height: .84; letter-spacing: -.02em; white-space: nowrap; transform: translateY(calc((1 - var(--on)) * -.16em)); }
 /* Clash Display leaves these pairs open at this size. */
 .hero h1 span + span { margin-left: .02em; }
 .who { position: absolute; left: var(--edge); bottom: max(7svh, env(safe-area-inset-bottom)); width: min(33vw, 440px); }
@@ -38,21 +44,19 @@
 
 /* ----- apart ----- */
 .layers { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.layers h2 { position: absolute; left: var(--edge); top: calc(5svh + 52px); font-size: var(--fs-section); max-width: 5em; clip-path: inset(-10% calc((1 - clamp(0, var(--on, 1) * 2.4 - 1.4, 1)) * 100%) -14% 0); }
-.layers li { position: absolute; left: 0; top: 0; width: 0; opacity: calc(var(--on, 1)); }
+.layers h2 { position: absolute; left: var(--edge); top: calc(5svh + 52px); font-size: var(--fs-section); max-width: 5em; clip-path: inset(-10% calc((1 - var(--on)) * 100%) -14% 0); }
+.layers li { position: absolute; left: 0; top: 0; width: 0; opacity: calc(var(--on)); }
 .layers li > * { position: absolute; left: 0; transform: translateX(-50%); white-space: pre; text-align: center; }
 /* Each name stands on its plate, on a line that grows out of it. */
 .layers li h3 { bottom: 82px; font-size: var(--fs-tool); }
 .layers li p { bottom: 42px; height: 34px; font-size: var(--fs-small); line-height: 17px; color: var(--ink-soft); }
-.layers li::before { content: ''; position: absolute; left: 0; bottom: 8px; width: 1px; height: 28px; background: currentcolor; transform: scaleY(var(--on, 1)); transform-origin: 50% 100%; }
-.layers.gone li { opacity: 0; }
+.layers li::before { content: ''; position: absolute; left: 0; bottom: 8px; width: 1px; height: 28px; background: currentcolor; transform: scaleY(var(--on)); transform-origin: 50% 100%; }
 .flat-only { display: none; }
 
 /* ----- the product and the plates behind it ----- */
 .behind { position: absolute; left: 0; top: 0; z-index: 0; transform-origin: 0 0; width: var(--sw); height: var(--sh); }
 .js:not(.flat, .gl) .behind { visibility: hidden; }
-.panel { position: absolute; z-index: 2; left: 67vw; right: var(--edge); top: 51svh; max-width: 440px; transform: translateY(-50%); color: var(--ivory); --ring: var(--copper); opacity: var(--on, 1); clip-path: inset(-20px calc((1 - var(--on, 1)) * 100%) -20px -20px); }
-.panel.gone { clip-path: inset(0 100% 0 0); }
+.panel { position: absolute; z-index: 2; left: 67vw; right: var(--edge); top: 51svh; max-width: 440px; transform: translateY(-50%); color: var(--ivory); --ring: var(--copper); opacity: var(--on); clip-path: inset(-20px calc((1 - var(--on)) * 100%) -20px -20px); }
 .p-product { left: calc(var(--edge) + var(--sw) + 7vw); max-width: 560px; }
 .panel h2 { font-size: var(--fs-invite-line); }
 .panel h3 { font-size: var(--fs-sub); margin-bottom: 18px; }
@@ -104,7 +108,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .hint { display: none; }
   .slot-apart { left: 67vw; top: 60svh; height: min(58svh, 90vw); }
   .slot-screen { left: 50vw; top: calc(58px + var(--sh) / 2); }
-  .slot-together { --th: min(36svh, 72vw, 100svh - 96px - 5svh - var(--fs-section-tall) * 1.9 - 235px); left: 50vw; top: calc(96svh - var(--th) / 2); height: var(--th); }
+  .slot-together { --th: min(36svh, 72vw, 100svh - 96px - 5svh - var(--fs-section-tall) * 1.9 - 262px); left: 50vw; top: calc(96svh - var(--th) / 2); height: var(--th); }
   .layers h2 { top: 70px; font-size: var(--fs-section-tall); max-width: none; }
   .layers li > * { transform: none; text-align: left; }
   .layers li h3 { bottom: 0; font-size: var(--fs-key); }
@@ -114,7 +118,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .panel h2 { font-size: var(--fs-plate-tall); }
   .panel h3 { font-size: var(--fs-role-tall); margin-bottom: 4px; }
   .panel .lead { font-size: var(--fs-note); margin: 8px 0 12px; }
-  .panel .try, .p-product .built { display: none; }
+  .panel :is(.try, .give-kill), .p-product .built { display: none; }
   /* Both links on one line: under them is the form. */
   .p-product .acts { flex-wrap: nowrap; gap: 8px; }
   .p-product .lead { line-height: 1.36; margin: 6px 0 9px !important; }
@@ -156,11 +160,11 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 }
 
 @media (min-width: 600px) and (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .slot-apart { left: 64vw; top: 58svh; height: min(58svh, 92vw); }
+  .slot-apart { left: 64vw; top: 60svh; height: min(55svh, 86vw); }
   .pin { --edge: var(--pad); --sh: min(80vw, 53svh); --sw: calc(var(--sh) * .918); --ly: calc(84px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); }
   .hero h1 { top: 84px; }
   .layers li h3 { font-size: var(--fs-role-tall); }
-  .layers li::before { display: block; left: calc(100% + 118px); bottom: 9px; width: 9vw; height: 1px; transform: scaleX(var(--on, 1)); transform-origin: 0 50%; }
+  .layers li::before { display: block; left: calc(100% + 118px); bottom: 9px; width: 9vw; height: 1px; transform: scaleX(var(--on)); transform-origin: 0 50%; }
 }
 
 /* The finished page: reduced motion, no scripts, no graphics card, and windows too low to pin anything in. */

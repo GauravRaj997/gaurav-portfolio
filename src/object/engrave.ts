@@ -42,6 +42,14 @@ const block = (b: Board, [x, y, w, h]: Rect, lines: number, bold = false) => {
 /** "Many" end of a link, at p, opening towards the block in direction (dx, dy). */
 const many = (b: Board, [x, y]: Point, dx: number, dy: number) => { for (const s of [-1, 1]) line(b, [[x - dx * .055, y - dy * .055], [x + dy * s * .034, y + dx * s * .034]], FINE); };
 
+/** A machinist's alphabet: single strokes on a grid 4 wide and 6 high. Only the letters of his name. */
+const GLYPHS: Record<string, readonly Path[]> = {
+  G: [[[4, 5], [3, 6], [1, 6], [0, 5], [0, 1], [1, 0], [3, 0], [4, 1], [4, 3], [2.2, 3]]], A: [[[0, 0], [0, 4], [2, 6], [4, 4], [4, 0]], [[0, 2.2], [4, 2.2]]], U: [[[0, 6], [0, 1], [1, 0], [3, 0], [4, 1], [4, 6]]],
+  R: [[[0, 0], [0, 6], [3, 6], [4, 5], [4, 3.9], [3, 2.9], [0, 2.9]], [[2, 2.9], [4, 0]]], V: [[[0, 6], [2, 0], [4, 6]]], J: [[[4, 6], [4, 1], [3, 0], [1, 0], [0, 1]]],
+};
+/** Lettering cut with one pass of a fine tool. h is the height of a letter; returns nothing for a space but its width. */
+const letter = (b: Board, text: string, [x, y]: Point, h: number) => { [...text].forEach((ch, i) => { for (const s of GLYPHS[ch] ?? []) line(b, s.map(([gx, gy]): Point => [x + (i * 5.7 + gx) * h / 6, y + gy * h / 6]), h * .13, .95); }); };
+
 const LOG: Path = [[1.14, .68], [1.14, .935], [.835, 1.24], [-.835, 1.24], [-1.14, .935], [-1.14, -.935], [-.835, -1.24], [.835, -1.24], [1.14, -.935], [1.14, .14]];
 const corner = (i: number): Point => [.55 + .2 * Math.sin(i * Math.PI / 3), -.1 + .2 * Math.cos(i * Math.PI / 3)];
 const HEX: Path = [0, 1, 2, 3, 4, 5, 6].map(corner);
@@ -58,6 +66,8 @@ const interfacePlate: Plate = { // The leaderboard itself, in outline: its title
     for (const [y, from] of [[-.14, .28], [-.42, .44]] as const) { rect(b, [from + .06, y, .13, .085], .55); rect(b, [.72, y, .13, .085], .55); }
     rect(b, [-.55, -1, .2, .14], .85);
     for (const [x, w] of [[-.265, .29], [.02, .2], [.27, .22]] as const) line(b, box(x, -1, w, .14), FINE);
+    // His name, at the size an engraver signs: found at the end of the page.
+    letter(b, 'GAURAV RAJ', [.645, -.6], .036); letter(b, 'GURJAR', [.645, -.662], .036);
     port(b, PORT.save); port(b, PORT.back);
   },
   light: [[[.1, .13], [1.06, .13], [1.06, -.47], PORT.save], [PORT.back, [.57, .87], [-.44, .87], [-.68, .63], [-.68, .42], [-.74, .42]]],
@@ -164,13 +174,26 @@ const texture = (data: Uint8Array, size: number) => {
 /** Long loops ask this now and then. It gives the page a turn whenever more than a few milliseconds have gone, so a slow phone keeps scrolling. */
 export const turns = () => { let since = performance.now(); return async () => { if (performance.now() - since < 7) return; await new Promise<void>((next) => { setTimeout(next); }); since = performance.now(); }; };
 
-export interface EngravingOptions { size: number; weight: number; grain: HTMLCanvasElement | null; depth: number }
+/** Where less light gets in although nothing is cut: round a bolt, along a raised rim. Lines and discs, blurred. */
+export interface Corners { lines: readonly Path[]; discs: readonly (readonly [x: number, y: number, r: number])[] }
+function shade(size: number, { lines, discs }: Corners) {
+  const { c } = board(size, 1), away = 4;
+  c.fillStyle = '#000'; c.fillRect(-2, -2, 4, 4); c.shadowColor = '#fff'; c.shadowOffsetX = away * size / 2.6;
+  // Shadows of things drawn off the canvas: Safari has no canvas filter.
+  for (const [blur, w, a] of [[22, .05, .55], [8, .02, .7]] as const) {
+    c.shadowBlur = blur * size / 512; c.globalAlpha = a; c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = w;
+    for (const l of lines) { trace(c, l.map(([x, y]) => [x - away, y])); c.closePath(); c.stroke(); }
+    for (const [x, y, r] of discs) { c.beginPath(); c.arc(x - away, y, r, 0, 7); c.fill(); }
+  }
+  return c.getImageData(0, 0, size, size).data;
+}
+export interface EngravingOptions { corners: Corners; size: number; weight: number; grain: HTMLCanvasElement | null; depth: number }
 
 /**
  * Two maps for one plate. relief: the normal of the cut surface, with the depth of the cut in alpha.
  * route: how far along its path the light is at each point (red), and how near that channel is (green).
  */
-export async function engraving({ draw, light }: Plate, { size, weight, grain, depth }: EngravingOptions) {
+export async function engraving({ draw, light }: Plate, { size, weight, grain, depth, corners }: EngravingOptions) {
   const rest = turns();
   const b = board(size, weight);
   draw(b);
@@ -208,7 +231,7 @@ export async function engraving({ draw, light }: Plate, { size, weight, grain, d
     for (const [w, a] of [[.19, .06], [.15, .08], [.11, .12], [.085, .3], [.06, 1]] as const) { near.strokeStyle = `rgba(255,255,255,${a})`; near.lineWidth = w; trace(near, path); near.stroke(); }
   }
   await rest();
-  const f = far.getImageData(0, 0, s, s).data, m = near.getImageData(0, 0, s, s).data, route = new Uint8Array(s * s * 4);
-  for (let i = 0; i < route.length; i += 4) { route[i] = f[i] ?? 0; route[i + 1] = m[i] ?? 0; route[i + 3] = 255; }
+  const f = far.getImageData(0, 0, s, s).data, o = shade(s, corners), m = near.getImageData(0, 0, s, s).data, route = new Uint8Array(s * s * 4);
+  for (let i = 0; i < route.length; i += 4) { route[i] = f[i] ?? 0; route[i + 1] = m[i] ?? 0; route[i + 2] = o[i] ?? 0; route[i + 3] = 255; }
   return { relief: texture(out, size), route: texture(route, s) };
 }

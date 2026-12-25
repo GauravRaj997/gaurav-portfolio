@@ -1,6 +1,6 @@
 /** The motion tables of design_system.md, for scripted movement. Seconds. src/styles/tokens.css has the CSS half. */
 export const TIME = {
-  response: .28, settle: .5, rows: .85, reveal: .8, heading: 1, plate: 1.15, travel: 1.4,
+  response: .28, settle: .5, rows: .85, reveal: .8, heading: 1, wake: .95, plate: 1.15, travel: 1.4,
 } as const;
 
 export const EASE = {

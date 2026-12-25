@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { facing, matrixFor, type Quad } from '~/lib/homography';
-import { closingPose, poseAt, presence, SCENE, sceneAt, type Slots, studioLight, TRACK, windowsFor } from '~/motion/poses';
+import { closingPose, awake, editable, poseAt, present, SCENE, sceneAt, type Slots, studioLight, TRACK, windowsFor } from '~/motion/poses';
 import { CLOSED, HIDDEN, type Part } from '~/object/state';
 
 const slots: Slots = { letter: { x: .63, y: .6, h: .58 }, apart: { x: .57, y: .57, h: .54 }, screen: { x: .26, y: .51, h: .75 }, together: { x: .7, y: .53, h: .52 } };
 const rest = { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, SHAPES = ['wide', 'tall'] as const;
 /** Everything in a frame as one row of numbers. */
-const numbers = (s: number, shape: 'wide' | 'tall') => { const { parts, ...others } = poseAt(s, slots, rest, shape); return [...Object.values(parts).flat(), ...Object.values(others) as number[]]; };
+const numbers = (s: number, shape: 'wide' | 'tall') => { const { parts, wake, ...others } = poseAt(s, slots, rest, shape); expect(wake).toBe(awake(s) ? 1 : 0); return [...Object.values(parts).flat(), ...Object.values(others) as number[]]; };
 
 describe.each(SHAPES)('the opening chapter, %s', (shape) => {
   it('starts and ends as the closed letter', () => {
@@ -42,8 +42,11 @@ describe.each(SHAPES)('the opening chapter, %s', (shape) => {
 });
 
 it('no two texts share the page', () => {
-  for (let s = 0; s <= 5; s += .01) expect(Object.values(SCENE).filter((scene) => presence(s, scene) > .02).length, s.toFixed(2)).toBeLessThanOrEqual(1);
-  for (const scene of Object.values(SCENE)) expect(presence(scene, scene)).toBeCloseTo(1, 5);
+  for (let s = 0; s <= 5; s += .01) expect(Object.values(SCENE).filter((scene) => present(s, scene)).length, s.toFixed(2)).toBeLessThanOrEqual(1);
+  for (const scene of Object.values(SCENE)) expect(present(scene, scene)).toBe(true);
+});
+it('the light crosses a plate only while it faces the reader, and the form is there only with the screen', () => {
+  for (const shape of SHAPES) for (let s = 0; s <= 5; s += .01) { if (awake(s)) { const { az, el } = poseAt(s, slots, rest, shape); expect(Math.abs(az) + Math.abs(el), s.toFixed(2)).toBeLessThan(.001); } if (editable(s)) expect(awake(s)).toBe(true); }
 });
 it('the studio is lit for the letter and dark for the screen', () => { expect([0, 1, 2, 3, 4, 5].map((s) => Math.round(studioLight(s)))).toEqual([1, 1, 0, 0, 0, 1]); });
 it('the page ends with the letter closed', () => { expect(closingPose(1, slots.letter, rest, 'wide').parts).toEqual(CLOSED); });

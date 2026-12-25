@@ -2,7 +2,7 @@
 // The same numbers appear on three plates: the table, the sum behind it, and the rows behind that.
 import { gsap } from 'gsap';
 import { leaderboard, LIMITS, type MatchResult, nth, pointsForPlace, refusal, SAMPLE, type Standing, tieBreak, verdict } from '~/mechanisms/igri';
-import { all, make, one } from './dom';
+import { all, make, maybe, one } from './dom';
 import { EASE, TIME } from './tokens';
 
 type Results = Record<string, MatchResult>;
@@ -14,7 +14,7 @@ const rank = (second: Results): Standing[] => leaderboard(SAMPLE.map((s) => ({ t
 const same = (a: Results, b: Results) => TEAMS.every((t) => of(a, t).placement === of(b, t).placement && of(a, t).kills === of(b, t).kills);
 
 /** What the visitor saved. Kept outside, so that another layout does not lose it. */
-let saved = sample(), draft = sample(), team = 'Charlie', refused: string[] = [];
+let saved = sample(), draft = sample(), team = 'Charlie', refused: string[] = [], flying = false, landed = '';
 
 export interface BoardEvents {
   /** The visitor touched a number: time to show the plate that will use it. */
@@ -28,10 +28,11 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
   const form = one<HTMLFormElement>('.entry'), body = one('.bd tbody'), rows = new Map(all('tr', body).map((tr) => [tr.dataset['team'] ?? '', tr]));
   const save = one<HTMLButtonElement>('.save', form), reset = one<HTMLButtonElement>('.reset', form), sum = one('.p-logic .sum'), why = one('.why'), stored = one('.p-data tbody');
   const row = (t: string) => { const r = rows.get(t); if (!r) throw new Error(`No row for ${t}`); return r; };
+  const give = maybe('.give-kill');
   const dirty = () => !same(draft, saved), untouched = () => same(saved, sample());
   let table = rank(saved);
 
-  const line = (label: string, value: string, look = '') => { const div = make('div', look); div.append(make('dt', '', label), make('dd', '', value)); return div; };
+  const line = (label: string, value: string, look = '', was = '') => { const div = make('div', look), dt = make('dt', '', label); if (was) dt.append(make('small', '', was)); div.append(dt, make('dd', '', value)); return div; };
 
   /** The plate behind: this team's points, as the rule adds them up, from the numbers on the form. */
   function drawSum() {
@@ -39,15 +40,17 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
     if (!first) return;
     const before = pointsForPlace(first.placement) + first.kills, was = of(saved, team);
     sum.replaceChildren(
-      line(`${nth(d.placement)} place`, String(place), d.placement === was.placement ? '' : 'new'),
-      line(`${d.kills} ${d.kills === 1 ? 'kill' : 'kills'}`, `+ ${d.kills}`, d.kills === was.kills ? '' : 'new'),
+      line(`${nth(d.placement)} place`, String(place), d.placement === was.placement ? '' : 'new', d.placement === was.placement ? '' : `was ${nth(was.placement)}`),
+      line(`${d.kills} ${d.kills === 1 ? 'kill' : 'kills'}`, `+ ${d.kills}`, d.kills === was.kills ? '' : 'new', d.kills === was.kills ? '' : `was ${String(was.kills)}`),
       line('Match 1', `+ ${before}`),
-      line(`Team ${team}`, String(place + d.kills + before), 'total'),
+      line(`Team ${team}`, String(place + d.kills + before), 'total', of(draft, team).kills + place === of(saved, team).kills + pointsForPlace(was.placement) ? '' : `was ${String(pointsForPlace(was.placement) + was.kills + before)}`),
     );
     const taken = TEAMS.find((t) => t !== team && of(draft, t).placement === d.placement);
     const pair = next.findIndex((r, i) => i > 0 && r.points === next[i - 1]?.points), upper = next[pair - 1], lower = next[pair];
     const text = refused.length ? `${refusal(TEAMS.map((t) => of(draft, t))) ?? ''} ${refused.join(' and ')} are both ${nth(of(draft, refused[0] ?? team).placement)}.`
+      : flying ? 'Looking for two teams on one place, then writing all four rows.'
       : dirty() ? (taken ? `${taken} is ${nth(d.placement)} already. Save it and see what the database says.` : `${verdict(table, next, team)} Save to move the table.`)
+      : landed ? landed
       : untouched() && why.closest('.entry') ? `This one runs. Give Team ${team} another kill, then save it.`
       : upper && lower ? `${upper.team} and ${lower.team} are level on ${lower.points}. ${tieBreak(upper, lower)}` : 'No ties. Points alone decide the order.';
     if (why.textContent !== text) why.textContent = text;
@@ -76,6 +79,12 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
         b.setAttribute('aria-disabled', String(v === LIMITS[field][by > 0 ? 1 : 0]));
       }
     }
+    const state = refused.length ? 'Refused' : flying ? 'Saving' : dirty() ? 'Not saved yet' : landed ? 'Saved' : '', tag = one('.entry-state', form);
+    if (tag.textContent !== state) tag.textContent = state;
+    form.dataset['state'] = state;
+    const next = rank(draft);
+    for (const [t, tr] of rows) { const now = table.find((r) => r.team === t)?.points, then = next.find((r) => r.team === t)?.points, cell = one('.bd-p', tr); if (dirty() && now !== then) cell.dataset['next'] = String(then); else delete cell.dataset['next']; }
+    if (give) one('.face', give).textContent = `Give ${team} a kill`;
     save.classList.toggle('ready', dirty()); reset.hidden = untouched() && !dirty();
     for (const [t, tr] of rows) {
       const pick = one('.bd-pick', tr);
@@ -107,12 +116,12 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
 
   for (const [t, tr] of rows) {
     const pick = one<HTMLButtonElement>('.bd-pick', tr); pick.disabled = false;
-    pick.addEventListener('click', () => { team = t; draw(); }, { signal });
+    pick.addEventListener('click', () => { team = t; landed = ''; draw(); }, { signal });
   }
   for (const step of all('.step', form)) for (const b of all('button', step)) b.addEventListener('click', () => {
     const field = step.dataset['field'] as Field, m = of(draft, team), v = m[field] + Number(b.dataset['by']), [min, max] = LIMITS[field];
     if (v < min || v > max) return;
-    m[field] = v; refused = []; draw(); events.onChange();
+    m[field] = v; refused = []; landed = ''; form.classList.remove('invite'); draw(); events.onChange();
   }, { signal });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -122,10 +131,17 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
       refused = TEAMS.filter((t) => of(draft, t).placement === twice); draw(); events.onRefuse();
       return;
     }
-    saved = structuredClone(draft); refused = [];
-    events.onSave(() => { settle(); drawRows(true); draw(); });
+    const mine = team; saved = structuredClone(draft); refused = []; flying = true; draw();
+    events.onSave(() => {
+      flying = false; settle(); drawRows(true);
+      const at = table.findIndex((r) => r.team === mine), me = table[at], rival = [table[at - 1], table[at + 1]].find((r) => r?.points === me?.points);
+      if (me) landed = `Saved. ${mine} is ${nth(at + 1)} with ${String(me.points)} points${rival ? `, level with ${rival.team}. ${table.indexOf(rival) < at ? tieBreak(rival, me) : tieBreak(me, rival)}` : '.'}`;
+      draw();
+    });
   }, { signal });
-  reset.addEventListener('click', () => { saved = sample(); draft = sample(); refused = []; settle(); drawRows(); draw(); save.focus({ preventScroll: true }); }, { signal });
+  reset.addEventListener('click', () => { saved = sample(); draft = sample(); refused = []; landed = ''; settle(); drawRows(); draw(); save.focus({ preventScroll: true }); }, { signal });
 
+  // The same step as the plus on the form, for whoever reads the words first. The keyboard goes on from there.
+  give?.addEventListener('click', () => { const plus = one<HTMLButtonElement>('.step[data-field=kills] [data-by="1"]', form); plus.focus({ preventScroll: true }); plus.click(); }, { signal });
   settle(); drawRows(); draw();
 }
