@@ -67,7 +67,7 @@ const interfacePlate: Plate = { // The leaderboard itself, in outline: its title
     rect(b, [-.55, -1, .2, .14], .85);
     for (const [x, w] of [[-.265, .29], [.02, .2], [.27, .22]] as const) line(b, box(x, -1, w, .14), FINE);
     // His name, at the size an engraver signs: found at the end of the page.
-    letter(b, 'GAURAV RAJ', [.645, -.6], .036); letter(b, 'GURJAR', [.645, -.662], .036);
+    letter(b, 'GAURAV RAJ', [.685, -.592], .04); letter(b, 'GURJAR', [.685, -.662], .04);
     port(b, PORT.save); port(b, PORT.back);
   },
   light: [[[.1, .13], [1.06, .13], [1.06, -.47], PORT.save], [PORT.back, [.57, .87], [-.44, .87], [-.68, .63], [-.68, .42], [-.74, .42]]],

@@ -26,6 +26,8 @@ const touch: Touch = { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 };
 const trip = { leg: -1, rest: 0 };
 /** How far the light has crossed the front plate, 0 to 1. */
 let lit = 0;
+/** The last bolt of the page: it is turned home when everything else is, and comes out again when somebody scrolls back up. */
+let seat = 0;
 /** The plus on the form moves once, when the screen comes on: this can be used. */
 let invited = false;
 let lost = 0, glanced = false;
@@ -149,7 +151,7 @@ export const stage: Scene = ({ mode, signal }) => {
   }
   const pose = () => {
     if (!object) return;
-    if (inFooter) Object.assign(object.state, closingPose(footer, foot, touch, shape), { trip: -1, rest: 0 });
+    if (inFooter) Object.assign(object.state, closingPose(footer, foot, touch, shape, seat), { trip: -1, rest: 0 });
     else Object.assign(object.state, poseAt(shown, slots, touch, shape), { trip: trip.leg, rest: trip.rest, wake: lit * lit * (3 - 2 * lit) * .5 + lit * .5 });
   };
 
@@ -177,8 +179,9 @@ export const stage: Scene = ({ mode, signal }) => {
     shown += (target - shown) * (1 - Math.exp(-dt * (mode.tall ? 16 : 11))); if (Math.abs(target - shown) < .0006) shown = target;
     const on = awake(shown) ? 1 : 0; lit = on > lit ? Math.min(1, lit + dt / TIME.wake) : Math.max(on, lit - dt / TIME.reveal);
     if (lit === 1 && !invited) { invited = true; entry.classList.add('invite'); }
+    const seated = inFooter && footer > .94 ? 1 : 0; if (inFooter) seat = seated ? Math.min(1, seat + dt / TIME.lock) : Math.max(0, seat - dt / TIME.settle);
     const free = inFooter || shown < 1.7 || shown > 4.05; // a screen that is being read does not follow the pointer
-    const key = [inFooter ? footer : shown, touch.pull, free ? touch.tiltX : 0, free ? touch.tiltY : 0, touch.loose, touch.glance, trip.leg, trip.rest, lit].map((n) => n.toFixed(4)).join();
+    const key = [inFooter ? footer : shown, touch.pull, free ? touch.tiltX : 0, free ? touch.tiltY : 0, touch.loose, touch.glance, trip.leg, trip.rest, lit, inFooter ? seat : 0].map((n) => n.toFixed(4)).join();
     if (key === last) return; // nothing moved: nothing is drawn
     last = key;
     if (!inFooter) words(shown);

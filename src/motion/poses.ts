@@ -44,7 +44,7 @@ const LETTER = 2.62, SCREEN_H = 2.44;
 /** Where the bolts are put away: above the picture. The object does not draw them from HIDDEN on. */
 const AWAY = 5.4;
 
-export type Pose = Omit<ObjectState, 'trip' | 'rest' | 'gain' | 'key' | 'paint'>;
+export type Pose = Omit<ObjectState, 'trip' | 'rest' | 'key' | 'paint'>;
 
 export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 'tall'): Pose {
   const tall = shape === 'tall', apart = CAMERA.apart[shape];
@@ -76,7 +76,7 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
     parts,
     az: az + touch.tiltX * .13 * free - .2 * touch.pull * (1 - wideOpen), el: el + touch.tiltY * .05 * free,
     span: lerp(lerp(lerp(span(slots.letter, LETTER), span(slots.apart, apart.units), wideOpen), span(slots.screen, SCREEN_H), turn), span(slots.together, LETTER), home) * (1 + .22 * touch.pull * (1 - wideOpen)),
-    x: at('x'), y: at('y'), pivot: .5 * (1 - onStage),
+    x: at('x'), y: at('y'), focus: [0, 0], last: 0, gain: 1, pivot: .5 * (1 - onStage),
     lay: tall ? ease(s, .1, .95) * (1 - ease(s, 1.02, 1.6)) : 0,
     light: lerp(lerp(lerp(.42 - touch.glance, -.8, wideOpen), .1, turn), .15, home) + touch.tiltX * .1 * free,
     bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1.08, 1.6), ease(s, 4.55, 5)),
@@ -99,13 +99,19 @@ export const editable = (s: number): boolean => s > 1.72 && s < 4.05;
 /** From here the front plate faces the reader and its screen is on. The light then crosses it in its own time: this is the moment the letter becomes a product. */
 export const awake = (s: number): boolean => s > 1.66 && s < 4.05;
 
-/** The end of the page: the four plates come back together as the last words are read, and the light settles on them. */
-export function closingPose(progress: number, box: Box, touch: Touch, shape: 'wide' | 'tall'): Pose {
-  const parts = { ...CLOSED }, t = ease(progress, .1, .96);
-  ORDER.forEach((part, i) => { const late = ease(progress, .02 + (5 - i) * .06, .62 + (5 - i) * .068); parts[part] = shift(CLOSED[part], 0, 0, (APART[part] - CLOSED[part][2]) * .62 * (1 - late)); });
+/**
+ * The end of the page, and of the day. The plates go back one by one while the view comes close, to the corner of the front plate where his
+ * name is cut, from the other side than the page began. `seat` is the last bolt, which takes its own time once everything else is home.
+ */
+export function closingPose(progress: number, box: Box, touch: Touch, shape: 'wide' | 'tall', seat = 1): Pose {
+  const parts = { ...CLOSED }, near = ease(progress, .08, .98), tall = shape === 'tall';
+  ORDER.forEach((part, i) => { const late = ease(progress, .02 + (5 - i) * .06, .6 + (5 - i) * .062); parts[part] = shift(CLOSED[part], 0, 0, (APART[part] - CLOSED[part][2]) * .62 * (1 - late)); });
+  /** It is turned home, goes a hair too far, and settles. */
+  const turned = seat < .8 ? 1 - ease(seat, 0, .8) : -.035 * Math.sin((seat - .8) / .2 * Math.PI);
   return {
-    parts, az: lerp(shape === 'tall' ? -.7 : -.95, -.4, t) + touch.tiltX * .13, el: lerp(.3, .1, t) + touch.tiltY * .05, span: LETTER / box.h * lerp(1.22, 1, t), x: box.x, y: box.y, pivot: .5,
-    // The light only crosses once the front plate covers the copper, which would answer it with one white flash.
-    lay: 0, light: lerp(-.9, .42, ease(progress, .62, 1)) + touch.tiltX * .1, bench: ease(progress, .5, 1), sleep: .84, wake: 0, // smoked glass: with nothing behind it, black would be a hole
+    parts, az: lerp(tall ? .95 : 1.15, tall ? .34 : .5, near) + touch.tiltX * .1, el: lerp(.34, .07, near) + touch.tiltY * .04,
+    span: LETTER / box.h * lerp(tall ? 1.5 : 1.9, 1, near), x: box.x, y: box.y, focus: [lerp(0, tall ? .34 : .5, near), lerp(0, tall ? -.5 : -.42, near)], last: progress > .9 || seat < 1 ? turned : 0, pivot: .5,
+    // The room is dark. One lamp crosses the edges as the bolt comes home.
+    lay: 0, light: lerp(-.75, .55, seat) + touch.tiltX * .12, gain: lerp(.62, .86, seat), bench: .6 * ease(progress, .4, 1), sleep: .9, wake: 0,
   };
 }

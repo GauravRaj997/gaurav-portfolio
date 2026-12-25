@@ -4,10 +4,12 @@ import hook from '../../assets/shots/gitflare/buzzword-warning.webp';
 import blank from '../assets/stills/part-blank.webp';
 import Btn from './Btn.astro';
 // The picture under the video stands in for its poster, which browsers load at once however far down the page it is.
-/** What he made in each: `contribution` in src/content/work, shortened. */
-const MADE = [
-  ['/work/igri', 'IGRI Season 2', "the public site, the organiser's panel, the scoring and the database."], ['/work/winter-arc', 'Winter Arc', 'the plan and its rules, the screens and the storage on the phone.'],
-  ['/work/gategard', 'GateGard', 'the camera pipeline, the rules, the event log and the screens, around existing detection models.'], ['/work/medread', 'MedRead', "the public site, the reviewer's app, the worker that reads and the database."],
+/** Four rules that do not hold, and what he does instead: `challenges` and `decisions` in src/content/work, shortened. Nothing here is not said there. */
+const CROSSED = [
+  ['Save the teams one at a time.', 'Replace the whole match at once.', 'When first and second swap places, saving one team leaves two in the same place halfway, and the database refuses that.', 'IGRI Season 2', '/work/igri'],
+  ['Sort the day by the clock.', 'Sort it by time since waking.', 'With a bedtime of 00:15, sleep would be the first thing you do.', 'Winter Arc', '/work/winter-arc'],
+  ['Take a weak reading as a maybe.', 'Under 50 percent, the rules are not read.', 'A gate should not open on a guess.', 'GateGard', '/work/gategard'],
+  ['Show the nearest medicine name.', 'Show what was read.', 'A wrong guess about a medicine is worse than no answer.', 'MedRead', '/work/medread'],
 ] as const;
 ---
 <section class="building" id="building" data-nav="work" aria-labelledby="building-h">
@@ -35,11 +37,14 @@ const MADE = [
 </section>
 
 <section class="ivory background" id="background" data-nav="about" aria-labelledby="bg-h">
-  <h2 id="bg-h" class="bg-line">From the first screen to the last database rule.</h2>
-  <ul class="habit-list">{MADE.map(([href, name, does]) => <li><a href={href}><b>{name}</b> <span>{does}</span></a></li>)}</ul>
+  <h2 id="bg-h" class="bg-line">What I crossed out</h2>
   <div class="bg-text">
-    <p class="lead">I am Gaurav, a full-stack software engineer. I made each of these on my own: the screens, the rules and the data behind them.</p>
+    <p class="lead">I am Gaurav, a full-stack software engineer. In each of these projects there was a simple rule that breaks somewhere. These are the four I did not keep, and what I wrote instead.</p>
     <p>My code has been on GitHub since 2023. I finished my MCA in July 2026, at Indira Gandhi National Open University, Delhi.</p>
     <p class="acts"><Btn href="/about">More about how I work</Btn></p>
   </div>
+  <ol class="crossed">{CROSSED.map(([was, now, why, name, href]) => <li>
+    <p class="was"><del>{was}</del></p>
+    <div class="now"><p><ins>{now}</ins></p><p class="why">{why} <a href={href}>{name}</a></p></div>
+  </li>)}</ol>
 </section>

@@ -14,7 +14,11 @@ export const SCREEN = { width: 2.24, height: 2.44 } as const;
 export interface ObjectState {
   /** Camera: angle round, angle up, height of the view in object units, and where the middle of the object sits in the frame, 0 to 1. */
   az: number; el: number; span: number; x: number; y: number;
+  /** The point of the letter that is looked at. */
+  focus: readonly [x: number, y: number];
   parts: Record<Part, Place>;
+  /** The last bolt, beside the name: 1 is one good turn out, 0 seated. */
+  last: number;
   /** How far behind its front the object turns: inside it for the letter, on the glass for the screen. */
   pivot: number;
   /** 0 standing, 1 lying on its back. */

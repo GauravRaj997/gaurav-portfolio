@@ -42,15 +42,15 @@ test.describe('desktop', () => {
   test('GateGard: the tie, the empty case and the unsure case are the program\'s own answers', async ({ page }) => {
     await open(page);
     await bring(page, '.camera', .1);
-    const answer = page.locator('.reason'), way = page.locator('.gateway'), sure = page.getByRole('slider', { name: 'How sure the camera is' });
+    const answer = page.locator('.reason'), way = page.locator('.gate-tool'), sure = page.getByRole('slider', { name: 'How sure the camera is' });
     await expect(answer).toHaveText('Restricted object detected: No bicycles on the walkway. The gate stays shut.');
     await expect(page.locator('.rules .applies')).toHaveCount(2); // both bicycle rules fit; on the tie, no wins
-    await page.getByRole('radio', { name: 'Bicycle in the lane' }).check({ force: true });
+    await page.locator('.ask label', { hasText: 'Vehicle lane' }).click();
     await expect(way).toHaveAttribute('data-outcome', 'ALLOWED'); await expect(answer).toContainText('The gate opens.');
     await sure.fill('55'); await expect(way).toHaveAttribute('data-outcome', 'UNKNOWN');
     await sure.fill('45'); await expect(way).toHaveAttribute('data-outcome', 'LOW_CONFIDENCE'); await expect(answer).toContainText('0.45 is below threshold 0.50');
-    await sure.fill('86'); await page.locator('[data-thing=backpack]').click(); // pointing at the picture is choosing
-    await expect(way).toHaveAttribute('data-outcome', 'MONITOR'); await expect(page.getByRole('radio', { name: 'Bag' })).toBeChecked();
+    await sure.fill('86'); await page.locator('.ask label', { hasText: 'Bag' }).click();
+    await expect(way).toHaveAttribute('data-outcome', 'MONITOR'); await expect(page.getByRole('radio', { name: 'Service door' })).toBeChecked();
   });
 
   test('Winter Arc: a handle, the keyboard and a typed time are the same day', async ({ page }) => {

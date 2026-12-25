@@ -18,7 +18,8 @@ test.describe('desktop', () => {
       expect(await page.locator('.picture').count()).toBeGreaterThanOrEqual(4);
       await expect(page.locator('.next')).toHaveAttribute('href', `/work/${WORK[(i + 1) % 4] ?? ''}`);
       await expect(page.locator('.rail [aria-current=page]')).toHaveText('Work');
-      expect(await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => /three|object/.test(r.name)).length)).toBe(0);
+      // Only GateGard's own page needs the graphics library: its yard stands in the opening.
+      if (id !== 'gategard') expect(await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => /three|object/.test(r.name)).length)).toBe(0);
     }
   });
 

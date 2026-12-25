@@ -2,12 +2,17 @@
 .arc-tool { --dial: min(47vw, 84svh, 860px); display: grid; grid-template-columns: var(--dial) auto 1fr; align-items: center; position: relative; }
 .dial { position: relative; width: var(--dial); aspect-ratio: 1; border-radius: 50%; container-type: inline-size; color: var(--ink); user-select: none; -webkit-user-select: none; background:
   radial-gradient(closest-side, var(--stone-89) 0 40%, transparent 40.4%),
+  /* Turned on a lathe: fine grooves, and a polished lip round the outside. */
+  radial-gradient(closest-side, transparent 97.2%, color-mix(in srgb, var(--black) 34%, transparent) 97.5%, var(--white) 98.4%, var(--stone-78) 100%),
+  repeating-radial-gradient(closest-side, color-mix(in srgb, var(--black) 7%, transparent) 0 .5px, transparent .5px 2.6px),
   conic-gradient(from 24deg, var(--stone-86), var(--stone-99) 9%, var(--stone-83) 19%, var(--stone-96) 31%, var(--stone-86) 42%, var(--stone-78) 51%, var(--stone-96) 60%, var(--stone-83) 71%, var(--stone-99) 82%, var(--stone-86));
   box-shadow: inset 0 0 0 1.5px var(--stone-99), inset 0 -3px 6px color-mix(in srgb, var(--black) 30%, transparent), 0 1px 0 var(--stone-63), 0 34px 60px -18px color-mix(in srgb, var(--stone-33) 62%, transparent), 0 8px 16px color-mix(in srgb, var(--stone-33) 30%, transparent); }
 .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .bands circle { fill: none; stroke-width: 62; }
 /* The channel the handles run in is cut into the face: dark at its upper edge. */
-.bands { filter: drop-shadow(0 -1.5px 0 var(--stone-58)) drop-shadow(0 1.5px 0 var(--white)); }
+.bands { filter: drop-shadow(0 -1.5px 0 var(--stone-48)) drop-shadow(0 1.5px 0 var(--white)); }
+/* The floor of the channel lies deeper than the face, so its upper wall throws a shade on it. */
+.dial::after { content: ''; position: absolute; inset: 1.9cqw; border-radius: 50%; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--black) 42%, transparent), transparent 34% 70%, color-mix(in srgb, var(--white) 24%, transparent)); -webkit-mask: radial-gradient(closest-side, transparent 86.6%, var(--black) 87%); mask: radial-gradient(closest-side, transparent 86.6%, var(--black) 87%); }
 .band.home { stroke: var(--copper-75); }
 .band.away { stroke: var(--stone-38); }
 .night { stroke: var(--steel-28); }
@@ -16,7 +21,7 @@
 .item circle { fill: var(--ink); }
 .item text { font: 500 22px var(--text); fill: var(--ink-2); }
 .item.anchor text { font-weight: 600; fill: var(--ink); }
-.hub { position: absolute; inset: 31.5%; border-radius: 50%; display: grid; place-content: center; text-align: center; gap: .1em; background: linear-gradient(155deg, var(--stone-96), var(--stone-83)); box-shadow: inset 0 1.5px 0 var(--white), inset 0 -2px 4px color-mix(in srgb, var(--black) 24%, transparent), 0 6px 14px color-mix(in srgb, var(--stone-33) 40%, transparent); }
+.hub { position: absolute; inset: 31.5%; border-radius: 50%; display: grid; place-content: center; text-align: center; gap: .1em; background: linear-gradient(155deg, var(--stone-96), var(--stone-83)); box-shadow: inset 0 1.5px 0 var(--white), inset 0 -2px 4px color-mix(in srgb, var(--black) 24%, transparent), 0 0 0 1px var(--stone-63), 0 6px 14px color-mix(in srgb, var(--stone-33) 55%, transparent), 0 18px 30px -6px color-mix(in srgb, var(--stone-33) 45%, transparent); }
 .hub-time { font: 600 10.4cqw/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .hub-name { font-size: max(15px, 2.7cqw); color: var(--ink-2); }
 /* A knurled copper knob. It stands proud of the dial, and sinks when it is taken. */

@@ -1,6 +1,6 @@
 // After the projects: the bench, the ivory plate and the footer.
 import { gsap } from 'gsap';
-import { one } from '../dom';
+import { all, one } from '../dom';
 import { byLine, drive, lightCut } from '../reveal';
 import type { Scene } from '../setup';
 import { EASE, TIME } from '../tokens';
@@ -13,7 +13,10 @@ export const closing: Scene = ({ mode }) => {
   lightCut(one('.flare .shot'), { trigger: one('.flare') });
   drive(mode, '.blank', 'top 100%', 'top 42%').fromTo('.fixture', { xPercent: 24, yPercent: 9 }, { xPercent: 0, yPercent: 0, ease: EASE.settle });
   byLine('.bg-line', { yPercent: 104 });
-  gsap.from('.habit-list li', { clipPath: 'inset(0 100% 0 0)', duration: TIME.reveal, stagger: .08, ease: EASE.wipe, scrollTrigger: { trigger: '.habit-list', start: 'top 82%' } });
+  // Each rule is read first, then struck out, and only then does the other one arrive. That order is the point.
+  for (const row of all('.crossed li')) gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 74%' } })
+    .fromTo(one('del', row), { '--cut': '0%' }, { '--cut': '100%', duration: TIME.reveal, delay: TIME.settle, ease: EASE.wipe })
+    .fromTo(one('.now', row), { clipPath: 'inset(-10% 100% -10% 0%)' }, { clipPath: 'inset(-10% 0% -10% 0%)', duration: TIME.heading, ease: EASE.arrive, clearProps: 'clipPath' }, '>-.12');
 };
 
 export const footer: Scene = ({ mode }) => {

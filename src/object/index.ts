@@ -166,7 +166,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
   bead.add(new Mesh(new SphereGeometry(.026, 12, 8), new MeshBasicMaterial({ color: new Color(6, 3.4, 1.8) })), halo, lamp);
   root.add(bead);
 
-  const state: ObjectState = { az: -.42, el: .1, span: 4.2, x: .5, y: .5, parts: { ...CLOSED }, pivot: .5, lay: 0, light: 0, gain: 1, key: 1, paint: 1, bench: 1, sleep: .92, wake: 0, trip: -1, rest: 0 };
+  const state: ObjectState = { az: -.42, el: .1, span: 4.2, x: .5, y: .5, focus: [0, 0], last: 0, parts: { ...CLOSED }, pivot: .5, lay: 0, light: 0, gain: 1, key: 1, paint: 1, bench: 1, sleep: .92, wake: 0, trip: -1, rest: 0 };
   const v = new Vector3(), a = new Vector3(), b = new Vector3();
   let width = 1, height = 1;
 
@@ -192,7 +192,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
     const s = state;
     for (const part of PARTS) { const [x, y, z, rx, ry, rz] = s.parts[part], g = groups[part]; g.position.set(x, y, z + s.pivot); g.rotation.set(rx, ry, rz); }
     // They are screws: they turn while the thread holds them, and slide once it is clear.
-    const out = Math.min(THREAD, Math.max(0, s.parts.bolts[2])); for (const one of screws) one.rotation.z = out * 15;
+    const out = Math.min(THREAD, Math.max(0, s.parts.bolts[2])); screws.forEach((one, i) => { one.rotation.z = out * 15 + (i === 2 ? s.last * 7 : 0); one.position.z = i === 2 ? Math.max(0, s.last) * .2 : 0; });
     groups.bolts.visible = s.parts.bolts[1] < HIDDEN;
     root.rotation.x = -Math.PI / 2 * s.lay;
     root.updateMatrixWorld();
@@ -204,8 +204,9 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
     // The camera keeps its distance and zooms. So the letter has the same perspective at every size, and one still fits them all.
     camera.fov = 2 * Math.atan(s.span / 2 / DISTANCE) * 180 / Math.PI; camera.updateProjectionMatrix();
     // The turning point is the middle of the front plate when seen from the front, so that a face-on screen has no parallax to correct.
-    camera.position.set(Math.sin(s.az) * Math.cos(s.el) * DISTANCE, Math.sin(s.el) * DISTANCE, Math.cos(s.az) * Math.cos(s.el) * DISTANCE);
-    camera.lookAt(0, 0, 0);
+    const [fx, fy] = s.focus;
+    camera.position.set(fx + Math.sin(s.az) * Math.cos(s.el) * DISTANCE, fy + Math.sin(s.el) * DISTANCE, Math.cos(s.az) * Math.cos(s.el) * DISTANCE);
+    camera.lookAt(fx, fy, 0);
     camera.setViewOffset(width, height, (.5 - s.x) * width, (.5 - s.y) * height, width, height);
     scene.environmentRotation.set(0, -s.light * 1.15, 0);
     scene.environmentIntensity = s.gain;
