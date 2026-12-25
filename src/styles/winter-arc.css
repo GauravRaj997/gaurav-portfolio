@@ -6,7 +6,11 @@
 .arc .built { color: var(--ink-2); }
 .arc-text { display: grid; gap: 14px; }
 @media (min-width: 900px) and (max-width: 1179px), (max-width: 1179px) and (min-aspect-ratio: 1/1) {
-  .arc-tool { --dial: min(42vw, 80svh); }
+  .arc-tool { --dial: min(40vw, 80svh); }
+  .plan-phone { width: 29vw; border-radius: 34px; padding: 8px; }
+  .plan { padding: 20px 12px 16px; border-radius: 26px; }
+  .plan li { gap: 6px; font-size: 14px; }
+  .aside { padding-left: 24px; }
   .arc .times { display: none; }
 }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {

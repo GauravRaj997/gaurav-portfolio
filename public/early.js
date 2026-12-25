@@ -6,7 +6,7 @@
   const forced = new URLSearchParams(location.search).has('still');
   const set = () => {
     const still = forced || reduced.matches || root.contains('late');
-    root.toggle('still', still); root.toggle('flat', still || short.matches); // short: too low to pin anything
+    root.toggle('still', still); root.toggle('flat', still || short.matches || root.contains('nogl')); // short: too low to pin anything
   };
   root.remove('nojs'); root.add('js'); set();
   short.addEventListener('change', set); reduced.addEventListener('change', set);

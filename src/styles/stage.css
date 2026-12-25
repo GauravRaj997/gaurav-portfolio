@@ -61,22 +61,11 @@
 .panel .built { margin-top: 18px; }
 .panel p + p { margin-top: 12px; }
 .p-product .acts + .built { margin-top: 18px; }
-.sum { display: grid; font: 500 var(--fs-tool)/1.1 var(--display); }
-.sum div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; }
-.sum dd { margin: 0; font-variant-numeric: tabular-nums; }
-.sum div.new dd { color: var(--copper-78); }
-.sum .total { border-top: 1px solid var(--copper); margin-top: 6px; padding-top: 14px; font-weight: 600; }
 .p-logic .why { margin: 20px 0 14px; min-height: 3.1em; color: var(--stone-92); }
 .p-logic .why.no { color: var(--copper-83); }
 summary { cursor: pointer; width: fit-content; padding: 11px 0; font-size: var(--fs-small); color: var(--ash); text-decoration: underline; text-underline-offset: 5px; }
 summary:hover { color: var(--ivory); }
 details p { font-size: var(--fs-small); color: var(--stone-86); }
-.rows { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-variant-numeric: tabular-nums; }
-.rows caption { text-align: left; font-size: var(--fs-small); color: var(--ash); padding-bottom: 8px; }
-.rows :is(th, td) { text-align: left; padding: 9px 0; border-bottom: 1px solid var(--steel-39); font-weight: 500; }
-.rows thead th { font-size: var(--fs-small); color: var(--steel-77); font-weight: 400; }
-.rows :is(th, td):not(:first-child) { text-align: right; }
-.rows .new td { color: var(--steel-80); }
 .p-data p { font-size: var(--fs-note); line-height: 1.45; color: var(--stone-86); }
 .p-data .built { color: var(--ash); font-size: var(--fs-small); }
 
@@ -85,6 +74,11 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 .p-together h2 { font-size: var(--fs-section); }
 .p-together .lead { color: var(--ink-soft); }
 .landing { position: absolute; left: 0; top: 179svh; }
+
+@media (max-width: 1180px) {
+  .pin { --lx: 59vw; }
+  .hint { right: 16px; }
+}
 
 /* Upright: phones and tablets. The same scenes in one column; the plates rise from a letter that lies on its back. */
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
@@ -122,6 +116,10 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .p-together { top: calc(5svh + 60px); max-width: none; }
   .p-together h2 { font-size: var(--fs-section-tall); max-width: 8em; }
   .landing { top: 169svh; }
+}
+
+@media (min-width: 600px) and (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .slot-apart { left: 64vw; top: 58svh; height: min(58svh, 92vw); }
 }
 
 /* The finished page: reduced motion, no scripts, no graphics card, and windows too low to pin anything in. */

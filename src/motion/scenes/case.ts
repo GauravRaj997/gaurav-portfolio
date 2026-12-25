@@ -1,40 +1,32 @@
-// A project's own page, from top to bottom: opened, taken apart, explained, checked.
+// A project's own page. Each opens in its own way; the parts they share are told once.
 import { gsap } from 'gsap';
 import { all, maybe, one, pick } from '../dom';
-import { liveDay, liveReview, openGateGard, openIgri, openMedRead, openMedReadPhone, openWinterArc, passLight } from '../products';
 import { byLine, drive, lightCut, wipe } from '../reveal';
 import type { Scene } from '../setup';
 import { EASE, TIME } from '../tokens';
 
 let entered = false;
-export const opening: Scene = (context) => {
-  const { mode: { still, tall }, signal } = context, host = (selector: string) => maybe(`.opening ${selector}`);
-  const board = host('.board'), phone = host('.phone.mid'), gate = host('.guard-gate'), pass = host('.pass'), passPhone = host('.med-phone');
-  if (board) openIgri(board, context);
-  if (phone) openWinterArc(phone, context);
-  if (gate) openGateGard(gate, context, { side: 'left' }); // a gate swings: and there is no room above it here
-  const moveLight = pass ? passLight(signal) : undefined;
-  if (pass) openMedRead(pass, context);
-  if (passPhone) openMedReadPhone(passPhone, context);
+export const opening: Scene = ({ mode: { still, tall } }) => {
   if (still) return;
   // Nothing plays twice, and nothing plays when the screen has just travelled here from another page, or the visitor is further down.
   const skip = entered || scrollY > 40 || document.documentElement.classList.contains('arrived');
   entered = true;
-  const light = { v: 0 }, intro = gsap.timeline({ defaults: { ease: EASE.arrive, duration: TIME.heading } })
-    .from('.opening h1', { clipPath: 'inset(-10% 100% -20% 0%)' }, 0).from('.op-pitch', { clipPath: 'inset(-10% 100% -10% 0%)' }, .15);
-  if (board) intro.from(board, { y: () => innerHeight * .2, rotationX: 24, transformPerspective: 1600, transformOrigin: '50% 100%' }, .1);
-  if (phone) intro.from('.opening .phone', { y: () => innerHeight * .3, rotationZ: tall ? -8 : -14, stagger: .1 }, .1);
-  if (gate) intro.fromTo('.shutter b', { yPercent: 0 }, { yPercent: -101, duration: TIME.travel, ease: EASE.drop }, .25);
-  if (moveLight) intro.fromTo(light, { v: 0 }, { v: 62, duration: TIME.travel, ease: EASE.separate, onUpdate: () => { moveLight(light.v); } }, .2);
-  if (skip) intro.progress(1);
+  const rim = maybe('.rim'), arrive = maybe('.arrive'), phone = maybe('.opening .plan-phone'), t = gsap.timeline({ defaults: { ease: EASE.arrive, duration: TIME.heading } });
+  // The gate carries the name. It opens on the page.
+  if (arrive) t.set(arrive, { autoAlpha: 1 }).to('.arrive .half', { xPercent: (i: number) => (i ? 101 : -101), duration: TIME.travel, ease: EASE.drop }, .55).set(arrive, { autoAlpha: 0 });
+  else {
+    t.from('.opening h1', { clipPath: 'inset(-10% 100% -20% 0%)' }, 0);
+    if (rim) t.from(rim, { y: () => innerHeight * .16, rotationX: 22, transformPerspective: 1600, transformOrigin: '50% 100%' }, .05).from('.slab', { xPercent: tall ? 0 : -34, stagger: .12 }, .5);
+    if (phone) t.from(phone, { yPercent: 24, rotation: 5 }, .1);
+  }
+  if (skip) t.progress(1);
 };
 
-export const why: Scene = ({ mode }) => {
-  if (mode.still) return;
+export const problem: Scene = ({ mode }) => {
+  if (mode.still || !maybe('.problem')) return;
   byLine('.problem', { yPercent: 102 });
-  // What he made slides out from under the problem, like the next plate down.
-  const picture = maybe('.why .frame');
-  if (picture) drive(mode, picture, 'top bottom', 'top 45%').fromTo(picture, { yPercent: 18 }, { yPercent: 0 });
+  const picture = maybe('.the-problem .frame');
+  if (picture) drive(mode, picture, 'top bottom', 'top 45%').fromTo(picture, { yPercent: 14 }, { yPercent: 0 });
 };
 
 /** The closed stack is dealt downwards, and each plate brings its text. */
@@ -71,22 +63,19 @@ export const way: Scene = ({ mode }) => {
   });
 };
 
-/** Each picture is cut in by the light, from the side its text is on. */
-export const hard: Scene = ({ mode: { still }, signal }) => {
-  if (maybe('.day')) liveDay(signal);
-  if (maybe('.gate')) liveReview(signal);
-  if (still) return;
-  all('.story').forEach((story) => {
-    wipe(one('h3', story), story);
-    const picture = maybe('.picture .shot', story);
-    if (picture) lightCut(picture, { trigger: one('.picture', story), fromRight: story.matches(':nth-of-type(even)') });
-  });
+/** Pictures are cut in by the light, from the side their text is on. Phones are stood up one after the other. */
+export const pictures: Scene = ({ mode }) => {
+  if (mode.still) return;
+  for (const shot of all('.picture .frame:not(.phone) .shot')) if (!shot.closest('.the-problem')) lightCut(shot, { trigger: shot, fromRight: Boolean(shot.closest('.back')) });
+  if (!mode.tall && maybe('.phones')) all('.phones .picture').forEach((p, i) => { drive(mode, '.phones', 'top bottom', 'top 24%').fromTo(p, { y: () => innerHeight * (.12 + i * .1), rotation: 3 + i * 1.5 }, { y: 0, rotation: 0, ease: EASE.settle }); });
+  for (const h of all('.loud h2, .tell h2, .twin h2, .pair h2')) wipe(h, h);
+  for (const li of all('.five li')) gsap.from(one('h3', li), { clipPath: 'inset(-10% 100% -20% 0%)', duration: TIME.heading, ease: EASE.wipe, scrollTrigger: { trigger: li, start: 'top 84%' } });
 };
 
 /** A ledger: the line is ruled first, then the cost is entered at the end of it. */
 export const chose: Scene = ({ mode: { still } }) => {
   if (still) return;
-  for (const row of all('.chose li')) {
+  for (const row of all('.ledger li')) {
     const t = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 84%' } }).fromTo(row, { '--ruled': 0 }, { '--ruled': 1, duration: TIME.heading, ease: EASE.drop }, 0);
     const cost = maybe('.cost', row);
     if (cost) t.from(cost, { clipPath: 'inset(0% 0% 100% 0%)', y: -14, duration: TIME.reveal, ease: EASE.arrive }, .45);
@@ -97,8 +86,7 @@ export const chose: Scene = ({ mode: { still } }) => {
 export const proof: Scene = ({ mode: { still } }) => {
   if (still) return;
   for (const item of all('.checked li')) gsap.fromTo(item, { '--tick': 0 }, { '--tick': 1, duration: TIME.reveal, ease: EASE.drop, scrollTrigger: { trigger: item, start: 'top 78%' } });
-  for (const picture of all('.proof .picture .shot')) lightCut(picture);
-};
+  };
 
 export const onward: Scene = ({ mode }) => {
   if (!mode.still) drive(mode, '.onward', 'top bottom', 'top 20%').fromTo('.next-cover', { yPercent: 34 }, { yPercent: 0 });

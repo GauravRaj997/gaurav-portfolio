@@ -15,7 +15,7 @@ const at = plan.map(({ min }) => angle(min < day.wakeTime ? min + 1440 : min)), 
 const arc = (from: number, to: number) => ({ 'stroke-dasharray': `${to - from} 1440`, 'stroke-dashoffset': -from });
 ---
 <div class="arc-tool">
-  <div class="dial" role="group" aria-label="Four times that set the day">
+  <div class="dial" data-screen="winter-arc" role="group" aria-label="Four times that set the day">
     <svg viewBox="0 0 1000 1000" aria-hidden="true">
       <g transform="rotate(90 500 500)" class="bands">
         <circle class="night" cx="500" cy="500" r="449" />

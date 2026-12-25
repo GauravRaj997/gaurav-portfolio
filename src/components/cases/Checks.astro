@@ -1,0 +1,15 @@
+---
+// The three checks in order, on made-up text. src/motion/instruments/checks.ts runs MedRead's own gate() on whichever is chosen.
+const SHEETS = [['clear', 'Clear prescription'], ['smudged', 'Smudged prescription'], ['list', 'Shopping list'], ['blank', 'Blank page']] as const;
+const GATES = ['Is there text?', 'Is it a prescription?', 'Is the reading sure enough?'];
+---
+<form class="checks needs-js" aria-label="Three checks, tried on made-up photos">
+  <fieldset><legend>Hand it a photo</legend>{SHEETS.map(([value, label], i) => <label><input type="radio" name="sheet" value={value} checked={i === 0} /><span class={`mini ${value}`} aria-hidden="true"></span><span>{label}</span></label>)}</fieldset>
+  <div class="run-of" aria-hidden="true">
+    <i class="belt"></i>
+    {GATES.map((text) => <p class="check"><i class="lamp"></i><span>{text}</span></p>)}
+    <p class="out">Typed copy</p>
+    <i class="token"><i class="mini"></i></i>
+  </div>
+  <p class="said" role="status"></p>
+</form>

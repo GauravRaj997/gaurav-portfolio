@@ -11,7 +11,7 @@ const EFFECT = { allow: 'Allow', deny: 'Deny', monitor: 'Watch' } as const;
 const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
 ---
 <div class="gate-tool">
-  <figure class="camera">
+  <figure class="camera" data-screen="gategard">
     <svg viewBox="0 0 960 540" role="img" aria-label="A drawn gate seen by a camera, with three marked zones: a walkway, a vehicle lane and a service door.">
       <g class="built-in">
         <path d="M0 316H960M0 60H960M0 74H960" /><path d="M52 316V118H268V316M66 316V132H254V316M94 132V316M122 132V316M150 132V316M178 132V316M206 132V316M234 132V316" />

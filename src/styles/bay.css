@@ -1,8 +1,0 @@
-/* Bays */
-.bay { position: relative; }
-.bay h2 { font-size: var(--fs-project); line-height: .88; }
-.lead { font-size: var(--fs-lead); line-height: 1.42; color: var(--stone-89); }
-
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .bay h2 { font-size: var(--fs-project-tall); }
-}

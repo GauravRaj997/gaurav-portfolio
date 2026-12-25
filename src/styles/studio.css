@@ -24,7 +24,7 @@
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .studio { background: radial-gradient(130vw 52svh at 50% 40%, var(--studio-1), var(--studio-2) 56%, var(--studio-3)); }
   .dusk { background: radial-gradient(130vw 60svh at 50% 30%, var(--stone-33), var(--stone-24) 50%, var(--carbon)); }
-  .foot { --fh: min(29svh, 68vw); --fx: 50%; --fy: 64%; min-height: max(100svh, 720px); grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 4px; padding-top: 11svh; }
+  .foot { --fh: min(28svh, 66vw); --fx: 50%; --fy: 61.5%; min-height: max(100svh, 720px); grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 4px; padding-top: 11svh; }
   .foot-say { grid-column: 1; max-width: none; }
   .foot nav { justify-content: flex-start; gap: 0 18px; }
   .foot-ask { font-size: var(--fs-invite-tall); }

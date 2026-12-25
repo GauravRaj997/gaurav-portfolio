@@ -1,6 +1,6 @@
 ---
-import '~/styles/stage.css';
 import '~/styles/board.css';
+import '~/styles/stage.css';
 import { Image } from 'astro:assets';
 import apart from '~/assets/stills/apart.webp';
 import apartTall from '~/assets/stills/apart-tall.webp';
@@ -40,7 +40,7 @@ const PLATES = [['Interface', 'What people\nsee and use'], ['Logic', 'The rules\
     </section>
 
     <article class="igri" aria-labelledby="igri-h">
-      <div class="behind"><Board /></div>
+      <div class="behind" data-screen="igri"><Board /></div>
       <div class="panel p-product" data-scene="2">
         <h2 id="igri-h">IGRI Season 2</h2>
         <p class="lead">{pitch}</p>

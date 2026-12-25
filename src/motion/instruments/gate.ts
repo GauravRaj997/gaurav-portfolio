@@ -69,6 +69,6 @@ export const gate: Scene = ({ mode, signal }) => {
 
   if (still) return;
   // It is a gate, so it arrives by closing: the two leaves come together as the section comes up.
-  const shut = drive(mode, way, 'top bottom', 'bottom bottom');
+  const shut = drive(mode, way, 'top bottom', mode.tall ? 'top 84%' : 'top 70%');
   shut.fromTo('.gateway .frame-l', { xPercent: -100 }, { xPercent: 0, ease: EASE.turn }, 0).fromTo('.gateway .frame-r', { xPercent: 100 }, { xPercent: 0, ease: EASE.turn }, 0);
 };

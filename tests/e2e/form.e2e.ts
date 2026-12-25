@@ -2,7 +2,7 @@ import { DESKTOP, expect, open, PHONE, test, violations } from './page';
 import type { Page } from '@playwright/test';
 
 // The build with a key. Neither Cloudflare nor the endpoint is asked: both are answered here.
-const at = (port = '4333') => `http://127.0.0.1:${port}/contact`;
+const at = (port = '4353') => `http://127.0.0.1:${port}/contact`;
 // Like the real one, it gives no token while the connection is gone.
 const WIDGET = `window.turnstile = { n: 0, render(box, o) { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'token'; box.append(i); setTimeout(() => { if (!navigator.onLine) return; i.value = 'token-' + this.n++; o.callback(i.value); }, 50); return 'w'; }, remove() { document.querySelector('[name=token]').remove(); } };`;
 const send = (page: Page) => page.getByRole('button', { name: 'Send the message' }).click();
@@ -62,6 +62,36 @@ test.describe('form', () => {
     await write(page); await send(page);
     await expect(page.getByLabel('Your email')).toBeFocused();
     await expect(page.getByLabel('Your email')).toHaveAccessibleDescription('Check the address.');
+  });
+
+  // The defect in V2: the used check is replaced after every send, and its answer cleared what the server had said. It depended on which came
+  // first, so here the new check answers only when told to.
+  test('what the server said outlives the next visitor check and work on other fields', async ({ page }) => {
+    const asked: { email?: string }[] = [];
+    await start(page, { status: 200, body: '{"error":"invalid","fields":{"email":"Check the address."}}' }, asked);
+    await write(page);
+    await page.evaluate(() => {
+      const w = window as unknown as { turnstile: { render(box: HTMLElement, o: { callback(t: string): void }): string }; answer(): void }, render = w.turnstile.render;
+      w.turnstile.render = (box, o) => { w.answer = () => { render.call(w.turnstile, box, o); }; return 'held'; };
+      Object.assign(w.turnstile, { remove: () => { document.querySelector('[name=token]')?.remove(); } });
+    });
+    await send(page);
+    const email = page.getByLabel('Your email'), stands = async () => {
+      await expect(email).toHaveAccessibleDescription('Check the address.'); await expect(email).toHaveAttribute('aria-invalid', 'true');
+      await expect(page.locator('.said')).toHaveText('One thing needs another look.');
+    };
+    await expect(email).toBeFocused(); await stands();
+    await page.evaluate(() => { (window as unknown as { answer(): void }).answer(); });
+    await expect(page.locator('[name=token]')).toHaveValue('token-1');
+    await page.waitForTimeout(300); await stands();
+    await expect(email).toBeFocused();
+    await page.getByLabel('Subject').fill('A larger shop'); await page.waitForTimeout(200); await stands();
+    await email.fill('other@example.com');
+    await expect(email).not.toHaveAttribute('aria-invalid'); await expect(email).toHaveAccessibleDescription('');
+    await page.route('**/api/contact', (route) => { asked.push(route.request().postDataJSON() as { email?: string }); return route.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
+    await send(page);
+    await expect(page.locator('.sent')).toBeVisible();
+    expect(asked.map((m) => m.email)).toEqual(['test@example.com', 'other@example.com']);
   });
 
   test('sending twice in a row sends once', async ({ page }) => {

@@ -40,6 +40,9 @@ export function form(): void {
   const letter = one('.letter'), note = one<HTMLFormElement>('.note'), sent = one('.sent'), failed = one('.failed'), said = one('.said'), button = one('[type=submit]', note), check = one('#token');
   const fields = all<HTMLInputElement | HTMLTextAreaElement>('input:not([name=token]), textarea', note);
   let validate: Promise<typeof validateContact> | undefined, widget: string | undefined, asked = 0, checking = false, busy = false, tried = false;
+  /** What the server said about a field, and the value it said it about. The rules in this page cannot know it, so checking again must not
+      clear it: it stands until that value is changed or the message is sent again. */
+  let verdicts: { name: string; value: string; text: string }[] = [];
   const state = (name: 'idle' | 'sending' | 'sent' | 'failed') => { letter.dataset['state'] = name; };
   const values = () => Object.fromEntries([...new FormData(note)].filter((pair): pair is [string, string] => typeof pair[1] === 'string'));
 
@@ -79,7 +82,13 @@ export function form(): void {
   };
 
   /** After a first try, what has been put right stops being marked at once. */
-  const recheck = () => { void start().then((judge) => { const result = judge(values()); showErrors('fields' in result ? result.fields : {}, false); }, () => undefined); };
+  const recheck = () => {
+    void start().then((judge) => {
+      if (busy) return; // a message on its way says "Sending", and its answer is about to say more
+      const now = values(), result = judge(now), standing = Object.fromEntries(verdicts.filter((v) => (now[v.name] ?? '') === v.value).map((v) => [v.name, v.text]));
+      showErrors({ ...standing, ...('fields' in result ? result.fields : {}) }, false);
+    }, () => undefined);
+  };
 
   const fail = (text: string) => {
     state('failed');
@@ -105,7 +114,7 @@ export function form(): void {
       if (!values()['token'] && performance.now() - asked > PATIENCE) dropCheck();
       const result = (await start())(values());
       if ('fields' in result) { showErrors(result.fields); return; }
-      showErrors({});
+      verdicts = []; showErrors({});
       state('sending'); said.textContent = 'Sending.'; button.setAttribute('aria-disabled', 'true');
       for (const field of fields) field.readOnly = true;
       let reply: ContactReply | null = null;
@@ -119,7 +128,11 @@ export function form(): void {
         state('sent'); note.hidden = true; sent.hidden = false; tried = false;
         one('.sent-to', sent).textContent = result.data.email;
         note.reset(); said.textContent = ''; one('h2', sent).focus();
-      } else if (reply?.error === 'invalid' && reply.fields) { state('failed'); showErrors(reply.fields); }
+      } else if (reply?.error === 'invalid' && reply.fields) {
+        const { token, ...about } = reply.fields, now = values(); // the check is run again anyway, so its own error does not stand
+        verdicts = Object.entries(about).map(([name, text]) => ({ name, text, value: now[name] ?? '' }));
+        state('failed'); showErrors({ ...about, ...(token && { token }) });
+      }
       else fail(reply ? WHY[reply.error] : NO_ANSWER);
     } catch { fail('This page could not load a part it needs, so nothing was sent. What you wrote is still here. Check your connection and send again.'); }
     finally {

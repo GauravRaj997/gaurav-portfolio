@@ -1,0 +1,16 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Btn from '../Btn.astro';
+/** What it is, what it is made with, where it can be seen, and the links. */
+interface Props { p: CollectionEntry<'work'>['data'] }
+const { p } = Astro.props;
+const list = new Intl.ListFormat('en');
+---
+<div class="facts">
+  {(p.live ?? p.source) && <p class="acts">{p.live && <Btn look="solid" href={p.live}>Open the live site</Btn>}{p.source && <Btn look={p.live ? '' : 'solid'} href={p.source}>View the source</Btn>}</p>}
+  <dl>
+    <div><dt>What it is</dt><dd>{p.kind}</dd></div>
+    <div><dt>Made with</dt><dd>{list.format(p.stack)}</dd></div>
+    <div><dt>Where it is</dt><dd>{p.availability}</dd></div>
+  </dl>
+</div>

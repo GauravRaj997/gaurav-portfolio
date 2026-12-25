@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Gate from '../Gate.astro';
+import Shot from '../Shot.astro';
+import Way from '../Way.astro';
+import Checked from './Checked.astro';
+import Choices from './Choices.astro';
+import Facts from './Facts.astro';
+import Limits from './Limits.astro';
+import Problem from './Problem.astro';
+// You arrive at a shut gate with the name on it. It opens on the yard behind, where the decision is made.
+interface Props { p: CollectionEntry<'work'>['data'] }
+const { p } = Astro.props, [tie, unsure, hang] = p.challenges;
+/** decide() in src/mechanisms/gategard.ts gives exactly these five. */
+const ANSWERS = [
+  ['Allowed', 'A rule lets it in. The only answer that opens the gate.'], ['Denied', 'A rule keeps it out, and the simulated alarm sounds.'], ['Watched', 'It is flagged for a person. The gate stays shut.'],
+  ['No rule', 'Nothing covers it. The gate stays shut without an alarm, and the log shows which rule is missing.'], ['Not sure', 'Under 50 percent the rules are not even read.'],
+] as const;
+---
+<header class="opening ground night">
+  <div class="arrive" aria-hidden="true"><i class="half l"><b>GateGard</b></i><i class="half r"><b>GateGard</b></i></div>
+  <div class="op-text"><h1 id="case-h">{p.name}</h1><p class="lead">{p.pitch}</p></div>
+  <Facts p={p} />
+  <Gate />
+</header>
+
+<section class="ground steel the-problem" aria-label="The problem and what I made"><Problem p={p} /><Shot shot={p.shots[2]} /></section>
+
+<section class="ground night" aria-labelledby="built-h"><h2 id="built-h">What one sighting goes through</h2>{p.path && <Way path={p.path} layers={p.layers} />}</section>
+
+<section class="ground ivory light five" aria-labelledby="five-h">
+  <h2 id="five-h" class="small">Five answers, and one of them opens the gate</h2>
+  <ol>{ANSWERS.map(([name, does], i) => <li class={i ? 'shut' : 'open'}><h3>{name}</h3><p>{does}</p></li>)}</ol>
+</section>
+
+<section class="ground night hard" aria-labelledby="tie-h">
+  <article class="across"><div class="tell"><h2 id="tie-h">{tie?.title}</h2><p>{tie?.body}</p></div><Shot shot={p.shots[0]} /></article>
+  <article class="across back"><div class="tell"><h2>{unsure?.title}</h2><p>{unsure?.body}</p></div><Shot shot={p.shots[1]} /></article>
+  <article class="loud"><h2>{hang?.title}</h2><p>{hang?.body}</p></article>
+</section>
+
+<section class="ground steel chose" aria-labelledby="chose-h"><h2 id="chose-h">What I chose</h2><Choices of={p.decisions} /></section>
+
+<section class="ground ivory light proof" aria-label="Results and limits"><Checked p={p} /><Shot shot={p.shots[3]} /><Limits of={p.limits} /></section>

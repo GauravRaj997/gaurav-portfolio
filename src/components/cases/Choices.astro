@@ -1,0 +1,10 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { of: CollectionEntry<'work'>['data']['decisions']; look?: string }
+const { of, look = 'ledger' } = Astro.props;
+/** A decision ends with what it costs. That sentence gets its own column. */
+const split = (body: string) => { const at = body.indexOf('The cost is '); return at < 0 ? [body] : [body.slice(0, at).trim(), body.slice(at)]; };
+---
+<ol class={look}>
+  {of.map(({ title, body }) => { const [why, cost] = split(body); return <li><h3>{title}</h3><p>{why}</p>{cost && <p class="cost">{cost}</p>}</li>; })}
+</ol>

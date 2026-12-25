@@ -1,0 +1,15 @@
+---
+import Btn from '../Btn.astro';
+// The one correction that IGRI's own rule makes awkward: two teams change places. src/motion/instruments/swap.ts moves them.
+---
+<div class="swap" data-state="start">
+  <div class="rack" aria-hidden="true">
+    {['1st', '2nd'].map((place) => <p class="bay"><b>{place}</b></p>)}
+    {['Bravo', 'Alpha'].map((team, i) => <p class="tile" data-row={i}>Team {team}</p>)}
+  </div>
+  <div class="swap-say needs-js">
+    <p class="acts"><Btn data-way="single">Save one team at a time</Btn><Btn look="solid" data-way="step">Save as one step</Btn></p>
+    <p class="said" role="status">First and second were entered the wrong way round. Try both ways to correct it.</p>
+    <p class="built">A model of the rule in IGRI's database. Nothing is sent.</p>
+  </div>
+</div>

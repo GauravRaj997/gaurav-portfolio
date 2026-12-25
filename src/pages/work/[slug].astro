@@ -1,131 +1,39 @@
 ---
-// One template for every project. The words come from src/content/work; LOOK decides materials and where each picture belongs.
-import '~/styles/xray.css';
-import '~/styles/igri.css';
-import '~/styles/winter-arc.css';
-import '~/styles/gategard.css';
-import '~/styles/medread.css';
+// The words come from src/content/work. Each project has its own arrangement of them, in src/components/cases.
 import '~/styles/case.css';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
-import Btn from '~/components/Btn.astro';
-import DayForm from '~/components/DayForm.astro';
-import Plates from '~/components/Plates.astro';
-import ReviewGate from '~/components/ReviewGate.astro';
-import Screen from '~/components/Screen.astro';
-import Shot from '~/components/Shot.astro';
-import Way from '~/components/Way.astro';
-import Xbar from '~/components/Xbar.astro';
+import GateGard from '~/components/cases/GateGard.astro';
+import Igri from '~/components/cases/Igri.astro';
+import MedRead from '~/components/cases/MedRead.astro';
+import WinterArc from '~/components/cases/WinterArc.astro';
 import Base from '~/layouts/Base.astro';
 import { NAME, PERSON } from '~/site';
 
-type Ground = 'carbon' | 'paper light' | 'ivory light' | 'copper' | 'night' | 'steel';
-interface Look {
-  /** What the visitor should know about the screens at the top. */
-  note?: string;
-  opening: Ground; why: Ground; built: Ground; hard: Ground; chose: Ground; proof: Ground;
-  /** Index of the picture beside the solution, beside each challenge, and the ones after the checks. Every picture has one place. */
-  solution: number; challenges: readonly (number | null)[]; end: readonly number[];
-}
-const LOOK: Record<string, Look> = {
-  igri: { note: 'Shown with sample data.', opening: 'carbon', why: 'paper light', built: 'carbon', hard: 'carbon', chose: 'copper', proof: 'paper light', solution: 0, challenges: [3, 1, null], end: [2, 4] },
-  'winter-arc': { note: 'Shown with demo data.', opening: 'ivory light', why: 'ivory light', built: 'night', hard: 'night', chose: 'ivory light', proof: 'night', solution: 2, challenges: [0, 1, null], end: [3] },
-  gategard: { note: 'A drawn test scene with simulated detections.', opening: 'night', why: 'steel', built: 'night', hard: 'night', chose: 'steel', proof: 'ivory light', solution: 2, challenges: [0, 1, null], end: [3] },
-  medread: { opening: 'carbon', why: 'ivory light', built: 'carbon', hard: 'ivory light', chose: 'carbon', proof: 'ivory light', solution: 0, challenges: [2, null, null], end: [1] },
-};
+/** Each page and the ground it opens on, for the page before it to end on. */
+const PAGES = { igri: 'carbon', 'winter-arc': 'ivory light', gategard: 'night', medread: 'table light' } as const;
 
 export async function getStaticPaths() {
   const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
   return work.map((project, i) => ({ params: { slug: project.id }, props: { project, next: work[(i + 1) % work.length] ?? project, previous: work.at(i - 1) ?? project } }));
 }
 const { project: { id, data: p }, next, previous } = Astro.props;
-const look = LOOK[id], nextLook = LOOK[next.id];
-if (!look || !nextLook) throw new Error(`${id} needs an entry in LOOK`);
-const placed = [look.solution, ...look.challenges.filter((n) => n !== null), ...look.end].sort();
-if (placed.join() !== p.shots.map((_, i) => i).join()) throw new Error(`${id}: every picture needs one place, got ${placed.join()}`);
-const shot = (i: number | null | undefined) => (i === null || i === undefined ? undefined : p.shots[i]);
-/** Two sections on the same ground are one room: no edge between them. */
-const ground = (own: Ground, before: Ground) => ['ground', own, own === before && 'joined'];
-/** A decision ends with what it costs. That sentence gets its own column. */
-const split = (body: string) => { const at = body.indexOf('The cost is '); return at < 0 ? [body] : [body.slice(0, at).trim(), body.slice(at)]; };
-const list = new Intl.ListFormat('en');
+const has = (key: string): key is keyof typeof PAGES => key in PAGES;
+if (!has(id) || !has(next.id)) throw new Error(`${id} or ${next.id} needs an entry in PAGES and a component in src/components/cases`);
+const upright = next.data.cover.src.width < next.data.cover.src.height;
 const facts = { '@context': 'https://schema.org', '@type': p.source ? 'SoftwareSourceCode' : 'CreativeWork', name: p.name, description: p.pitch, author: { '@type': PERSON['@type'], name: NAME }, ...(p.source && { codeRepository: p.source }), ...(p.live && { url: p.live }) };
 ---
 <Base title={`${p.name}, by ${NAME}`} description={p.pitch} image={p.cover.src} facts={facts}>
   <article class="case" data-project={id} aria-labelledby="case-h">
-    <header class:list={['opening', 'ground', look.opening]}>
-      <h1 id="case-h">{p.name}</h1>
-      <p class="lead op-pitch">{p.pitch}</p>
-      <div class="op-side">
-        {id === 'gategard' && <div class="guard-gate" data-screen={id} data-bar="#bar">
-          <div class="housing" aria-hidden="true"></div><Screen of="gategard" loading="eager" /><div class="shutter" aria-hidden="true"><b></b></div><div class="spill" aria-hidden="true"></div>
-          <Btn look="lift needs-js">Lift the screen and try it</Btn>
-        </div>}
-        {id === 'igri' && <div class="board" data-screen={id} data-bar="#bar"><Screen of="igri" loading="eager" /><Btn look="lift needs-js">Lift the screen and try it</Btn></div>}
-        {id === 'winter-arc' && <div class="phone mid" data-screen={id} data-bar="#bar"><Screen of="winter-arc" loading="eager" /><Btn look="lift needs-js">Lift the screen</Btn></div>}
-        {id === 'medread' && <div class="pass" data-screen={id} data-bar="#bar"><Screen of="medread" loading="eager" /><Btn look="lift needs-js">Lift the screen</Btn></div>}
-        <Xbar of={id as 'igri' | 'winter-arc' | 'gategard' | 'medread'} id="bar" />
-        {id === 'medread' && <Fragment>
-          <div class="phone med-phone" data-screen={id} data-bar="#bar-medp"><Screen of="medread-phone" loading="eager" /><Btn look="lift needs-js">Lift the screen</Btn></div>
-          <Xbar of="medread-phone" id="bar-medp" />
-        </Fragment>}
-      </div>
-      {id === 'winter-arc' && <div class="phone op-cover"><div class="shot"><Image src={p.cover.src} widths={[320, 480, 640]} sizes="20vw" loading="eager" alt={p.cover.alt} /></div></div>}
-      <dl class="op-facts">
-        <div><dt>What it is</dt><dd>{p.kind}</dd></div>
-        <div><dt>Made with</dt><dd>{list.format(p.stack)}</dd></div>
-        <div><dt>Where it is</dt><dd>{p.availability}</dd></div>
-        {look.note && <div><dt>The screens</dt><dd>{look.note}</dd></div>}
-      </dl>
-      {(p.live ?? p.source) && <p class="acts op-links">{p.live && <Btn look="solid" href={p.live}>Open the live site</Btn>}{p.source && <Btn look={p.live ? '' : 'solid'} href={p.source}>View the source</Btn>}</p>}
-    </header>
-
-    <section class:list={['why', ground(look.why, look.opening)]} aria-labelledby="why-h">
-      <h2 id="why-h">The problem</h2>
-      <p class="problem">{p.problem}</p>
-      <div class="made">
-        <h2>What I made</h2>
-        <p>{p.solution}</p>
-        <p class="mine">{p.contribution}</p>
-      </div>
-      <Shot shot={shot(look.solution)} />
-    </section>
-
-    <section class:list={['built-of', ground(look.built, look.why)]} aria-labelledby="built-h">
-      <h2 id="built-h">How it is built</h2>
-      {p.path ? <Way path={p.path} layers={p.layers} /> : <Plates texts={p.layers} />}
-    </section>
-
-    <section class:list={['hard', ground(look.hard, look.built)]} aria-labelledby="hard-h">
-      <h2 id="hard-h">What was hard</h2>
-      {p.challenges.map(({ title, body }, i) => { const picture = shot(look.challenges[i]); return (
-        <article class:list={['story', picture ? (picture.src.width > picture.src.height ? 'wide' : 'upright') : 'words']}>
-          <div class="story-text"><h3>{title}</h3><p>{body}</p></div>
-          <Shot shot={picture} />
-          {id === 'winter-arc' && i === 0 && <DayForm title="Set the bedtime after midnight and sleep still comes last." sleep="00:15" />}
-          {id === 'medread' && i === 2 && <ReviewGate />}
-        </article>
-      ); })}
-    </section>
-
-    <section class:list={['chose', ground(look.chose, look.hard)]} aria-labelledby="chose-h">
-      <h2 id="chose-h">What I chose</h2>
-      <ol>
-        {p.decisions.map(({ title, body }) => { const [why, cost] = split(body); return <li><h3>{title}</h3><p>{why}</p>{cost && <p class="cost">{cost}</p>}</li>; })}
-      </ol>
-    </section>
-
-    <section class:list={['proof', ground(look.proof, look.chose)]} aria-label="Results and limits">
-      <div class="checked"><h2>What I checked</h2><ul>{p.outcome.map(({ text, note, partial }) => <li class={partial ? 'partly' : undefined}>{partial && <span class="vh">Partly: </span>}{text}{note && <small>{note}</small>}</li>)}</ul></div>
-      {look.end.map((i) => <Shot shot={shot(i)} />)}
-      <div class="limits"><h2>What it does not do</h2><ul>{p.limits.map((text) => <li>{text}</li>)}</ul></div>
-    </section>
-
-    <nav class:list={['onward', ground(nextLook.opening, look.proof)]} aria-label="More projects">
+    {id === 'igri' && <Igri p={p} />}
+    {id === 'winter-arc' && <WinterArc p={p} />}
+    {id === 'gategard' && <GateGard p={p} />}
+    {id === 'medread' && <MedRead p={p} />}
+    <nav class:list={['onward ground', PAGES[next.id]]} aria-label="More projects">
       <a class="next" href={`/work/${next.id}`}>
         <span class="next-say">Next project</span>
         <span class="next-name">{next.data.name}</span>
-        <span class:list={['next-cover', next.data.cover.src.width < next.data.cover.src.height && 'upright']} data-screen={next.id}><Image src={next.data.cover.src} widths={[640, 1200]} sizes="60vw" loading="lazy" alt="" /></span>
+        <span class:list={['next-cover', upright && 'upright']} data-screen={next.id}><Image src={next.data.cover.src} widths={[640, 1200]} sizes="60vw" loading="lazy" alt="" /></span>
       </a>
       <p class="others"><a href={`/work/${previous.id}`}>Back to {previous.data.name}</a> <a href="/#work">All projects</a></p>
     </nav>

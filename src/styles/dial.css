@@ -71,6 +71,9 @@
   .plan { border-radius: 23px 23px 0 0; padding: 20px 16px 14px; }
   .plan ol { display: grid; }
   .plan li { height: 32px; }
-  .aside { width: 100%; padding: 0; gap: 28px; margin-top: 26px; }
-  .times { order: -1; }
+  /* One column: what it is, the dial, the day it makes, the times to type, and the rest. */
+  .aside, .aside > :first-child { display: contents !important; }
+  .aside .lead { order: -1; justify-self: start; margin-bottom: 20px; }
+  .times { order: 2; width: 100%; margin-top: 26px; }
+  .aside > :first-child > :not(.lead) { order: 3; justify-self: start; margin-top: 16px; }
 }

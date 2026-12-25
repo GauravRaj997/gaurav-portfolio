@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Dial from '../Dial.astro';
+import Shot from '../Shot.astro';
+import AfterMidnight from './AfterMidnight.astro';
+import Checked from './Checked.astro';
+import Choices from './Choices.astro';
+import Facts from './Facts.astro';
+import Limits from './Limits.astro';
+import Problem from './Problem.astro';
+// The page is a day: it opens in morning light, goes dark in the middle, and ends in the next morning.
+interface Props { p: CollectionEntry<'work'>['data'] }
+const { p } = Astro.props, [late, last, owned] = p.challenges;
+const LAYERS = [['Interface', p.layers.interface], ['Logic', p.layers.logic], ['Data', p.layers.data], ['Delivery', p.layers.delivery]] as const;
+---
+<header class="opening ground ivory light">
+  <h1 id="case-h">{p.name}</h1>
+  <Dial><div class="op-text"><p class="lead">{p.pitch}</p><Facts p={p} /></div></Dial>
+</header>
+
+<section class="ground ivory light joined the-problem" aria-label="The problem and what I made"><Problem p={p} /></section>
+
+<section class="ground night shelf" aria-labelledby="shelf-h">
+  <h2 id="shelf-h">One thing to do next</h2>
+  <div class="phones">{[p.shots[0], p.shots[1], p.shots[2], p.shots[3]].map((shot) => <Shot shot={shot} />)}</div>
+</section>
+
+<section class="ground night joined midnight-tell" aria-labelledby="late-h">
+  <div class="tell"><h2 id="late-h">{late?.title}</h2><p>{late?.body}</p></div>
+  <AfterMidnight />
+</section>
+
+<section class="ground night joined twin" aria-label="Two more hard parts">
+  {[last, owned].map((c) => <article><h2>{c?.title}</h2><p>{c?.body}</p></article>)}
+</section>
+
+<section class="ground ivory light chose" aria-labelledby="chose-h"><h2 id="chose-h">What I chose</h2><Choices of={p.decisions} look="quarters" /></section>
+
+<section class="ground ivory light joined" aria-labelledby="built-h"><h2 id="built-h">How it is built</h2><ul class="in-layers">{LAYERS.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}</ul></section>
+
+<section class="ground ivory light joined proof" aria-label="Results and limits"><Checked p={p} /><Limits of={p.limits} /></section>
