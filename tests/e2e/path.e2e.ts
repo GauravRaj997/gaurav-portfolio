@@ -32,10 +32,12 @@ for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [390, 844]
   test.setTimeout(150_000);
   const phone = width < 900 && height > width, context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone }), page = await context.newPage(), wrong: string[] = [];
   await page.goto('/?probe'); await page.waitForFunction(() => document.documentElement.classList.contains('gl')); await page.waitForTimeout(2600); // the first light has passed
+  const seen = new Set<string>();
   for (let at = 0; at <= 4.5; at += STEP) {
     await page.evaluate((v) => { scrollTo(0, v * innerHeight); }, at);
     await page.waitForFunction(() => { const s = (window as unknown as { probe: Probe }).probe.state(); return Math.abs(s.shown - s.target) < .002; }); await page.waitForTimeout(700);
+    for (const name of await page.evaluate(() => ['.hero', '.layers', '.p-product', '.p-logic', '.p-data', '.p-together'].filter((s) => { const e = document.querySelector(s); return e && !e.classList.contains('gone') && getComputedStyle(e).getPropertyValue('--on').trim() !== '0'; }))) seen.add(name);
     const found = await faults(page); if (found.length) wrong.push(`${at.toFixed(2)} windows: ${found.slice(0, 4).join('; ')}`);
   }
-  expect(wrong).toEqual([]); await context.close();
+  expect(wrong).toEqual([]); expect([...seen].sort()).toEqual(['.hero', '.layers', '.p-data', '.p-logic', '.p-product', '.p-together']); // no fault is no use if nothing was there await context.close();
 });

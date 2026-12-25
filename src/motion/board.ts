@@ -14,7 +14,9 @@ const rank = (second: Results): Standing[] => leaderboard(SAMPLE.map((s) => ({ t
 const same = (a: Results, b: Results) => TEAMS.every((t) => of(a, t).placement === of(b, t).placement && of(a, t).kills === of(b, t).kills);
 
 /** What the visitor saved. Kept outside, so that another layout does not lose it. */
-let saved = sample(), draft = sample(), team = 'Charlie', refused: string[] = [], flying = false, landed = '';
+let saved = sample(), draft = sample(), team = 'Charlie', refused: string[] = [], landed = '';
+/** The save that is on its way to the rows, by number; 0 is none. A reset or a later save makes an earlier one stale. */
+let flight = 0, flights = 0;
 
 export interface BoardEvents {
   /** The visitor touched a number: time to show the plate that will use it. */
@@ -31,6 +33,13 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
   const give = maybe('.give-kill');
   const dirty = () => !same(draft, saved), untouched = () => same(saved, sample());
   let table = rank(saved);
+  /** What a finished save says. */
+  const outcome = (mine: string) => {
+    const at = table.findIndex((r) => r.team === mine), me = table[at], rival = [table[at - 1], table[at + 1]].find((r) => r?.points === me?.points);
+    return me ? `Saved. ${mine} is ${nth(at + 1)} with ${String(me.points)} points${rival ? `, level with ${rival.team}. ${table.indexOf(rival) < at ? tieBreak(rival, me) : tieBreak(me, rival)}` : '.'}` : '';
+  };
+  // Another layout took over while a save was travelling: it is written already, so it has arrived.
+  if (flight) { flight = 0; landed = outcome(team); }
 
   const line = (label: string, value: string, look = '', was = '') => { const div = make('div', look), dt = make('dt', '', label); if (was) dt.append(make('small', '', was)); div.append(dt, make('dd', '', value)); return div; };
 
@@ -48,7 +57,7 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
     const taken = TEAMS.find((t) => t !== team && of(draft, t).placement === d.placement);
     const pair = next.findIndex((r, i) => i > 0 && r.points === next[i - 1]?.points), upper = next[pair - 1], lower = next[pair];
     const text = refused.length ? `${refusal(TEAMS.map((t) => of(draft, t))) ?? ''} ${refused.join(' and ')} are both ${nth(of(draft, refused[0] ?? team).placement)}.`
-      : flying ? 'Looking for two teams on one place, then writing all four rows.'
+      : flight ? 'Looking for two teams on one place, then writing all four rows.'
       : dirty() ? (taken ? `${taken} is ${nth(d.placement)} already. Save it and see what the database says.` : `${verdict(table, next, team)} Save to move the table.`)
       : landed ? landed
       : untouched() && why.closest('.entry') ? `This one runs. Give Team ${team} another kill, then save it.`
@@ -79,7 +88,7 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
         b.setAttribute('aria-disabled', String(v === LIMITS[field][by > 0 ? 1 : 0]));
       }
     }
-    const state = refused.length ? 'Refused' : flying ? 'Saving' : dirty() ? 'Not saved yet' : landed ? 'Saved' : '', tag = one('.entry-state', form);
+    const state = refused.length ? 'Refused' : flight ? 'Saving' : dirty() ? 'Not saved yet' : landed ? 'Saved' : '', tag = one('.entry-state', form);
     if (tag.textContent !== state) tag.textContent = state;
     form.dataset['state'] = state;
     const next = rank(draft);
@@ -125,21 +134,20 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
   }, { signal });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (flight && !dirty()) return; // it is being saved
     if (!dirty()) { why.textContent = 'Nothing to save yet. Change a place or a kill first.'; events.onChange(); return; }
     if (refusal(TEAMS.map((t) => of(draft, t)))) { // the whole save is refused and the draft is kept, as in the product
       const places = TEAMS.map((t) => of(draft, t).placement), twice = places.find((p, i) => places.indexOf(p) !== i);
       refused = TEAMS.filter((t) => of(draft, t).placement === twice); draw(); events.onRefuse();
       return;
     }
-    const mine = team; saved = structuredClone(draft); refused = []; flying = true; draw();
+    const mine = team; saved = structuredClone(draft); refused = []; const trip = flight = ++flights; draw();
     events.onSave(() => {
-      flying = false; settle(); drawRows(true);
-      const at = table.findIndex((r) => r.team === mine), me = table[at], rival = [table[at - 1], table[at + 1]].find((r) => r?.points === me?.points);
-      if (me) landed = `Saved. ${mine} is ${nth(at + 1)} with ${String(me.points)} points${rival ? `, level with ${rival.team}. ${table.indexOf(rival) < at ? tieBreak(rival, me) : tieBreak(me, rival)}` : '.'}`;
-      draw();
+      if (trip !== flight) return;
+      flight = 0; settle(); drawRows(true); landed = outcome(mine); draw();
     });
   }, { signal });
-  reset.addEventListener('click', () => { saved = sample(); draft = sample(); refused = []; landed = ''; settle(); drawRows(); draw(); save.focus({ preventScroll: true }); }, { signal });
+  reset.addEventListener('click', () => { saved = sample(); draft = sample(); refused = []; landed = ''; flight = 0; settle(); drawRows(); draw(); save.focus({ preventScroll: true }); }, { signal });
 
   // The same step as the plus on the form, for whoever reads the words first. The keyboard goes on from there.
   give?.addEventListener('click', () => { const plus = one<HTMLButtonElement>('.step[data-field=kills] [data-by="1"]', form); plus.focus({ preventScroll: true }); plus.click(); }, { signal });

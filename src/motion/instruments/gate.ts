@@ -3,17 +3,17 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { decide, type Detection, matching, type Outcome, SAMPLE_RULES } from '~/mechanisms/gategard';
-import type { Verdict, Yard } from '~/object/yard';
-import { all, canDraw, clamp, keepOnScroll, lerp, maybe, one } from '../dom';
+import type { Yard } from '~/object/yard';
+import { all, canDraw, keepOnScroll, maybe, one } from '../dom';
 import { drive } from '../reveal';
 import type { Scene } from '../setup';
 import { EASE, TIME } from '../tokens';
-import { busy, carry, PIECES, type Piece, placed, send, settle, step, VIEW, world, type Zone, zoneAt, ZONES } from '../yard';
+import { PIECES, type Piece, type Zone, ZONES } from '../yard';
+import { runYard } from './yard';
 
 const WORDS: Record<Outcome, string> = { ALLOWED: 'Allowed', DENIED: 'Denied', MONITOR: 'Watched', UNKNOWN: 'No rule', LOW_CONFIDENCE: 'Not sure' };
 /** The program's own sentence says why. These say what follows from it. */
 const THEN: Record<Outcome, string> = { ALLOWED: 'The gate opens.', DENIED: 'The gate stays shut.', MONITOR: 'It is flagged, and the gate stays shut.', UNKNOWN: 'The gate stays shut, and the log shows which rule is missing.', LOW_CONFIDENCE: 'The rules are not even read. The gate stays shut.' };
-const LIGHT: Record<Outcome, Verdict> = { ALLOWED: 'open', DENIED: 'shut', MONITOR: 'watch', UNKNOWN: 'dim', LOW_CONFIDENCE: 'dim' };
 /** Where something usually turns up. Choosing it puts it there; the place can then be changed. */
 const HOME: Record<Piece, Zone> = { bicycle: 'walkway', person: 'walkway', dog: 'walkway', truck: 'lane', backpack: 'service' };
 /** The drawing: what each thing covers, and how far the middle of the other places is from there. */
@@ -68,68 +68,16 @@ export const gate: Scene = ({ mode, signal }) => {
     model ??= mountYard(canvas, { phone: mode.tall }).then(async (y) => { await y.ready(); return y; });
     const yard = await model;
     if (signal.aborted) return;
-    show = live(yard, canvas);
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); model = undefined; drawing(); }, { signal, once: true });
+    /** The model may go before the page does. */
+    const own = new AbortController(); signal.addEventListener('abort', () => { own.abort(); });
+    const give = () => { own.abort(); yard.dispose(); model = undefined; drawing(); };
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); give(); }, { signal: own.signal });
+    tool.classList.add('live'); // shown first, so that it can be measured
+    try { show = runYard({ yard, canvas, tool, tag, camera, mode, signal: own.signal, seen, home: HOME, answer, tell, name, choose }); } catch (e) { reportError(e); give(); }
   };
   // It is fetched when somebody comes near it, not with the page.
   const near = new IntersectionObserver(([it]) => { if (!it?.isIntersecting) return; near.disconnect(); start().catch(() => { model = undefined; drawing(); }); }, { rootMargin: '90% 0px' });
   near.observe(camera); signal.addEventListener('abort', () => { near.disconnect(); });
-
-  function live(yard: Yard, canvas: HTMLCanvasElement) {
-    const w = world(), { state } = yard, view = VIEW[mode.tall ? 'tall' : 'wide'], ease = { az: view.az, x: 0, z: 0, enter: mode.still ? 1 : 0 };
-    let last: Answer | null = null, visible = false, dirty = true, hand: { piece: Piece; id: number; moved: boolean } | null = null, turn: { id: number; from: number; az: number } | null = null, hover: Piece | null = null, box = canvas.getBoundingClientRect();
-    /** The answer waits until there is something to answer: first the piece stands there, then the camera has it, then the rules. */
-    const judge = () => { const now = answer(); last = now; tell(now); tool.classList.remove('waiting'); state.zone = seen.zone; state.verdict = LIGHT[now.outcome]; send(w, seen.piece, seen.zone, now.outcome === 'ALLOWED'); if (mode.still) settle(w); dirty = true; };
-    const resize = () => { const { clientWidth: cw, clientHeight: ch } = canvas; if (!cw || !ch) return; yard.resize(cw, ch, Math.min(Math.max(devicePixelRatio, 1.5), mode.tall ? 1.75 : 2)); dirty = true; };
-    const sizes = new ResizeObserver(resize); sizes.observe(canvas); resize();
-    [ease.x, ease.z] = view.at(seen.zone); Object.assign(state, { el: view.el, span: view.span, x: .5, y: view.y });
-    send(w, seen.piece, seen.zone, false); settle(w); judge(); if (last) settle(w);
-
-    const frame = (_t: number, delta: number) => {
-      if (!visible) return;
-      const dt = Math.min(delta / 1000, .05), moving = busy(w), k = mode.still ? 1 : 1 - Math.exp(-dt * 5), [tx, tz] = view.at(seen.zone), glow = last ? 1 : .35;
-      if (moving && !mode.still) step(w, dt);
-      if (!last && !hand && placed(w, seen.piece, seen.zone)) judge();
-      const { x: px, z: pz } = w.pieces[seen.piece], lift = hover && !hand ? 1 : 0;
-      const drift = Math.abs(tx - ease.x) + Math.abs(tz - ease.z) + Math.abs(px - state.look[0]) + Math.abs(pz - state.look[1]) + Math.abs(glow - state.glow) + Math.abs(lift - state.lift) + Math.abs(ease.az - state.az);
-      if (!moving && !dirty && drift < .004) return;
-      dirty = false;
-      ease.x = lerp(ease.x, tx, k); ease.z = lerp(ease.z, tz, k); state.at = [ease.x, ease.z]; state.look = [lerp(state.look[0], px, k), lerp(state.look[1], pz, k)];
-      state.glow = lerp(state.glow, glow, k); state.lift = lerp(state.lift, lift, k * 1.6 > 1 ? 1 : k * 1.6); if (hover) state.held = hover;
-      state.az = lerp(state.az, ease.az - (1 - ease.enter) * .5, mode.still ? 1 : Math.min(1, k * 2)); state.el = view.el - (1 - ease.enter) * .2; state.gain = .16 + ease.enter * .84;
-      yard.render(w);
-      const [l, t, bw, bh] = yard.frame(seen.piece); tag.classList.toggle('under', pz < -.2); Object.entries({ left: l - 6, top: t - 6, width: bw + 12, height: bh + 12 }).forEach(([key, v]) => { tag.style.setProperty(key, `${v.toFixed(1)}px`); });
-    };
-    gsap.ticker.add(frame);
-    const eyes = new IntersectionObserver(([it]) => { visible = Boolean(it?.isIntersecting); dirty = true; /* Out of sight nothing is played, and nobody waits for it. */ if (!visible && !last) { settle(w); judge(); settle(w); } }, { rootMargin: '10% 0px' }); eyes.observe(canvas);
-    signal.addEventListener('abort', () => { gsap.ticker.remove(frame); eyes.disconnect(); sizes.disconnect(); });
-
-    // A mouse can take a piece and put it down, or turn the yard a little. A finger taps: on a piece, or on a place.
-    const at = (e: PointerEvent) => { box = canvas.getBoundingClientRect(); return [e.clientX - box.left, e.clientY - box.top] as const; };
-    const drop = () => { if (!hand) return; const { piece, moved } = hand, zone = zoneAt(w.pieces[piece].x, w.pieces[piece].z); hand = null; canvas.classList.remove('hand'); if (moved && zone && (piece !== seen.piece || zone !== seen.zone)) choose(piece, zone); else { send(w, seen.piece, seen.zone, last?.outcome === 'ALLOWED'); if (mode.still) settle(w); dirty = true; } };
-    const on = <K extends 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel' | 'pointerleave'>(type: K, does: (e: PointerEvent) => void) => { canvas.addEventListener(type, does, { signal }); };
-    on('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button) return; const [x, y] = at(e), piece = yard.pick(x, y); canvas.setPointerCapture(e.pointerId); if (piece) hand = { piece, id: e.pointerId, moved: false }; else turn = { id: e.pointerId, from: e.clientX, az: ease.az }; });
-    on('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const [x, y] = at(e);
-      if (hand) { const [gx, gz] = yard.ground(x, y, .3); if (carry(w, hand.piece, gx, gz)) { hand.moved = true; canvas.classList.add('hand'); if (hand.piece === seen.piece) { tool.classList.add('waiting'); } dirty = true; } }
-      else if (turn) { ease.az = clamp(turn.az - (e.clientX - turn.from) / box.width * 1.1, -.86, .06); dirty = true; }
-      else { hover = yard.pick(x, y); canvas.classList.toggle('over', hover !== null); }
-    });
-    on('pointerup', (e) => {
-      const [x, y] = at(e), piece = yard.pick(x, y), was = hand, turned = turn !== null && Math.abs(e.clientX - turn.from) > 5; turn = null;
-      if (was?.moved) { drop(); tool.classList.toggle('waiting', !last); return; }
-      hand = null; if (turned) return;
-      if (piece && piece !== seen.piece) { choose(piece, HOME[piece]); return; }
-      const [gx, gz] = yard.ground(x, y), zone = zoneAt(gx, gz); if (!piece && zone && gz > -.3) choose(seen.piece, zone);
-    });
-    on('pointercancel', () => { turn = null; drop(); tool.classList.toggle('waiting', !last); }); on('pointerleave', () => { if (!hand) hover = null; });
-
-    // The lights of the yard come up as it is reached, and the view swings round to the front of it.
-    if (!mode.still) drive(mode, camera, 'top 96%', 'top 34%').to(ease, { enter: 1, ease: EASE.settle, onUpdate: () => { dirty = true; } });
-    gsap.ticker.lagSmoothing(500, 33); tool.classList.add('live'); visible = true; frame(0, 16);
-    return (moved: boolean) => { name(); if (!moved) { judge(); return; } last = null; tool.classList.add('waiting'); state.verdict = 'none'; state.zone = seen.zone; send(w, seen.piece, seen.zone, false); if (mode.still || !visible) { settle(w); judge(); settle(w); } dirty = true; };
-  }
 };
 
 /** The version without a graphics card: GateGard's test scene, drawn, and the gate below it. */
@@ -156,6 +104,7 @@ function drawn(tool: HTMLElement, tag: HTMLElement, choose: (piece: Piece, zone:
     // It is a gate, so it arrives by closing: the two leaves come together as the section comes up.
     const shut = drive(mode, way, 'top bottom', mode.tall ? 'top 84%' : 'top 70%');
     shut.fromTo('.gateway .frame-l', { xPercent: -100 }, { xPercent: 0, ease: EASE.turn }, 0).fromTo('.gateway .frame-r', { xPercent: 100 }, { xPercent: 0, ease: EASE.turn }, 0);
+    signal.addEventListener('abort', () => { shut.scrollTrigger?.kill(); shut.revert(); }); // made after a wait, so setup.ts does not know of it
   }
   return () => {
     const now = answer(), first = last === null, [x, y, w, h] = BOX[seen.piece], shift = seen.zone === HOME[seen.piece] ? 0 : MIDDLE[seen.zone] - x - w / 2;

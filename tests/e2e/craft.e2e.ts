@@ -2,18 +2,24 @@ import { DESKTOP, expect, open, PHONE, test, violations } from './page';
 
 // What V3.1 added: the yard, the score that is not saved yet, the rules he crossed out, and the last frame.
 const NOGL = () => { const get = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) => unknown; Object.assign(HTMLCanvasElement.prototype, { getContext(this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return kind.startsWith('webgl') ? null : get.call(this, kind, ...rest); } }); };
+/** How far each gate is open, 0 to 1, and how deep each piece stands: below -.6 it is through. */
+const yard = (page: import('@playwright/test').Page) => page.evaluate(() => { const { gates, pieces } = (window as unknown as { yard: { world: { gates: Record<'walkway' | 'lane' | 'service', number>; pieces: Record<string, { z: number }> } } }).yard.world; return { ...gates, truck: pieces['truck']?.z ?? 0, person: pieces['person']?.z ?? 0, dog: pieces['dog']?.z ?? 0 }; });
 const at = (selector: string, share: number) => ({ selector, share });
 const go = (page: import('@playwright/test').Page, { selector, share }: ReturnType<typeof at>) => page.evaluate(({ selector, share }) => { const r = document.querySelector(selector)?.getBoundingClientRect(); if (r) scrollTo(0, r.top + scrollY - innerHeight * share); }, { selector, share });
 
 for (const [name, device] of [['desktop', DESKTOP], ['phone', PHONE]] as const) test.describe(name, () => {
   test.use(device);
   test('the yard: the answer comes when the piece stands there, and only an allow opens the gate', async ({ page }) => {
-    await open(page); await go(page, at('.camera', .1));
+    await open(page, '/?probe'); await go(page, at('.camera', .1));
     const tool = page.locator('.gate-tool'), pick = (label: string) => page.locator('.ask label', { hasText: label }).click();
     await expect(tool).toHaveClass(/live/, { timeout: 20_000 }); await expect(tool).toHaveAttribute('data-outcome', 'DENIED'); await expect(page.locator('.outcome')).toHaveText('Denied');
-    await pick('Van'); await expect(page.getByRole('radio', { name: 'Vehicle lane' })).toBeChecked(); // it turns up where vans do
+    expect((await yard(page)).walkway).toBe(0);
+    await pick('Van'); await expect(tool).toHaveClass(/waiting/); expect((await yard(page)).lane).toBe(0); // nothing is said, and nothing opens, before it stands there
+    await expect(page.getByRole('radio', { name: 'Vehicle lane' })).toBeChecked(); // it turns up where vans do
     await expect(tool).toHaveAttribute('data-outcome', 'ALLOWED'); await expect(page.locator('.reason')).toHaveText('Authorized object permitted: Allow vans in the lane. The gate opens.');
-    await pick('Walkway'); await expect(tool).toHaveAttribute('data-outcome', 'UNKNOWN');
+    await expect.poll(async () => (await yard(page)).truck).toBeLessThan(-.6);
+    await pick('Walkway'); await expect(tool).toHaveAttribute('data-outcome', 'UNKNOWN'); await expect(tool).not.toHaveClass(/waiting/); await page.waitForTimeout(1500);
+    const refused = await yard(page); expect([refused.walkway, refused.lane, refused.service]).toEqual([0, 0, 0]); expect(refused.truck).toBeGreaterThan(0);
     await pick('Person'); await pick('Service door'); await expect(tool).toHaveAttribute('data-outcome', 'ALLOWED');
     for (const label of ['Dog', 'Van', 'Bag', 'Bicycle', 'Dog', 'Person', 'Bicycle']) await pick(label); // faster than anything can be put down
     await expect(tool).toHaveAttribute('data-outcome', 'DENIED'); await expect(tool).not.toHaveClass(/waiting/); await expect(page.locator('.reason')).toContainText('No bicycles on the walkway');
@@ -45,11 +51,13 @@ for (const [name, device] of [['desktop', DESKTOP], ['phone', PHONE]] as const) 
       const x = Math.min(...all.map((r) => r.left)), y = Math.min(...all.map((r) => r.top)); return { x, y, width: Math.max(...all.map((r) => r.right)) - x, height: Math.max(...all.map((r) => r.bottom)) - y };
     });
     await page.evaluate(() => { for (const e of document.querySelectorAll<HTMLElement>('.foot-say, .foot-links, .foot nav')) e.style.visibility = 'hidden'; });
-    const shot = await page.screenshot({ clip: { ...box, width: Math.min(box.width, (page.viewportSize()?.width ?? 0) - box.x) } }), brightest = await page.evaluate(async (data) => {
+    const light = async (clip: { x: number; y: number; width: number; height: number }) => page.evaluate(async (data) => {
       const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); const c = document.createElement('canvas'); c.width = image.width; c.height = image.height; const x = c.getContext('2d'); if (!x) return 255;
       x.drawImage(image, 0, 0); const p = x.getImageData(0, 0, c.width, c.height).data; let most = 0; for (let i = 0; i < p.length; i += 4) most = Math.max(most, p[i] ?? 0); return most;
-    }, shot.toString('base64'));
-    expect(brightest).toBeLessThan(90);
+    }, (await page.screenshot({ clip })).toString('base64'));
+    const { width = 0, height = 0 } = page.viewportSize() ?? {};
+    expect(await light({ ...box, width: Math.min(box.width, width - box.x) })).toBeLessThan(90);
+    expect(await light({ x: width * .5, y: height * .55, width: width * .45, height: height * .25 })).toBeGreaterThan(150); // and the letter is really there
   });
   test('a score that is not saved shows both numbers, and says what it is', async ({ page }) => {
     await open(page, '/work/igri'); const points = page.locator('.bd tr[data-team=Charlie] .bd-p'), state = page.locator('.entry-state');
@@ -59,5 +67,19 @@ for (const [name, device] of [['desktop', DESKTOP], ['phone', PHONE]] as const) 
     await page.getByRole('button', { name: 'More kills' }).click(); // before the rows have stopped moving
     await expect(points).toHaveText('26'); await expect(points).toHaveAttribute('data-next', '27');
     await page.getByRole('button', { name: 'Reset' }).click(); await expect(points).toHaveText('25'); await expect(points).not.toHaveAttribute('data-next');
+  });
+  test('a save on its way can be changed, reset or resized, and always ends', async ({ page }) => {
+    await open(page); await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 20_000 }); await page.evaluate(() => { scrollTo(0, innerHeight * 2); }); await expect(page.locator('.behind')).toHaveClass(/ready/);
+    const points = page.locator('.bd tr[data-team=Charlie] .bd-p'), state = page.locator('.entry-state'), more = page.getByRole('button', { name: 'More kills' }), save = page.getByRole('button', { name: 'Save', exact: true });
+    // Another change while the light travels: the first save arrives, the second number stays a draft.
+    await more.click(); await save.click(); await expect(state).toHaveText('Saving'); await more.click();
+    await expect(points).toHaveText('26', { timeout: 9000 }); await expect(state).toHaveText('Not saved yet');
+    // Reset while it travels: nothing old is written over the fresh start.
+    await save.click(); await expect(state).toHaveText('Saving'); await page.getByRole('button', { name: 'Reset' }).click(); await page.waitForTimeout(4500);
+    await expect(points).toHaveText('25'); await expect(state).toHaveText('');
+    // Another layout while it travels.
+    const { width = 0, height = 0 } = page.viewportSize() ?? {};
+    await more.click(); await save.click(); await expect(state).toHaveText('Saving'); await page.setViewportSize({ width: height, height: width });
+    await expect(points).toHaveText('26'); await expect(state).toHaveText('Saved');
   });
 });

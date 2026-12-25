@@ -1,6 +1,6 @@
 # Design system
 
-Status: V3, approved 2026-12-25. Describes the site in `src/`. Values live in `src/styles/tokens.css` and
+Status: V3.1, approved 2026-12-25. Describes the site in `src/`. Values live in `src/styles/tokens.css` and
 `src/motion/tokens.ts`. Shades of a material are named by lightness there, such as `--stone-33` or `--copper-65`.
 
 Source: a precision workshop and its photo studio. Objects made of plates; a lit grey sweep for the letter, dark for a screen that shines.
@@ -9,7 +9,7 @@ Source: a precision workshop and its photo studio. Objects made of plates; a lit
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
-| `--studio-1` to `--studio-3` | `#D2CEC3` `#BBB6AA` `#A19C90` | the lit studio: opening, footer, About, 404 | ink 8.6 on the middle tone |
+| `--studio-1` to `--studio-3` | `#D6D2C9` `#B4AFA4` `#918C81` | the lit studio: opening, About, 404, footers of the inner pages | see `docs/v3.1-accessibility.md` |
 | `--carbon` | `#141412` | page | |
 | `--graphite` | `#22221F` | raised dark surface | |
 | `--ivory` | `#EEECE4` | text on dark; ground of the light sections | 15.6 on carbon, 13.5 on graphite |
@@ -21,7 +21,7 @@ Source: a precision workshop and its photo studio. Objects made of plates; a lit
 
 - `--ash` is lighter than the brief's `#92938B` for more comfortable small text.
 - Copper is a material and a light. It is never text on ivory, never one highlighted word in a headline, never every button.
-- The page starts and ends in the light. Each project has its own ground: IGRI carbon, Winter Arc ivory, GateGard blued steel, MedRead pale table light.
+- The page starts in the light and ends in the evening, with one lamp. The inner pages end in the light. Each project has its own ground: IGRI carbon, Winter Arc ivory, GateGard blued steel, MedRead pale table light.
 - Product screenshots keep their own colours. So do the four instruments that rebuild a product's screen: `--i-*` in `board.css`, `--a-*` in `dial.css`, `--m-*` in `loupe.css` and `--g-*` in `gate.css`, each with the source file it came from. These are the only raw colours outside `tokens.css`.
 
 ## Typography
@@ -56,14 +56,15 @@ Sentence case everywhere except the name, which is a wordmark. No label above a 
 
 - A letter of four thick plates: interface (ivory enamel over cast metal), logic (brushed copper), data (blued steel), delivery (cast graphite), held by four socket bolts. Its counter is dark glass.
 - Behind the glass, asleep from the first second, is IGRI's leaderboard: a real page, not a picture. When the letter comes apart the glass seats in the front plate, plate and glass become one rectangle, and the screen wakes.
-- Studio light: one large soft box from the upper left with shadows, a strip for the edges, a warm bounce. No bloom, no particles, no turning for its own sake.
-- Each plate is engraved with a drawing of his own work. No labels, logos or team names in the metal. Copper is metal: few, wide cuts, never a glowing circuit board.
+- Studio light: one large soft box from the upper left with shadows, a tall strip for the edges, a warm bounce, and dark between them, so that faces fall off. ACES tone curve. The studies behind this: `docs/v3.1-art-direction.md`. No bloom, no particles, no turning for its own sake.
+- Each plate is engraved with a drawing of his own work. The only words in the metal are his name, small, on the front plate; the last frame of the homepage comes close to it. Copper is metal: few, wide cuts, never a glowing circuit board.
 - It appears in the opening chapter and in the footer, closed again. As stills on About and the 404. A case study ends close up on it, with that project's own screen behind the glass.
 
 ## The opening chapter
 
-One pinned window, five and a half window heights on wide screens and a little less on upright ones. Six resting places: letter, apart, product, logic, data, together. Texts
-never share the page: one leaves before the next arrives (`presence` in `src/motion/poses.ts`, tested).
+One pinned window, five and a half window heights on wide screens and a little less on upright ones. Six resting places: letter, apart, product, logic, data, together. A text
+is either there or not (`present` in `src/motion/poses.ts`): scrolling decides which, and the change takes its own half second. So nobody can stop on half a word, and no word stands where a bolt or a
+plate passes. `tests/e2e/path.e2e.ts` stops every eighth of a window and measures it, on five window sizes.
 
 - **A change** made on the board goes to the logic plate, which shows the sum. **Save** runs a light from the row through the copper; a refused result stops there, an accepted one goes on to the steel plate's rows.
 - **Ways in:** scroll, "Open the G", pulling the letter. "See the projects" and Work skip to the end of it, where the closed letter stands beside a list of all four, each a link to its page.
@@ -76,7 +77,7 @@ never share the page: one leaves before the next arrives (`presence` in `src/mot
 |---|---|---|
 | IGRI | the leaderboard, a sum, the stored rows | a result changes the ranking; two teams cannot hold one place |
 | Winter Arc | a 24-hour dial with four handles and the phone's own list | four times set the other ten |
-| GateGard | a drawn camera picture and a gate whose leaves carry the answer | rules by priority; on a tie, no wins; under 50% it only records |
+| GateGard | a model of a yard: a piece is put into a lane, the camera turns, the gate opens or stays shut (without WebGL: a drawing) | rules by priority; on a tie, no wins; under 50% it only records |
 | MedRead | an invented prescription and a reading glass | names matched from 60% likeness; under 75% a person looks first |
 
 On the case studies: IGRI's two ways to swap places, Winter Arc's two ways to sort past midnight, MedRead's four photos and three checks. Each runs the
@@ -109,9 +110,10 @@ Easings and lengths are the two tables in `src/motion/tokens.ts` and the end of 
 | Opening chapter | plates part in equal steps, the front plate turns to face the reader, the others slide out behind it | scroll, followed with a little weight |
 | Studio light | goes down as the screen wakes, comes back as the letter closes | scroll |
 | Winter Arc | the day unrolls around the dial from the waking hour | time, once |
-| GateGard | the leaves part or meet; the answer is lettered across the gap | time |
+| GateGard | the piece is lifted, carried and put down; the camera turns to it; only then the answer, and only an allow opens the gate | time, or the hand |
 | MedRead | the glass moves down the sheet and types each line as it passes | scroll, or the hand |
-| Closing | the letter comes together as the footer arrives | scroll |
+| What I crossed out | each rule is read, struck out in copper, and the other one is uncovered beside it | time, once |
+| Closing | the plates go home as the view comes close to his name; then the last bolt is turned in, a hair too far, and settles | scroll, then time |
 | Case studies | IGRI: board and plates; Winter Arc: the dial unrolls; GateGard: the gate opens on the page; MedRead: the sheet is laid down. Problem text line by line, choices ruled before their cost is entered, checks ticked when reached | mixed |
 | About | a loupe opens over each screen; marks are pressed into the parts list | time |
 | 404 | the copper plate hangs out of the stack; reaching for the homepage link puts it back | hand |
@@ -121,7 +123,7 @@ Easings and lengths are the two tables in `src/motion/tokens.ts` and the end of 
 
 **Phones:** the same scenes, composed again for one column, over shorter distances.
 **Reduced motion:** the finished frame of every scene, no pinning, no scrubbing, the object as a still, every instrument working. `?still` forces it for testing.
-**Limits:** one pinned chapter on the homepage, two at most on any page. Only `transform`, `opacity` and `clip-path` are tied to scroll. Native scrolling is never overridden. Canvas and video stop off screen.
+**Limits:** two WebGL canvases on the homepage (the letter and the yard), never drawing at once; one pinned chapter on the homepage, two at most on any page. Only `transform`, `opacity` and `clip-path` are tied to scroll. Native scrolling is never overridden. Canvas and video stop off screen.
 
 ## Case studies
 
