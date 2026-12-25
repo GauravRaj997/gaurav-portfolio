@@ -32,6 +32,14 @@ const answer = (): Answer => {
   return { outcome, rule, text: `${reason}. ${THEN[outcome]}`, found: outcome === 'LOW_CONFIDENCE' ? [] : matching(SAMPLE_RULES, it).map((r) => r.id) };
 };
 
+/** Setting up the model costs the graphics card a tenth of a second. That is not noticed while somebody reads, only while they scroll: so it waits for a pause, or until the model is about to be seen. */
+const pause = (camera: HTMLElement) => new Promise<void>((go) => {
+  let quiet = 0;
+  const end = () => { clearTimeout(quiet); removeEventListener('scroll', wait); go(); };
+  const wait = () => { clearTimeout(quiet); if (camera.getBoundingClientRect().top < innerHeight) end(); else quiet = window.setTimeout(end, 160); };
+  addEventListener('scroll', wait, { passive: true }); wait();
+});
+
 export const gate: Scene = ({ mode, signal }) => {
   if (!maybe('.gate-tool')) return;
   const tool = one('.gate-tool');
@@ -63,6 +71,7 @@ export const gate: Scene = ({ mode, signal }) => {
   if (document.documentElement.classList.contains('nogl') || tool.classList.contains('drawn')) { drawing(); return; }
 
   const start = async () => {
+    if (signal.aborted) return;
     if (!canDraw()) { drawing(); return; }
     const { mountYard } = await import('~/object/yard'), canvas = one<HTMLCanvasElement>('.yard', tool);
     model ??= mountYard(canvas, { phone: mode.tall }).then(async (y) => { await y.ready(); return y; });
@@ -76,7 +85,7 @@ export const gate: Scene = ({ mode, signal }) => {
     try { show = runYard({ yard, canvas, tool, tag, camera, mode, signal: own.signal, seen, home: HOME, answer, tell, name, choose }); } catch (e) { reportError(e); give(); }
   };
   // It is fetched when somebody comes near it, not with the page.
-  const near = new IntersectionObserver(([it]) => { if (!it?.isIntersecting) return; near.disconnect(); start().catch(() => { model = undefined; drawing(); }); }, { rootMargin: '90% 0px' });
+  const near = new IntersectionObserver(([it]) => { if (!it?.isIntersecting) return; near.disconnect(); pause(camera).then(start).catch(() => { model = undefined; drawing(); }); }, { rootMargin: '90% 0px' });
   near.observe(camera); signal.addEventListener('abort', () => { near.disconnect(); });
 };
 
