@@ -66,8 +66,8 @@ try {
   }
   // Brushed metal for the plates on the case studies: long streaks of two lengths, in grey. The page gives it its colour and its light.
   if ('grain'.includes(only)) {
-    const streaks = (long: number, sigma: number) => sharp({ create: { width: long, height: 700, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma } } }).resize(1400, 700, { fit: 'fill', kernel: 'cubic' }).png().toBuffer();
-    await sharp(await streaks(9, 30)).composite([{ input: await streaks(70, 46), blend: 'soft-light' }]).greyscale().webp({ quality: 58 }).toFile('src/assets/stills/grain.webp');
+    const streaks = (long: number, sigma: number) => sharp({ create: { width: long, height: 700, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma } } }).greyscale().resize(1400, 700, { fit: 'fill', kernel: 'cubic' }).png().toBuffer();
+    await sharp(await sharp(await streaks(7, 13)).composite([{ input: await streaks(60, 22), blend: 'soft-light' }]).png().toBuffer()).greyscale().webp({ quality: 58 }).toFile('src/assets/stills/grain.webp');
   }
   // The stations of the two project diagrams, from scripts/parts.ts. A picture is 4.8 units square; case.css counts in those units.
   for (const name of PARTS) {

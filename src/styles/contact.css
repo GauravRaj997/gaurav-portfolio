@@ -72,7 +72,7 @@
   .ways { margin-top: 18px; }
   .recess { --cut: polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px); margin: 0; }
   .letter > * { padding: 34px 22px 38px; }
-  .engraved { font-size: var(--fs-section-tall); }
+  .engraved { font-size: var(--fs-address-tall); }
 }
 
 @media (max-width: 520px) {

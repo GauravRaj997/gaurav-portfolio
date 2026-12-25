@@ -1,9 +1,3 @@
-/* Brushed plate: the grain is a rendered picture (scripts/render-stills.ts), the light on it is the letter's, a bright band that falls off. */
-:root {
-  --grain: url('../assets/stills/grain.webp') 0 0 / 1400px 700px;
-  --metal-copper: var(--grain), linear-gradient(104deg, var(--copper-61) 0 10%, var(--copper-75) 34%, var(--copper-67) 50%, var(--copper-61) 80%, var(--copper-57));
-  --metal-steel: var(--grain), linear-gradient(104deg, var(--steel-29) 0 10%, var(--steel-42) 34%, var(--steel-33) 50%, var(--steel-28) 80%, var(--steel-26));
-}
 /* A project's own page. Every section is a plate of the project's materials, cut at one corner and laid over the one before. */
 .ground { --cut: 72px; --bg: linear-gradient(var(--stone-24), var(--carbon)); --fg: var(--ivory); --soft: var(--stone-86); --quiet: var(--ash); --line: var(--stone-41); --mark: var(--copper); position: relative; background: var(--bg); background-blend-mode: soft-light; color: var(--fg); overflow: clip; }
 .ground.paper { --bg: linear-gradient(170deg, var(--white), var(--stone-96)); }

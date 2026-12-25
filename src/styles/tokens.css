@@ -84,6 +84,7 @@
   --fs-problem: clamp(25px, 3.1vw, 58px);
   --fs-proof: clamp(18px, 1.45vw, 26px);
   --fs-address: clamp(26px, 3.55vw, 68px);
+  --fs-address-tall: min(7.6vw, 56px); /* the part before the at sign fits its plate from 320px on */
   --fs-fact: clamp(21px, 1.75vw, 32px);
 
   /* Time and easing; src/motion/tokens.ts holds the same numbers for scripted movement. */
@@ -102,4 +103,11 @@
 
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   :root { --fs-masthead: min(17vw, 11.5svh); }
+}
+
+/* Brushed plate: the grain is a rendered picture (scripts/render-stills.ts), the light on it is the letter's, a bright band that falls off. */
+:root {
+  --grain: url('../assets/stills/grain.webp') 0 0 / 900px 450px;
+  --metal-copper: var(--grain), linear-gradient(104deg, var(--copper-61) 0 10%, var(--copper-75) 34%, var(--copper-67) 50%, var(--copper-61) 80%, var(--copper-57));
+  --metal-steel: var(--grain), linear-gradient(104deg, var(--steel-29) 0 10%, var(--steel-42) 34%, var(--steel-33) 50%, var(--steel-28) 80%, var(--steel-26));
 }

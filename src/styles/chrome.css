@@ -29,11 +29,11 @@
 html:has(.menu[open]) { overflow: hidden; }
 .menu::backdrop { background: color-mix(in srgb, var(--stone-15) 80%, transparent); }
 .menu nav { position: absolute; inset: 0; perspective: 900px; perspective-origin: 80% 20%; }
-.menu nav a { position: absolute; left: 0; right: 0; top: calc(84px + var(--i) * (100dvh - 84px) / 4); height: calc((100dvh - 84px) / 4 + 40px); padding: 20px 24px; font: 600 var(--fs-menu)/1 var(--display); text-decoration: none; color: var(--c); background: var(--b); clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); transform-origin: 100% 0; }
+.menu nav a { position: absolute; left: 0; right: 0; top: calc(84px + var(--i) * (100dvh - 84px) / 4); height: calc((100dvh - 84px) / 4 + 40px); padding: 20px 24px; font: 600 var(--fs-menu)/1 var(--display); text-decoration: none; color: var(--c); background: var(--grain), var(--b); background-blend-mode: soft-light; clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); transform-origin: 100% 0; }
 .menu nav a::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--e); }
 .menu nav a:active span { transform: translateX(10px); }
 .menu nav a:nth-child(1) { --i: 0; --b: linear-gradient(var(--stone-96), var(--stone-86)); --c: var(--ink); --e: var(--white); }
-.menu nav a:nth-child(2) { --i: 1; --b: linear-gradient(var(--ember-71), var(--copper-52)); --c: var(--copper-18); --e: var(--copper-86); }
+.menu nav a:nth-child(2) { --i: 1; --b: linear-gradient(168deg, var(--copper-75), var(--copper-61) 50%, var(--copper-52)); --c: var(--copper-18); --e: var(--copper-86); }
 .menu nav a:nth-child(3) { --i: 2; --b: linear-gradient(var(--steel-39), var(--steel-26)); --c: var(--steel-96); --e: var(--steel-67); }
 .menu nav a:nth-child(4) { --i: 3; --b: linear-gradient(var(--stone-41), var(--stone-26)); --c: var(--ivory); --e: var(--stone-59); }
 .menu-close { position: absolute; right: 20px; top: 18px; z-index: 2; height: 46px; padding: 0 22px; border: 0; background: var(--ivory); color: var(--ink); font-weight: 500; clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
