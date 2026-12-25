@@ -11,7 +11,7 @@
 .tower li:nth-child(3) { z-index: 2; }
 .tower li:nth-child(4) { z-index: 1; }
 .tower img { width: 100%; height: auto; }
-.tower span { position: absolute; left: 88%; top: 46%; padding: 5px 0 0 34px; border-top: 1px solid var(--ink); font: 500 var(--fs-large)/1.2 var(--display); white-space: nowrap; }
+.tower span { position: absolute; left: 91%; top: 40%; padding: 5px 0 0 34px; border-top: 1px solid var(--ink); font: 500 var(--fs-large)/1.2 var(--display); white-space: nowrap; }
 
 /* Each claim is set across the page, and the screen that shows it is held under a loupe with the page's own cut corners. */
 .habits { padding: 6svh var(--pad) 16svh; background: linear-gradient(var(--carbon), var(--graphite)); clip-path: polygon(0 0, calc(100% - 72px) 0, 100% 72px, 100% 100%, 0 100%); margin-top: -72px; padding-top: calc(72px + 10svh); display: grid; gap: 15svh; overflow: clip; }
@@ -60,7 +60,7 @@
   .who { min-height: 0; display: flex; flex-direction: column; gap: 26px; padding: 108px var(--pad) 12svh; }
   .who h1 { font-size: var(--fs-project-wide-tall); align-self: start; }
   .tower { --p: min(64vw, 420px); order: 3; align-self: flex-start; margin: 14px 0 0 -4vw; }
-  .habits { padding: 4svh var(--pad) 13svh; gap: 12svh; }
+  .habits { padding: calc(72px + 5svh) var(--pad) 13svh; gap: 11svh; }
   .habit { display: flex; flex-direction: column; align-items: stretch; gap: 24px; }
   .habit h3 { padding: 0; font-size: var(--fs-section-tall); }
   .habit figure { order: 2; margin: 0 calc(var(--pad) * -1) 0 0; }

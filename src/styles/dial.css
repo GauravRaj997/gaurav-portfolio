@@ -36,7 +36,7 @@
   width: min(23.5vw, 370px); margin-left: calc(var(--dial) * -.045); z-index: 2; border-radius: 40px; padding: 10px; background: linear-gradient(150deg, var(--stone-48), var(--stone-20) 30%, var(--stone-15) 70%, var(--stone-41)); box-shadow: 0 40px 70px -20px color-mix(in srgb, var(--stone-33) 80%, transparent), 0 6px 14px color-mix(in srgb, var(--black) 30%, transparent); }
 .plan { background: var(--a-bg); color: var(--a-ink); border-radius: 31px; padding: 26px 18px 20px; font-family: system-ui, sans-serif; }
 .plan-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; }
-.plan h3 { font: 600 19px/1.2 system-ui, sans-serif; letter-spacing: 0; }
+.plan-title { font: 600 19px/1.2 system-ui, sans-serif; letter-spacing: 0; }
 .plan-head span { color: var(--a-dim); font-size: 14px; }
 .plan ol { position: relative; }
 .plan ol::before { content: ''; position: absolute; left: 4px; top: 17px; bottom: 17px; width: 1px; background: #253047; }

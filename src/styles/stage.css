@@ -120,6 +120,8 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 
 @media (min-width: 600px) and (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .slot-apart { left: 64vw; top: 58svh; height: min(58svh, 92vw); }
+  .pin { --edge: var(--pad); --sw: min(74vw, 53svh * .918); --ly: calc(84px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); }
+  .hero h1 { top: 84px; }
 }
 
 /* The finished page: reduced motion, no scripts, no graphics card, and windows too low to pin anything in. */
