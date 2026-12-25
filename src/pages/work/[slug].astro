@@ -33,7 +33,7 @@ const facts = { '@context': 'https://schema.org', '@type': p.source ? 'SoftwareS
       <a class="next" href={`/work/${next.id}`}>
         <span class="next-say">Next project</span>
         <span class="next-name">{next.data.name}</span>
-        <span class:list={['next-cover', upright && 'upright']} data-screen={next.id}><Image src={next.data.cover.src} widths={[640, 1200]} sizes="60vw" loading="lazy" alt="" /></span>
+        <span class:list={['next-cover', upright && 'upright']} data-screen={next.id}><Image src={next.data.cover.src} widths={[640, 1200]} sizes={upright ? '(max-width: 899px) 58vw, 24vw' : '(max-width: 899px) 96vw, 60vw'} loading="lazy" alt="" /></span>
       </a>
       <p class="others"><a href={`/work/${previous.id}`}>Back to {previous.data.name}</a> <a href="/#work">All projects</a></p>
     </nav>

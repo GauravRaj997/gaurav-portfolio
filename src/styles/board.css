@@ -2,7 +2,7 @@
 @import '@fontsource/anton/latin-400.css';
 @font-face { font-family: 'Inter Board'; font-style: normal; font-weight: 400 800; font-display: swap; src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations'); }
 .board {
-  --i-bg: #f4f6f8; --i-ink: #0a0a0a; --i-blue: #2f8fdc; --i-red: #d9423a; --i-red-ink: #b92f28; --i-muted: #5d636e; --i-line: #e1e5ea; --i-paper: #ffffff; --i-anton: 'Anton', 'Arial Narrow', sans-serif;
+  --i-bg: #f4f6f8; --i-ink: #0a0a0a; --i-blue: #2f8fdc; --i-red: #d9423a; --i-red-ink: #b92f28; --i-muted: #5d636e; --i-line: #e1e5ea; --i-paper: #ffffff; --i-edge: #cfd5db; --i-anton: 'Anton', 'Arial Narrow', sans-serif;
   position: absolute; inset: 0; container: board / size; color: var(--i-ink); --ring: var(--i-blue); font-family: 'Inter Board', system-ui, sans-serif;
 }
 /* 1u is a hundredth of the plate's height. The rows stand where the plate is engraved with rows. */
@@ -37,7 +37,7 @@
 .entry { position: absolute; left: 4.5%; right: 4.5%; top: 77cqh; display: grid; grid-template-columns: auto auto 1fr auto; gap: 1cqh 2.6cqh; align-items: end; padding: 0 5%; font-size: max(13px, 2cqh); }
 .entry-who { grid-column: 1 / 5; font-weight: 500; color: var(--i-muted); }
 .entry-who b { color: var(--i-ink); font-weight: 700; }
-.step { display: grid; grid-template-columns: auto 2.6em auto; align-items: center; background: var(--i-paper); box-shadow: inset 0 0 0 1px #cfd5db; }
+.step { display: grid; grid-template-columns: auto 2.6em auto; align-items: center; background: var(--i-paper); box-shadow: inset 0 0 0 1px var(--i-edge); }
 .step-name { grid-column: 1 / 4; font-size: max(12px, 1.7cqh); font-weight: 600; color: var(--i-muted); background: var(--i-bg); padding-bottom: 3px; }
 .step button { width: max(44px, 6.4cqh); height: max(44px, 6.4cqh); border: 0; background: none; color: inherit; font: inherit; font-weight: 500; font-size: 1.5em; line-height: 1; cursor: pointer; touch-action: manipulation; transition: background var(--t-response); }
 .step button:hover { background: color-mix(in srgb, var(--i-blue) 14%, transparent); }
