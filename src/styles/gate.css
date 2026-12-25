@@ -3,8 +3,8 @@
 /* The model: first its picture, then the thing itself in the same place. */
 .gate-tool:not(.drawn) .camera { width: auto; margin: 0 0 0 calc(var(--pad) * -1); clip-path: none; aspect-ratio: 1.47; max-height: 88svh; touch-action: pan-y; }
 .yard, .yard-still, .yard-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-/* Its shadow must not end at the edge of a picture. */
-.yard, .yard-still { -webkit-mask: linear-gradient(90deg, var(--black) 90%, transparent); mask: linear-gradient(90deg, var(--black) 90%, transparent); }
+/* Its shadow must not end at the edge of a picture. An upright window lets the whole model run off the page instead. */
+@media (min-aspect-ratio: 1/1) { .yard, .yard-still { -webkit-mask: linear-gradient(90deg, var(--black) 90%, transparent); mask: linear-gradient(90deg, var(--black) 90%, transparent); } }
 .yard { opacity: 0; } .live .yard { opacity: 1; } .live .yard-still { visibility: hidden; }
 .yard.over { cursor: grab; } .yard.hand { cursor: grabbing; }
 .drawn :is(.yard, .yard-still, .outcome), .gate-tool:not(.drawn) :is(.camera svg, .gateway) { display: none; }
