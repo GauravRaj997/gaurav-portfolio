@@ -6,9 +6,9 @@ import type { Mode } from './mode';
 import { arrivals } from './scroll';
 import { EASE, TIME } from './tokens';
 
-/** Movement tied to the scroll. A finger's scroll is smoothed a little; a wheel's already is. */
+/** Movement tied to the scroll. It follows with a little weight; the scroll itself is the browser's. */
 export const drive = ({ tall }: Mode, trigger: Element | string, start: string, end: string): gsap.core.Timeline =>
-  gsap.timeline({ defaults: { ease: EASE.scrub }, scrollTrigger: { trigger, start, end, scrub: tall ? .4 : true, invalidateOnRefresh: true } });
+  gsap.timeline({ defaults: { ease: EASE.scrub }, scrollTrigger: { trigger, start, end, scrub: tall ? .35 : .55, invalidateOnRefresh: true } });
 /** While it turns into place, the keyboard's focus skips to the end of it. */
 export const settlesWith = (selector: string, { scrollTrigger }: gsap.core.Timeline): void => { if (scrollTrigger) arrivals.push({ element: one(selector), trigger: scrollTrigger }); };
 export const wipe = (targets: gsap.TweenTarget, trigger: Element | string, ease: string = EASE.arrive): gsap.core.Tween =>

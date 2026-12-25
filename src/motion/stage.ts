@@ -7,21 +7,23 @@ import type { MachinedObject } from '~/object';
 import { BLOCK, CORE, inset } from '~/object/outline';
 import type { Point } from '~/object/engrave';
 import { SCREEN } from '~/object/state';
+import { SplitText } from 'gsap/SplitText';
 import { board } from './board';
 import { all, clamp, one } from './dom';
 import { type Box, closingPose, poseAt, presence, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
 import { stopTravel, travelTo } from './scroll';
 import type { Scene } from './setup';
+import { EASE, TIME } from './tokens';
 
 /** Pixel ratio is capped: above this nobody sees the difference and the graphics card does twice the work. */
 const RATIO = { wide: 1.6, tall: 2 } as const;
 const root = document.documentElement;
 let object: MachinedObject | null = null, loading: Promise<void> | null = null;
 /** What the visitor adds to the pose. Springs, so that letting go looks like letting go. */
-const touch: Touch = { pull: 0, tiltX: 0, tiltY: 0, loose: 0 };
+const touch: Touch = { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 };
 /** One saved result on its way through the plates. */
 const trip = { leg: -1, rest: 0 };
-let lost = 0;
+let lost = 0, glanced = false;
 
 /** No graphics card, or it was taken away: the chapter becomes an ordinary page, with the stills and the same working product. */
 function withoutObject() {
@@ -33,6 +35,16 @@ function withoutObject() {
 const clipFrom = (outline: readonly Point[]) => `polygon(${outline.map(([x, y]) => `${((x / SCREEN.width + .5) * 100).toFixed(2)}% ${((.5 - y / SCREEN.height) * 100).toFixed(2)}%`).join()})`;
 /** Asleep the page may only show through the glass in the letter; awake it fills the plate. */
 const CLIP = { glass: clipFrom(inset(CORE, .02)), screen: clipFrom(inset(BLOCK, .082)) };
+
+/** The name is set, then the sentence under it. The letter is there from the first paint, so nobody waits for any of this. */
+function entrance() {
+  if (scrollY > 40 || entered || root.classList.contains('arrived')) return;
+  entered = true;
+  gsap.from(SplitText.create('.hero h1', { type: 'words,chars', mask: 'words', aria: 'auto' }).chars, { yPercent: 108, duration: TIME.heading, stagger: .022, ease: EASE.arrive });
+  gsap.from('.who > *', { y: 26, clipPath: 'inset(0 0 100% 0)', duration: TIME.reveal, stagger: .09, delay: .45, ease: EASE.arrive, clearProps: 'clipPath,transform' });
+  gsap.from('.hint', { clipPath: 'inset(0 100% 0 0)', duration: TIME.reveal, delay: 1.1, ease: EASE.wipe, clearProps: 'clipPath' });
+}
+let entered = false;
 
 export const stage: Scene = ({ mode, signal }) => {
   const chapter = one('#stage'), pin = one('.pin', chapter), set = one('.set', pin), canvas = one<HTMLCanvasElement>('canvas', set), under = one('.behind', chapter), page = one('.page', under), dusk = one('.dusk', pin);
@@ -90,7 +102,7 @@ export const stage: Scene = ({ mode, signal }) => {
     if (s > .3 && s < 1.7) names.forEach((li, i) => {
       const part = (['face', 'logic', 'data', 'base'] as const)[i];
       if (!part || !object) return;
-      const [x, y] = mode.tall ? object.project(part, -1.2, .2, 0) : object.project(part, 0, 1.3, -.1);
+      const [x, y] = mode.tall ? [20, object.project(part, -1.2, 0, 0)[1]] as const : object.project(part, 0, 1.3, -.1);
       li.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; li.style.setProperty('--on', clamp((s - .56 - i * .07) / .2).toFixed(3));
     });
   }
@@ -122,7 +134,7 @@ export const stage: Scene = ({ mode, signal }) => {
     spring('pull', 120, 14, dt); spring('tiltX', 26, 8, dt); spring('tiltY', 26, 8, dt);
     // The scene follows the scroll with a little weight. The scroll itself is never touched.
     shown += (target - shown) * (1 - Math.exp(-dt * (mode.tall ? 16 : 11))); if (Math.abs(target - shown) < .0006) shown = target;
-    const key = [inFooter ? footer : shown, touch.pull, touch.tiltX, touch.tiltY, touch.loose, trip.leg, trip.rest].map((n) => n.toFixed(4)).join();
+    const key = [inFooter ? footer : shown, touch.pull, touch.tiltX, touch.tiltY, touch.loose, touch.glance, trip.leg, trip.rest].map((n) => n.toFixed(4)).join();
     if (key === last) return; // nothing moved: nothing is drawn
     last = key;
     if (!inFooter) words(shown);
@@ -162,7 +174,11 @@ export const stage: Scene = ({ mode, signal }) => {
     if (!object || lost || signal.aborted) return;
     moveInto(inFooter ? footSet : set); root.classList.add('gl');
     // Not quite closed when it takes over from the still; it seats itself, and that is the hint that it opens.
-    if (shown < .05 && !inFooter) gsap.fromTo(touch, { loose: 0 }, { loose: 1, duration: .5, ease: 'power2.out', yoyo: true, repeat: 1, repeatDelay: .05 });
+    if (shown < .05 && !inFooter && !glanced) {
+      gsap.timeline().to(touch, { glance: 1.05, duration: .9, ease: 'sine.inOut' }).to(touch, { glance: 0, duration: 1.1, ease: 'sine.inOut' })
+        .to(touch, { loose: 1, duration: .5, ease: 'power2.out' }, .35).to(touch, { loose: 0, duration: .45, ease: EASE.close }, .9);
+    }
+    glanced = true;
     ScrollTrigger.refresh();
   };
 
@@ -198,7 +214,7 @@ export const stage: Scene = ({ mode, signal }) => {
     stopTravel(); scrollTo(0, top + windowsFor(scene, shape) * window_);
   }, { signal });
 
-  start(); measureFoot();
+  start(); measureFoot(); entrance();
   loading ??= new Promise<void>((next) => { if ('requestIdleCallback' in window) requestIdleCallback(() => { next(); }, { timeout: 900 }); else setTimeout(next, 120); });
   void loading.then(bring).then(live);
 

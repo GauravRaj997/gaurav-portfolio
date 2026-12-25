@@ -23,7 +23,7 @@ export const windowsFor = (s: number, shape: 'wide' | 'tall'): number => { const
 export interface Box { x: number; y: number; h: number }
 export interface Slots { letter: Box; apart: Box; screen: Box; together: Box }
 /** What the visitor adds: a pull on the letter (0 to 1), the pointer (-1 to 1), and how far the plates have closed after the page opened. */
-export interface Touch { pull: number; tiltX: number; tiltY: number; loose: number }
+export interface Touch { pull: number; tiltX: number; tiltY: number; loose: number; /** The light passing over the letter once, when the page opens. */ glance: number }
 
 /** Smooth from a to b with no jerk at either end: a heavy thing that is moved and set down. */
 export const ease = (s: number, a: number, b: number): number => { const t = clamp((s - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -35,9 +35,9 @@ const ORDER = ['bolts', 'face', 'glass', 'logic', 'data', 'base'] as const satis
 const APART: Record<Part, number> = { bolts: 3.55, face: 2.2, glass: 1.45, logic: .72, data: -.72, base: -2.16 };
 /** Behind the screen the other three wait like sheets in a file, each showing its edge. */
 const FILED: Record<'logic' | 'data' | 'base', Place> = { logic: [.075, -.03, -.62, 0, 0, 0], data: [.15, -.06, -1.05, 0, 0, 0], base: [.225, -.09, -1.5, 0, 0, 0] };
-const OUT: Record<'wide' | 'tall', Place> = { wide: [.86, -.02, -.5, 0, -.3, 0], tall: [.1, -.66, -.5, .3, 0, 0] };
+const OUT: Record<'wide' | 'tall', Place> = { wide: [.86, -.02, -.5, 0, -.3, 0], tall: [.08, -.46, -.5, .3, 0, 0] };
 const CAMERA = {
-  letter: { az: -.36, el: .15 }, apart: { wide: { az: .95, el: .17, units: 3.35 }, tall: { az: .5, el: .42, units: 2.9 } }, together: { az: .34, el: .1 },
+  letter: { az: -.36, el: .15 }, apart: { wide: { az: .95, el: .17, units: 3.35 }, tall: { az: .5, el: .42, units: 4.75 } }, together: { az: .34, el: .1 },
 } as const;
 /** Height of the letter and of the screen in object units: how a box on the page becomes a distance. */
 const LETTER = 2.62, SCREEN_H = 2.44;
@@ -51,7 +51,8 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
   const turn = ease(s, 1.04, 1.74), home = ease(s, 4.08, 4.92), onStage = turn * (1 - home);
   const parts = { ...CLOSED };
   ORDER.forEach((part, i) => {
-    const closed = shift(CLOSED[part], 0, 0, touch.loose * APART[part] * .06), spread = shift(closed, 0, 0, APART[part] - CLOSED[part][2]);
+    // Upright there is a heading above the bolts, so they are not drawn as far.
+    const far = tall && part === 'bolts' ? 2.85 : APART[part], closed = shift(CLOSED[part], 0, 0, touch.loose * APART[part] * .06), spread = shift(closed, 0, 0, far - CLOSED[part][2]);
     let p = mix(closed, spread, gone(i));
     if (part === 'face' || part === 'glass') p = mix(p, CLOSED.face, turn);
     else if (part === 'bolts') p = mix(p, [0, 0, 9, 0, 0, 0], ease(s, 1, 1.5));
@@ -73,7 +74,7 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
     span: lerp(lerp(lerp(span(slots.letter, LETTER), span(slots.apart, apart.units), wideOpen), span(slots.screen, SCREEN_H), turn), span(slots.together, LETTER), home) * (1 + .22 * touch.pull * (1 - wideOpen)),
     x: at('x'), y: at('y'), pivot: .5 * (1 - onStage),
     lay: tall ? ease(s, .1, .95) * (1 - ease(s, 1.04, 1.66)) : 0,
-    light: lerp(lerp(lerp(.42, -.8, wideOpen), .1, turn), .15, home) + touch.tiltX * .1 * free,
+    light: lerp(lerp(lerp(.42 - touch.glance, -.8, wideOpen), .1, turn), .15, home) + touch.tiltX * .1 * free,
     bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1, 1.4), ease(s, 4.55, 5)),
     sleep: lerp(lerp(.87, .8, wideOpen), .87, home),
     wake: ease(s, 1.56, 2) * (1 - ease(s, 4.02, 4.34)),

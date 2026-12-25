@@ -16,7 +16,7 @@ try {
     if (!canvas) throw new Error('No canvas');
     const object = await mount(canvas, { phone: Boolean(states[0]?.['phone']) }); object.resize(w, h, 2); await object.ready();
     const start = structuredClone(object.state);
-    const shots = states.map(({ parts, at, ...s }) => { Object.assign(object.state, structuredClone(start), { parts: { ...CLOSED, ...(parts as object) } }, at === undefined ? {} : poseAt(at, { letter: box, apart: box, screen: box, together: box }, { pull: 0, tiltX: 0, tiltY: 0, loose: 0 }, states[0]?.['phone'] ? 'tall' : 'wide'), s); object.render(); object.render(); return canvas.toDataURL('image/png'); });
+    const shots = states.map(({ parts, at, ...s }) => { Object.assign(object.state, structuredClone(start), { parts: { ...CLOSED, ...(parts as object) } }, at === undefined ? {} : poseAt(at, { letter: box, apart: box, screen: box, together: box }, { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, states[0]?.['phone'] ? 'tall' : 'wide'), s); object.render(); object.render(); return canvas.toDataURL('image/png'); });
     console.log(JSON.stringify(object.cost())); return { shots, cost: object.cost() };
   }, { states, w, h });
   console.log(urls.cost);

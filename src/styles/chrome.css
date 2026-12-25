@@ -86,8 +86,9 @@ main:has(.stage) + .foot { margin-top: -72px; padding-top: calc(72px + 13svh); }
   .foot-links { grid-column: 2; }
   .foot { --fh: min(40svh, 74vw); --fy: 70%; }
 }
-/* The entrance has not started yet: only the object's edges show. If it never does, public/early.js shows the page after four seconds. */
-.js:not(.still, .run) .hero > :not(.slot), .js:not(.still, .run) .strip, .js:not(.still, .run):has(.hero) .top { visibility: hidden; }
+/* The entrance has not started yet: only the letter shows. If it never does, public/early.js shows the page after four seconds. */
+.js:not(.still, .run, .arrived) .hero > * { visibility: hidden; }
+.js:not(.still, .run) :is(.layers, .panel, .behind, .entry-host) { visibility: hidden; }
 
 /* From page to page the project's own screen travels: public/early.js names it on both sides. Browsers without this just load the page. */
 @media (prefers-reduced-motion: no-preference) {

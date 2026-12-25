@@ -62,9 +62,11 @@
   .bd { font-size: 14px; }
   .bd-note { top: 74cqh; padding: 0 8%; }
 }
-.entry-host .entry { position: absolute; z-index: 3; left: 0; right: 0; top: auto; bottom: 0; padding: 12px 20px max(14px, env(safe-area-inset-bottom)); grid-template-columns: 1fr 1fr auto; gap: 6px 10px; background: var(--stone-24); color: var(--ivory); --i-paper: #ffffff; --i-bg: transparent; --i-muted: var(--ash); --i-ink: var(--ivory); font-family: 'Inter Board', system-ui, sans-serif; font-size: 15px; opacity: var(--on, 1); transform: translateY(calc((1 - var(--on, 1)) * 102%)); }
-.entry-host .entry-who { grid-column: 1 / 3; }
+.entry-host .entry { position: absolute; z-index: 3; left: 0; right: 0; top: auto; bottom: 0; padding: 12px 20px max(14px, env(safe-area-inset-bottom)); grid-template-columns: 1fr 1fr auto; gap: 6px 10px; background: var(--stone-24); color: var(--ivory); --i-paper: #ffffff; --i-bg: transparent; --i-muted: var(--ash); --i-ink: var(--ivory); --i-red-ink: #b92f28; font-family: 'Inter Board', system-ui, sans-serif; font-size: 15px; opacity: var(--on, 1); transform: translateY(calc((1 - var(--on, 1)) * 102%)); }
+.entry-host .entry-who { grid-column: 1 / 3; grid-row: 1; }
 .entry-host .step { box-shadow: none; grid-template-columns: 44px 1fr 44px; background: var(--stone-33); }
+.entry-host .step[data-field=placement] { grid-column: 2; }
+.entry-host :is(.step, .save) { grid-row: 2; }
 .entry-host .step-name { background: var(--stone-24); padding-bottom: 4px; }
 .entry-host .step button { width: 44px; height: 48px; }
 .entry-host .step.new output { color: var(--copper-78); }

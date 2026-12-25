@@ -1,7 +1,7 @@
 /* The opening chapter. One pinned window, long enough to scroll through six scenes; src/motion/poses.ts has the distances.
    Layers from the back: the studio, the product's page, the canvas, the words. */
 .stage { position: relative; height: 605vh; height: 605svh; background: var(--studio-3); color: var(--ink); --ring: var(--ink); }
-.pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; overflow-clip-margin: 120px; isolation: isolate; --edge: clamp(20px, 4vw, 72px); }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; isolation: isolate; --edge: clamp(20px, 4vw, 72px); }
 .studio { position: absolute; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: -2; background: radial-gradient(74vw 62svh at 62% 30%, var(--studio-1), var(--studio-2) 52%, var(--studio-3)); }
 /* The lights go down when the screen comes on. */
 .dusk { position: absolute; inset: 0; opacity: 0; background: radial-gradient(60vw 70svh at 34% 46%, var(--stone-33), var(--stone-24) 46%, var(--carbon)); }
@@ -23,7 +23,7 @@
 /* ----- the letter ----- */
 .hero { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: var(--on, 1); }
 .hero :is(a, button) { pointer-events: auto; }
-.gone { visibility: visible; pointer-events: none !important; }
+.gone { pointer-events: none !important; }
 .gone :is(a, button, summary) { pointer-events: none !important; }
 .hero h1 { position: absolute; left: calc(var(--edge) - .045em); top: calc(5svh + 44px); font-size: var(--fs-masthead); line-height: .84; letter-spacing: -.032em; white-space: nowrap; }
 /* Clash Display leaves these pairs open at this size. */
@@ -86,12 +86,12 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 .p-together { left: var(--edge); right: auto; top: 50svh; max-width: min(46vw, 760px); color: var(--ink); --ring: var(--ink); }
 .p-together h2 { font-size: var(--fs-section); }
 .p-together .lead { color: var(--ink-soft); }
-.mark { position: absolute; left: 0; top: calc(199svh); }
+.landing { position: absolute; left: 0; top: calc(199svh); }
 
 /* Upright: phones and tablets. The same scenes in one column; the plates rise from a letter that lies on its back. */
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .stage { height: 560vh; height: 560svh; }
-  .pin { min-height: 0; --edge: 20px; --lx: 50vw; --lh: min(41svh, 84vw); --ly: calc(66px + var(--fs-masthead) * 1.74 + 14px + var(--lh) / 2); --sw: min(92vw, 50svh * .918); }
+  .pin { min-height: 0; --edge: 20px; --lx: 50vw; --lh: min(40svh, 82vw); --ly: calc(66px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); --sw: min(90vw, 42svh * .918); }
   .studio { background: radial-gradient(130vw 52svh at 50% 40%, var(--studio-1), var(--studio-2) 56%, var(--studio-3)); }
   .dusk { background: radial-gradient(130vw 60svh at 50% 30%, var(--stone-33), var(--stone-24) 50%, var(--carbon)); }
   .hero h1 { top: 66px; line-height: .87; }
@@ -101,31 +101,31 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .role { font-size: var(--fs-role-tall); }
   .pitch { margin: 7px 0 14px; font-size: var(--fs-note); line-height: 1.4; }
   .hint { display: none; }
-  .slot-apart { left: 60vw; top: 57svh; height: min(66svh, 118vw); }
-  .slot-screen { left: 50vw; top: calc(62px + var(--sh) / 2); }
+  .slot-apart { left: 71vw; top: 59svh; height: min(66svh, 118vw); }
+  .slot-screen { left: 50vw; top: calc(58px + var(--sh) / 2); }
   .slot-together { left: 50vw; top: 60svh; height: min(38svh, 72vw); }
   .layers h2 { top: 70px; font-size: var(--fs-section-tall); max-width: none; }
-  .layers li > * { transform: none; }
-  .layers li h3 { left: auto; right: 0; top: -22px; }
-  .layers li h3 { bottom: auto; }
-  .layers li p { left: auto; right: 0; top: 10px; bottom: auto; height: auto; width: 30vw; white-space: normal; text-align: right; }
+  .layers li > * { transform: none; text-align: left; }
+  .layers li h3 { bottom: 0; font-size: var(--fs-key); }
+  .layers li p { top: 6px; bottom: auto; height: auto; }
   .layers li::before { display: none; }
-  .panel, .p-product { left: var(--edge); right: var(--edge); top: calc(62px + var(--sh) + 26px); transform: none; max-width: none; }
+  .panel, .p-product { left: var(--edge); right: var(--edge); top: calc(58px + var(--sh) + 24px); transform: none; max-width: none; }
   .panel h2 { font-size: var(--fs-plate-tall); }
   .panel h3 { font-size: var(--fs-role-tall); margin-bottom: 4px; }
   .panel .lead { font-size: var(--fs-note); margin: 8px 0 12px; }
   .panel .try, .p-product .built { display: none; }
-  .p-logic, .p-data { top: calc(62px + var(--sh) + 13svh); }
+  .p-logic, .p-data { top: calc(58px + var(--sh) + 9.4svh); }
   .sum { font-size: var(--fs-large); }
   .sum div { padding: 3px 0; }
   .sum .total { margin-top: 3px; padding-top: 6px; }
   .p-logic .why { margin: 8px 0 0; font-size: var(--fs-small); line-height: 1.4; }
   .p-logic details, .p-data p:not(.built), .rows caption { display: none; }
-  .rows { margin-bottom: 6px; font-size: var(--fs-small); }
+  .p-data .built { margin: 0; line-height: 1.35; }
+  .rows { margin-bottom: 4px; font-size: var(--fs-small); }
   .rows :is(th, td) { padding: 4px 0; }
   .p-together { top: calc(5svh + 60px); max-width: none; }
   .p-together h2 { font-size: var(--fs-section-tall); max-width: 8em; }
-  .mark { top: 184svh; }
+  .landing { top: 184svh; }
 }
 
 /* The finished page: reduced motion, no scripts, no graphics card, and windows too low to pin anything in. */
@@ -147,14 +147,13 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 .flat .behind { position: sticky; top: 40px; grid-row: 1 / 4; width: 100%; height: auto; aspect-ratio: 2.24 / 2.44; align-self: start; visibility: visible; }
 .flat .panel { position: static; transform: none; max-width: none; clip-path: none; opacity: 1; }
 .flat .p-together { padding: 80px var(--edge); background: var(--studio-2); }
-.flat .mark { top: auto; }
+.flat .landing { top: auto; }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .flat .hero, .flat .set { min-height: 640px; }
   .flat .igri { display: block; padding-block: 60px; }
   .flat .igri > * + * { margin-top: 40px; }
   .flat .behind { position: static; }
   .flat .layers ol { grid-template-columns: 1fr 1fr; }
-  .flat .layers li p { width: auto; text-align: left; }
   .flat :is(.p-logic details, .p-data p, .panel .try, .rows caption, .p-product .built) { display: block; }
   .flat .rows caption { display: table-caption; }
 }
