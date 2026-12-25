@@ -11,7 +11,8 @@ test.describe('desktop', () => {
     for (const [i, id] of WORK.entries()) {
       await open(page, `/work/${id}`);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-      for (const part of ['The problem', 'What I made', 'What I chose', 'What I checked', 'What it does not do']) await expect(page.getByRole('heading', { name: part }), id).toHaveCount(1);
+      for (const part of ['The problem', 'What I made', 'What it does not do']) await expect(page.getByRole('heading', { name: part }), id).toHaveCount(1);
+      for (const part of ['.chose h2', '.proof h2']) await expect(page.locator(part).first(), id).toBeAttached(); // each project has its own words for these
       await expect(page.locator('.stack li, .in-layers li')).toHaveCount(4);
       await expect(page.locator('.way li')).toHaveCount({ gategard: 5, medread: 6 }[id as string] ?? 0);
       expect(await page.locator('.picture').count()).toBeGreaterThanOrEqual(4);

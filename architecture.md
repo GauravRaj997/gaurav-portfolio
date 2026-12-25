@@ -72,7 +72,7 @@ tests/
 
 - One setup module registers plugins and decides the mode once: wide, tall, short or still, through `gsap.matchMedia()`. Still, short and no graphics card share one layout, `.flat`: an ordinary page.
 - Each scene is a function that takes its section and is reverted by the same `matchMedia` context.
-- A scene that throws is reported and skipped; the others, and the menu, still start. The contact form is not a scene: it starts once and no layout change touches it.
+- A scene that throws is reported and the page falls back to its plain layout, `.flat`; the others, and the menu, still start. The contact form is not a scene: it starts once and no layout change touches it.
 - Content is in the HTML and visible by default. Hiding for a reveal happens only under a class that script adds.
 
 ### The product under the glass
@@ -82,6 +82,7 @@ tests/
 - One number, `s`, says where the story is. Scrolling sets it, `poseAt(s)` gives the frame, so it plays backwards exactly.
 - It is drawn only when something changed and it is on screen. Pixel ratio is capped at 1.6 on wide screens and 2 on phones.
 - One canvas serves the page. It moves to the footer for the last scene.
+- Engraving and materials are drawn in slices of 7 ms (`turns()` in `engrave.ts`), so the page answers while the object is being made.
 - No WebGL, a lost context or a failed download: `nogl` and `flat` are set, the page is laid out again, and the reader stays at the section they were in. After 4 s without scripts `early.js` does the same.
 
 ## Fonts
@@ -93,6 +94,8 @@ subset. **Option 3 is in use** until Gaurav says whether the repository will be 
 2. **Public repository**, fonts fetched at build time from a private store.
 3. **Public repository**, fonts from the Fontshare API. Adds a third party, with no availability guarantee.
 4. **Open-licence fonts** instead. Changes the look; candidates are in `docs/reference-board/font-licensing.md`.
+
+The two stylesheets are preloaded and put in by `public/early.js`, so a slow font service holds nothing back: the text stands in Arial, sized to the same width (`Clash stand-in` and `General stand-in` in `base.css`), and changes over when the family arrives. Without scripts a `noscript` link loads them.
 
 With option 3, request each family in its own stylesheet link. On 2026-12-24 a request for two families returned only the first, which left
 concepts A and B partly in a system font until it was caught.

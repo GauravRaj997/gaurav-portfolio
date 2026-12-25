@@ -62,7 +62,7 @@ const light = (d: Buffer, i: number) => [.2126, .7152, .0722].reduce((sum, k, n)
 /** Takes the focused thing's picture with and without the focus, and counts the pixels that change by at least 3 to 1, as a share of its outline. */
 export async function ring(page: Page): Promise<{ name: string; share: number }> {
   const at = await page.evaluate(() => {
-    const e = document.activeElement ?? document.body, shown = e instanceof HTMLInputElement && e.type === 'radio' ? e.labels?.[0] ?? e : e; // the label is what is seen
+    const e = document.activeElement ?? document.body, shown = e instanceof HTMLInputElement && e.type === 'radio' ? e.labels?.[0] ?? e : e.closest('.bd tr') ?? e; // the label is what is seen, and a team's button fills its row
     const { left, top, right, bottom } = shown.getBoundingClientRect(), x = Math.max(0, left - 14), y = Math.max(0, top - 14);
     return { name: `${e.tagName} ${e.id} ${e.textContent.trim().slice(0, 30)}`, clip: { x, y, width: Math.min(innerWidth, right + 14) - x, height: Math.min(innerHeight, bottom + 14) - y } };
   });

@@ -15,9 +15,9 @@ interface Props { p: CollectionEntry<'work'>['data'] }
 const { p } = Astro.props, [level, swap, race] = p.challenges;
 ---
 <header class="opening ground carbon">
-  <div class="rim-hold" data-screen="igri"><div class="rim"><Board /></div></div>
-  <div class="entry-host"></div>
   <div class="op-text"><h1 id="case-h">{p.name}</h1><p class="lead">{p.pitch}</p><Facts p={p} /></div>
+  <div class="rim-hold" data-screen="igri"><div class="rim"><Board under={1} /></div></div>
+  <div class="entry-host"></div>
   <div class="slab p-logic" role="group" aria-labelledby="logic-h">
     <h2 id="logic-h">Behind it, a sum</h2>
     <dl class="sum"></dl><p class="why" role="status"></p>

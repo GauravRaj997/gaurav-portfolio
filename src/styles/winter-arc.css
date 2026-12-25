@@ -36,3 +36,14 @@
   .pair-of-phones .phone + .phone { left: auto; right: var(--pad); }
   .arc .times { display: grid; }
 }
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  /* Too narrow for the list beside the dial: the list goes under it, in two columns. */
+  .arc .arc-tool { --dial: min(46vw, 420px); grid-template-columns: var(--dial) minmax(0, 1fr); align-items: start; gap: 24px 0; }
+  .arc .plan-phone { grid-area: 2 / 1 / 3 / 3; width: 100%; margin: 0; }
+  .arc .plan ol { columns: 2; column-gap: 40px; }
+  .arc .plan ol::before { display: none; }
+  .arc .plan li { height: 36px; break-inside: avoid; font-size: 15px; }
+  .arc .aside { grid-area: 1 / 2; }
+  .arc .pair-of-phones { display: none; }
+  .arc header { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}

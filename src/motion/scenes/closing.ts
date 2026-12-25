@@ -19,6 +19,7 @@ export const closing: Scene = ({ mode }) => {
 export const footer: Scene = ({ mode }) => {
   if (mode.still) return;
   // The lights come up as the letter closes, and the last line is set once there is light to read it by.
-  drive(mode, '.foot', 'top bottom', 'bottom bottom').fromTo('.foot .dusk', { opacity: 1 }, { opacity: 0, duration: .5 }, .3).to({}, { duration: .2 }, .8);
-  byLine('.foot-ask', { yPercent: 104 }, 'top 46%');
+  drive(mode, '.foot', 'top bottom', 'bottom bottom').fromTo('.foot .dusk', { opacity: 1 }, { opacity: 0, duration: .46 }, .14).to({}, { duration: .4 }, .6);
+  byLine('.foot-ask', { yPercent: 104 }, 'top 58%');
+  gsap.from('.foot-say .acts', { y: 26, clipPath: 'inset(0 0 100% 0)', duration: TIME.reveal, delay: .2, ease: EASE.arrive, clearProps: 'clipPath,transform', scrollTrigger: { trigger: '.foot-ask', start: 'top 58%' } });
 };

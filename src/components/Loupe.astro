@@ -34,8 +34,8 @@ const lines = LINES.map(([written, read]) => { const found = findClosestMedicine
   </div>
 
   <form class="certain needs-js" aria-label="How sure the reader is">
-    <label for="conf">How sure the reader is of the page</label><output for="conf">82%</output>
-    <input id="conf" type="range" min="50" max="99" value="82" />
+    <label for="conf">How sure the reader is of the page</label><output for="conf" aria-live="off">82%</output>
+    <input id="conf" type="range" min="50" max="99" value="82" aria-valuetext="82%" />
     <p class="vh" role="status"></p>
   </form>
 </div>

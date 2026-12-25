@@ -86,7 +86,7 @@
 
 /* ----- IGRI: the scoreboard, and the plates behind it ----- */
 [data-project=igri] .opening { --bw: min(48vw, (100svh - 128px) * .918); display: grid; grid-template-columns: var(--bw) minmax(0, 1fr); gap: 0 5.4vw; padding: 92px var(--pad) calc(var(--cut) + 12svh); overflow: visible; }
-.rim-hold { position: sticky; top: 92px; z-index: 2; grid-row: 1 / 4; align-self: start; width: var(--bw); aspect-ratio: .918; filter: drop-shadow(0 26px 34px color-mix(in srgb, var(--black) 60%, transparent)); }
+.rim-hold { position: sticky; top: 92px; z-index: 2; grid-area: 1 / 1 / 4 / 2; align-self: start; width: var(--bw); aspect-ratio: .918; filter: drop-shadow(0 26px 34px color-mix(in srgb, var(--black) 60%, transparent)); }
 .rim { position: absolute; inset: 0; clip-path: polygon(13.6% 0, 86.4% 0, 100% 12.6%, 100% 87.4%, 86.4% 100%, 13.6% 100%, 0 87.4%, 0 12.6%); background: linear-gradient(140deg, var(--white), var(--stone-89) 22%, var(--stone-78) 72%, var(--stone-58)); }
 .rim .board { inset: 2.4%; }
 [data-project=igri] .op-text { display: grid; gap: 22px; align-content: center; min-height: calc(100svh - 128px); padding-bottom: 5svh; }
@@ -102,6 +102,7 @@
 .slab.p-data { color: var(--steel-96); --quiet: var(--steel-80); background: linear-gradient(112deg, var(--steel-33), var(--steel-39) 30%, var(--steel-33) 60%, var(--steel-29)); }
 .slab .rows { margin: 0; } .slab .rows caption { color: var(--steel-80); } .slab .rows :is(th, td) { border-color: var(--steel-59); }
 [data-project=igri] .entry-host:empty { display: none; }
+[data-project=igri] .op-text { grid-column: 2; }
 
 .swapping { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6svh 6vw; align-items: center; }
 .swap { display: grid; gap: 26px; }
@@ -434,5 +435,10 @@
 @media (max-height: 559px) and (min-aspect-ratio: 1/1) {
   [data-project=igri] .opening { --bw: min(48vw, 460px); }
   .rim-hold { position: relative; top: 0; }
-  [data-project=igri] .op-text { min-height: 0; align-content: start; }
+  [data-project=igri] .op-text { min-height: 0; align-content: start; grid-area: 1 / 2; }
+  .rim-hold { grid-area: 1 / 1; }
+  [data-project=igri] .entry-host { grid-area: 2 / 1; margin-top: 20px; }
+  [data-project=igri] .entry-host .entry { position: static; padding-inline: 16px; }
+  .slab.p-logic { grid-area: 2 / 2; } .slab.p-data { grid-column: 2; }
+  .slab { margin-left: 0; padding: 32px; min-height: 0; }
 }

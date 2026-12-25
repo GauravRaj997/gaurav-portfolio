@@ -34,7 +34,7 @@ test.describe('desktop', () => {
 
   for (const id of ['igri', 'winter-arc', 'gategard', 'medread']) test(`a deep link to ${id} opens at it`, async ({ page }) => {
     await open(page, `/#${id}`);
-    const place = id === 'igri' ? '.landing' : `#${id}`;
+    const place = id === 'igri' ? '#igri.landing' : `#${id}`;
     await expect.poll(() => top(page, place).then(Math.abs), { timeout: 6000 }).toBeLessThan(80);
     if (id === 'igri') await expect(page.getByRole('heading', { name: 'IGRI Season 2' })).toBeInViewport();
   });
@@ -77,7 +77,7 @@ test.describe('desktop', () => {
     await glass.focus(); await page.keyboard.press('End');
     await expect(glass).toHaveAttribute('aria-valuenow', '3', { timeout: 4000 });
     await expect(copy.locator('li.read')).toHaveCount(3);
-    await expect(copy.locator('li').nth(1)).toContainText('Only 57% like Cetirizine');
+    await expect(copy.locator('li').nth(1)).toContainText('No match: 57% like Cetirizine');
     await sure.fill('74'); await expect(copy).toHaveAttribute('data-state', 'held'); await expect(copy.locator('.verdict')).toContainText('a person looks first');
     await sure.fill('75'); await expect(copy).toHaveAttribute('data-state', 'clear');
   });

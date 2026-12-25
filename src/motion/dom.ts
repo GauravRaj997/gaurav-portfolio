@@ -25,3 +25,9 @@ export const clamp = (v: number, min = 0, max = 1): number => Math.min(max, Math
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** The label inside a milled button. */
 export const relabel = (button: Element, text: string): void => { one('.face', button).textContent = text; };
+/** A slider takes the value under the finger at once, also when that finger was only on its way up the page. Then it gets its old value back. */
+export function keepOnScroll(slider: HTMLInputElement, signal: AbortSignal): void {
+  let before = slider.value;
+  slider.addEventListener('pointerdown', () => { before = slider.value; }, { signal });
+  slider.addEventListener('pointercancel', () => { slider.value = before; slider.dispatchEvent(new Event('input', { bubbles: true })); }, { signal });
+}

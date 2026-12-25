@@ -2,7 +2,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { gate } from '~/mechanisms/medread';
-import { all, clamp, lerp, maybe, one, pick } from '../dom';
+import { all, clamp, keepOnScroll, lerp, maybe, one, pick } from '../dom';
 import { drive } from '../reveal';
 import type { Scene } from '../setup';
 import { EASE, TIME } from '../tokens';
@@ -68,7 +68,7 @@ export const loupe: Scene = ({ mode, signal }) => {
   const judge = () => {
     seen.sure = Number(conf.value);
     const clear = gate(text, seen.sure / 100).stop === null, state = clear ? 'clear' : 'held';
-    out.textContent = `${seen.sure}%`; one('.badge', copy).textContent = `${seen.sure}% page confidence`;
+    out.textContent = conf.ariaValueText = `${seen.sure}%`; one('.badge', copy).textContent = `${seen.sure}% page confidence`;
     sheet.style.setProperty('--blur', `${(Math.max(0, 88 - seen.sure) * .052).toFixed(2)}px`);
     if (copy.dataset['state'] === state && said.textContent) return;
     copy.dataset['state'] = state;
@@ -76,7 +76,7 @@ export const loupe: Scene = ({ mode, signal }) => {
     one('.verdict span', copy).textContent = clear ? 'The typed copy is released. One name found no match, so it stands as it was read.' : 'Under 75%, a person looks first and there is no download.';
     said.textContent = one('.verdict', copy).textContent;
   };
-  conf.value = String(seen.sure);
+  conf.value = String(seen.sure); keepOnScroll(conf, signal);
   form.addEventListener('input', judge, { signal }); form.addEventListener('submit', (e) => { e.preventDefault(); }, { signal });
   measure(); judge();
 

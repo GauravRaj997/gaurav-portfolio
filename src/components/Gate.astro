@@ -34,7 +34,7 @@ const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
 
   <form class="ask needs-js" aria-label="What turns up at the gate">
     <fieldset><legend class="vh">What the camera sees</legend>{THINGS.map(([id, label], i) => <label><input type="radio" name="thing" value={id} checked={i === 0} /><span>{label}</span></label>)}</fieldset>
-    <p class="sure"><label for="camera-sure">How sure the camera is</label><output for="camera-sure">86%</output><input id="camera-sure" type="range" min="30" max="99" value="86" /></p>
+    <p class="sure"><label for="camera-sure">How sure the camera is</label><output for="camera-sure" aria-live="off">86%</output><input id="camera-sure" type="range" min="30" max="99" value="86" aria-valuetext="86%" /></p>
   </form>
 
   <div class="rules">

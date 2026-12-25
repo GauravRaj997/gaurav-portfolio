@@ -91,3 +91,55 @@ for (const [name, size] of [['landscape phone', { width: 844, height: 390 }], ['
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.setViewportSize(size); await open(page);
   expect(await apart(page, '.igri .behind', '.p-product, .p-logic, .p-data')).toEqual([]);
 });
+
+for (const [width, height] of [[320, 568], [360, 640], [375, 553]] as const) test.describe(`small phone, ${width}x${height}`, () => {
+  test.use({ ...PHONE, viewport: { width, height } });
+  test('nothing lies over the letter, the answer or the links', async ({ page }) => {
+    test.setTimeout(60_000);
+    await live(page);
+    const letter = await page.locator('.grab').boundingBox(), role = await page.locator('.role').boundingBox();
+    expect(role?.y ?? 0).toBeGreaterThanOrEqual((letter?.y ?? 0) + (letter?.height ?? 0) - 1);
+    for (const [windows, scene] of [[2.1, '.p-product a'], [2.8, '.p-logic :is(dt, dd)'], [3.45, '.p-data tbody :is(th, td)']] as const) {
+      await page.evaluate((w) => { scrollTo(0, w * innerHeight); }, windows); await page.waitForTimeout(900);
+      expect(await apart(page, '.entry', scene), scene).toEqual([]);
+      expect(await page.locator(scene).evaluateAll((all) => all.filter((e) => e.getBoundingClientRect().right > innerWidth - 14).map((e) => e.textContent)), scene).toEqual([]);
+    }
+  });
+});
+
+for (const [width, height] of [[667, 375], [720, 450], [844, 390]] as const) test(`in a low window the result can be saved, ${width}x${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  for (const path of ['/', '/work/igri']) {
+    await open(page, path); await bring(page, '.entry', .3);
+    await page.getByRole('button', { name: 'More kills' }).click(); await page.getByRole('button', { name: 'Save', exact: true }).click(); // a click fails if anything lies over it
+    await expect(page.locator('.bd tr[data-team=Charlie] .bd-p')).toHaveText('26');
+  }
+});
+
+test.describe('sliders', () => {
+  test.use(PHONE);
+  test('a swipe up the page leaves them as they were, and they are wide enough to set', async ({ page }) => {
+    await open(page);
+    for (const id of ['#camera-sure', '#conf']) {
+      await bring(page, id, .5);
+      const slider = page.locator(id), box = await slider.boundingBox(), was = await slider.inputValue();
+      expect(box?.width ?? 0).toBeGreaterThan(260);
+      expect(await swipe(page, (box?.x ?? 0) + 60, (box?.y ?? 0) + 20, 200)).toBeGreaterThan(100);
+      await expect(slider).toHaveValue(was); await expect(slider).toHaveAttribute('aria-valuetext', `${was}%`);
+    }
+  });
+});
+
+test('high contrast keeps every control visible', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await open(page);
+  for (const control of ['.btn .face', '.step button', '.ask fieldset span', '.puck', '.times input']) expect(await page.locator(control).first().evaluate((e) => getComputedStyle(e).borderTopWidth), control).not.toBe('0px');
+  expect(await page.locator('#conf').evaluate((e) => getComputedStyle(e).appearance)).toBe('auto');
+});
+
+test('a screen reader meets the title before the board', async ({ page }) => {
+  for (const [path, title] of [['/', '#igri-h'], ['/work/igri', '#case-h']] as const) {
+    await open(page, path);
+    expect(await page.evaluate((t) => { const a = document.querySelector(t), b = document.querySelector('.board'); return a && b ? Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) : false; }, title)).toBe(true);
+  }
+});

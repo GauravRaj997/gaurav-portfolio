@@ -33,7 +33,7 @@
 
 /* The app's result, in the app's own colours (apps/web/app/globals.css at d495a9d). */
 .copy { --m-ink: #17211d; --m-muted: #556560; --m-line: #dce6df; --m-accent: #0d604f; --m-soft: #cfe8dd; position: relative; background: var(--white); color: var(--m-ink); padding: clamp(22px, 2.2vw, 34px) clamp(20px, 2.2vw, 36px); border-radius: 16px; box-shadow: 0 30px 60px -26px color-mix(in srgb, var(--stone-33) 70%, transparent), 0 3px 8px color-mix(in srgb, var(--stone-33) 14%, transparent); overflow: hidden; font-family: system-ui, sans-serif; }
-.copy-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 8px; }
+.copy-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding-bottom: 8px; }
 .copy-title { font: 700 clamp(19px, 1.6vw, 25px)/1.2 Georgia, 'Times New Roman', serif; letter-spacing: 0; }
 .badge { flex: none; border-radius: 99px; background: var(--m-soft); color: var(--m-accent); padding: 5px 12px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .copy li { position: relative; padding: 13px 0 12px; border-top: 1px solid var(--m-line); cursor: pointer; }

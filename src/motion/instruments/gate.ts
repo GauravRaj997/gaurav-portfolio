@@ -1,7 +1,7 @@
 // GateGard's decision, working: the ported rules answer whatever turns up, and the gate does what the answer means.
 import { gsap } from 'gsap';
 import { decide, type Detection, matching, type Outcome, SAMPLE_RULES } from '~/mechanisms/gategard';
-import { all, maybe, one } from '../dom';
+import { all, keepOnScroll, maybe, one } from '../dom';
 import { drive } from '../reveal';
 import type { Scene } from '../setup';
 import { EASE, TIME } from '../tokens';
@@ -45,7 +45,7 @@ export const gate: Scene = ({ mode, signal }) => {
     if (!thing) return;
     const it: Detection = { target: thing.target, confidence: seen.sure / 100, camera: 'camera', zones: [thing.zone] };
     const { outcome, reason: why, rule } = decide(SAMPLE_RULES, it), unread = outcome === 'LOW_CONFIDENCE', found = unread ? [] : matching(SAMPLE_RULES, it).map((r) => r.id);
-    out.textContent = `${seen.sure}%`;
+    out.textContent = sure.ariaValueText = `${seen.sure}%`;
     for (const g of all('[data-thing]', view)) g.classList.toggle('on', g.dataset['thing'] === seen.thing);
     for (const z of all('[data-zone]', view)) z.classList.toggle('on', z.dataset['zone'] === thing.zone);
     const [x, y, w, h] = thing.box;
@@ -57,7 +57,7 @@ export const gate: Scene = ({ mode, signal }) => {
     if (outcome !== last) swing(outcome, by); else if (by === 'visitor' && outcome === 'DENIED' && !still) gsap.fromTo(leaves, { x: (i: number) => (i ? 5 : -5) }, { x: 0, duration: TIME.settle, ease: EASE.held });
   };
   for (const r of radios) r.checked = r.value === seen.thing;
-  sure.value = String(seen.sure);
+  sure.value = String(seen.sure); keepOnScroll(sure, signal);
   form.addEventListener('input', () => { const thing = radios.find((r) => r.checked)?.value ?? seen.thing, changed = thing !== seen.thing || Number(sure.value) !== seen.sure; seen.thing = thing; seen.sure = Number(sure.value); if (changed) draw(); }, { signal });
   form.addEventListener('submit', (e) => { e.preventDefault(); }, { signal });
   // Pointing at a thing in the picture is the same as choosing it below.

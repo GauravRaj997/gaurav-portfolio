@@ -32,7 +32,7 @@
   .studio { background: radial-gradient(130vw 52svh at 50% 40%, var(--studio-1), var(--studio-2) 56%, var(--studio-3)); }
   .dusk { background: radial-gradient(130vw 60svh at 50% 30%, var(--stone-33), var(--stone-24) 50%, var(--carbon)); }
   .foot { --fh: min(28svh, 66vw); --fx: 50%; --fy: 61.5%; min-height: max(100svh, 720px); grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto; gap: 4px; padding-top: 11svh; }
-  .close-up .poster { --fh: min(36svh, 88vw); --fx: 73%; --fy: 62%; } .plates .poster { --fx: 54%; --fy: 61%; --fh: min(23svh, 46vw); }
+  .close-up .poster { --fh: min(34svh, 84vw); --fx: 73%; --fy: 60%; } .plates .poster { --fx: 54%; --fy: 61%; --fh: min(23svh, 46vw); }
   .foot:has(.close-up) { gap: 4px; }
   .foot-links { gap: 0 24px; } .foot-links li:first-child { flex-basis: 100%; }
   .foot-say { grid-column: 1; max-width: none; }
@@ -41,4 +41,20 @@
 }
 @media (max-height: 559px) and (min-aspect-ratio: 1/1) {
   .foot { min-height: max(100svh, 380px); padding-top: 74px; --fh: min(66svh, 34vw); }
+}
+@media (min-width: 600px) and (max-width: 899px) and (max-aspect-ratio: 1/1) { .foot { --fx: 63%; --fy: 63%; --fh: min(34svh, 60vw); } }
+
+/* High contrast: the system's colours replace every surface, so edges and marks have to be lines. */
+@media (forced-colors: active) {
+  input[type=range] { appearance: auto; -webkit-appearance: auto; }
+  input[type=range]::-webkit-slider-thumb, input[type=range]::-webkit-slider-runnable-track { -webkit-appearance: auto; clip-path: none; }
+  .btn .face, .entry button, .times input, .slot :is(input, textarea), .ask fieldset span { border: 1px solid ButtonText; clip-path: none; }
+  .btn::before { display: none; }
+  .puck, .loupe .ring { border: 3px solid ButtonText; -webkit-mask: none; mask: none; }
+  .puck.held { border-color: Highlight; }
+  .ask input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .btn[aria-pressed=true] .face { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .rules .wins { border: 2px solid Highlight; } .rules .applies { border-inline-start: 6px solid ButtonText; }
+  .leaf.r .stamp { display: none; } .leaf.l { overflow: visible; }
+  .bd tbody tr.on, .copy li.now { outline: 2px solid Highlight; outline-offset: -2px; }
 }

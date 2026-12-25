@@ -5,11 +5,11 @@ import { maybe, one } from '../dom';
 import type { Scene } from '../setup';
 import { EASE, TIME } from '../tokens';
 
-export const scoreboard: Scene = ({ mode: { still, tall }, signal }) => {
+export const scoreboard: Scene = ({ mode: { still, tall, short }, signal }) => {
   const rim = maybe('.rim');
   if (!rim) return;
   const entry = one('.entry'), logic = one('.slab.p-logic'), data = one('.slab.p-data');
-  (tall ? one('.entry-host') : one('.page', rim)).append(entry);
+  (tall || short ? one('.entry-host') : one('.page', rim)).append(entry);
   /** The plate that is doing the work moves a little further out from behind the board. */
   const nudge = (plate: HTMLElement, then?: () => void) => {
     if (still) { then?.(); return; }

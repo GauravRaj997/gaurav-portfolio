@@ -79,9 +79,8 @@
   .tags { display: none; }
   .camera { overflow: visible; }
   .camera figcaption { top: 100%; bottom: auto; padding: 8px var(--pad) 0; background: none; color: var(--steel-77); }
-  .ask { padding-top: 44px !important; }
-  /* Six choices in one row that slides under the thumb. */
-  .ask { padding: 14px 0 16px; }
+  .ask { padding: 44px 0 16px; }
+  .sure input { grid-column: 1 / -1; }
   .ask fieldset { gap: 6px; }
   .ask fieldset span { padding: 0 13px; }
   .rules { grid-column: 1; grid-row: auto; padding-bottom: 16px; }

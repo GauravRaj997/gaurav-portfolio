@@ -55,7 +55,8 @@ export function form(): void {
   const showErrors = (errors: FieldErrors, focus = true) => {
     for (const name of ['name', 'email', 'subject', 'message', 'token'] as const) complain(name, errors[name]);
     const count = Object.keys(errors).length;
-    said.textContent = count === 0 ? '' : count === 1 ? 'One thing needs another look.' : `${String(count)} things need another look.`;
+    const text = count === 0 ? '' : count === 1 ? 'One thing needs another look.' : `${String(count)} things need another look.`;
+    if (said.textContent !== text) said.textContent = text; // said again, it would be read out again
     if (count && focus) one('.wrong :is(input, textarea, #token)', note).focus();
   };
 

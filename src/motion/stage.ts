@@ -68,8 +68,8 @@ export const stage: Scene = ({ mode, signal }) => {
   const shape = mode.tall ? 'tall' : 'wide', scenes = all('[data-scene]', chapter).map((node) => ({ node, scene: Number(node.dataset['scene']) })), hero = one('.hero', pin), names = all('.layers li', chapter);
   const slot = { letter: one('.slot-letter', pin), apart: one('.slot-apart', pin), screen: one('.slot-screen', pin), together: one('.slot-together', pin) };
   const entry = one('.entry', chapter), entryHome = one('.page', chapter), why = one('.why', chapter);
-  // On a phone the organiser's form does not fit on the plate. It sits under the thumb instead.
-  if (mode.tall) one('.entry-host', chapter).append(entry); else entryHome.append(entry);
+  // On a phone, or in a low window, the organiser's form does not fit on the plate. It sits under the thumb, or under the plate.
+  if (mode.tall || mode.short) one('.entry-host', chapter).append(entry); else entryHome.append(entry);
   // There the answer belongs beside the button that asked for it.
   if (mode.tall && !mode.flat) entry.prepend(why); else one('.p-logic .sum', chapter).after(why);
 

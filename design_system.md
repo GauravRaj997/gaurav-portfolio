@@ -22,7 +22,7 @@ Source: a precision workshop and its photo studio. Objects made of plates; a lit
 - `--ash` is lighter than the brief's `#92938B` for more comfortable small text.
 - Copper is a material and a light. It is never text on ivory, never one highlighted word in a headline, never every button.
 - The page starts and ends in the light. Each project has its own ground: IGRI carbon, Winter Arc ivory, GateGard blued steel, MedRead pale table light.
-- Product screenshots keep their own colours.
+- Product screenshots keep their own colours. So do the four instruments that rebuild a product's screen: `--i-*` in `board.css`, `--a-*` in `dial.css`, `--m-*` in `loupe.css` and `--g-*` in `gate.css`, each with the source file it came from. These are the only raw colours outside `tokens.css`.
 
 ## Typography
 
@@ -58,7 +58,7 @@ Sentence case everywhere except the name, which is a wordmark. No label above a 
 - Behind the glass, asleep from the first second, is IGRI's leaderboard: a real page, not a picture. When the letter comes apart the glass seats in the front plate, plate and glass become one rectangle, and the screen wakes.
 - Studio light: one large soft box from the upper left with shadows, a strip for the edges, a warm bounce. No bloom, no particles, no turning for its own sake.
 - Each plate is engraved with a drawing of his own work. No labels, logos or team names in the metal. Copper is metal: few, wide cuts, never a glowing circuit board.
-- It appears in the opening chapter and in the footer, closed again. As stills on About, the 404 and the bench.
+- It appears in the opening chapter and in the footer, closed again. As stills on About and the 404. A case study ends close up on it, with that project's own screen behind the glass.
 
 ## The opening chapter
 
@@ -67,7 +67,8 @@ never share the page: one leaves before the next arrives (`presence` in `src/mot
 
 - **A change** made on the board goes to the logic plate, which shows the sum. **Save** runs a light from the row through the copper; a refused result stops there, an accepted one goes on to the steel plate's rows.
 - **Ways in:** scroll, "Open the G", pulling the letter, "See the projects" to skip it.
-- **Upright screens:** the letter lies on its back and the plates rise from it; the organiser's form moves off the plate and under the thumb.
+- **Upright screens:** the letter lies on its back and the plates rise from it; the organiser's form moves off the plate and under the thumb, with the answer to a save above its buttons. Under 660px of height the sum and the rows are set closer and the pitch is left to the case study.
+- **Low windows** (a phone on its side, 200% zoom): nothing is pinned, and the form stands under the board beside the sum it changes.
 
 ## The instruments
 
@@ -110,7 +111,6 @@ Easings and lengths are the two tables in `src/motion/tokens.ts` and the end of 
 | Winter Arc | the day unrolls around the dial from the waking hour | time, once |
 | GateGard | the leaves part or meet; the answer is lettered across the gap | time |
 | MedRead | the glass moves down the sheet and types each line as it passes | scroll, or the hand |
-| Bench | plates are set down with their weight | time |
 | Closing | the letter comes together as the footer arrives | scroll |
 | Case studies | IGRI: board and plates; Winter Arc: the dial unrolls; GateGard: the gate opens on the page; MedRead: the sheet is laid down. Problem text line by line, choices ruled before their cost is entered, checks ticked when reached | mixed |
 | About | a loupe opens over each screen; marks are pressed into the parts list | time |
@@ -150,6 +150,7 @@ Real screenshots only, from `assets/shots/`, which records where each came from.
 
 One `h1`, landmarks, skip link, real text for everything the object says. Canvas and duplicates are hidden from assistive technology.
 Every gesture has a native control. Content works at 200% zoom and 320px width.
+In high contrast (`forced-colors`) every control gets a drawn edge and what is chosen gets the system's highlight.
 
 ## Writing
 
