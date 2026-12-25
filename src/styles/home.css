@@ -1,4 +1,4 @@
-.building { background: linear-gradient(var(--carbon), var(--graphite)); padding: 12svh var(--pad) 17svh; }
+.building { background: linear-gradient(var(--carbon), var(--graphite)); padding: 13svh var(--pad) 15svh; overflow: clip; }
 /* Milled into the bench. The scroll pours copper along the channel and it cools to ivory behind the pour. */
 .milled { position: relative; font-size: var(--fs-milled); line-height: .92; white-space: nowrap; letter-spacing: -.015em; margin-left: -.03em; color: var(--stone-15); text-shadow: 0 1.5px 0 var(--stone-42), 0 -1px 0 var(--black); }
 .melt { --p: 138%; position: absolute; left: 0; top: 0; color: transparent; text-shadow: none; background: linear-gradient(90deg, var(--ivory) calc(var(--p) - 34%), var(--copper-83) calc(var(--p) - 14%), var(--ember-73) calc(var(--p) - 3%), var(--copper-96b) calc(var(--p) - .6%), transparent var(--p)); -webkit-background-clip: text; background-clip: text; }
@@ -7,39 +7,31 @@
 .flare :is(img, video) { width: 100%; height: auto; }
 .job-text { display: grid; gap: 12px; margin-top: 24px; max-width: 34em; }
 .job h3 { font-size: var(--fs-sub); }
-.toolpath { width: 100%; height: auto; background: linear-gradient(130deg, var(--stone-41), var(--stone-29) 60%, var(--stone-35)); clip-path: polygon(0 0, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
-.toolpath path { fill: none; stroke: var(--copper-78); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-dasharray: 1; }
-/* Ivory: background and contact, one enamel plate over the dark */
-.ivory { position: relative; z-index: 2; background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); color: var(--ink); clip-path: polygon(72px 0, 100% 0, 100% calc(100% - 72px), calc(100% - 72px) 100%, 0 100%, 0 72px); margin-top: -72px; }
-.background { display: grid; grid-template-columns: 1fr 1.9fr; gap: 6svh 6vw; padding: 19svh var(--pad) 12svh; }
-.background h2 { font-size: var(--fs-sub); }
-.bg-line { font: 500 var(--fs-statement)/1.1 var(--display); letter-spacing: -.01em; }
-.facts { grid-column: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 26px clamp(20px, 3vw, 56px); }
-.facts li { padding-top: 18px; border-top: 2px solid var(--ink); font: 500 var(--fs-fact)/1.2 var(--display); text-wrap: pretty; }
-.facts span { display: block; margin-top: 10px; font: 400 var(--fs-body)/1.5 var(--text); color: var(--ink-2); }
-.contact { padding: 10svh var(--pad) 22svh; }
-.contact h2 .ln { padding-bottom: .16em; margin-bottom: -.16em; }
-.contact h2 .ln-mask { padding-bottom: .16em; margin-bottom: -.16em; }
-.contact h2 { font-size: var(--fs-invite); line-height: .88; max-width: 8.2em; }
-.contact .acts { margin: 5svh 0 9svh; }
-.contact .btn .face { padding: 19px 38px 20px; font-size: var(--fs-button-large); }
-.slots { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 0 clamp(16px, 2.2vw, 40px); }
-.slots li > a { display: block; padding: 18px 0 20px; border-top: 2px solid var(--ink); text-decoration: none; }
-.slots span { display: block; color: var(--ink-2); font-size: var(--fs-note); }
-.slots b { font: 500 var(--fs-fact)/1.2 var(--display); }
-.slots b { overflow-wrap: anywhere; }
-.slots a b { -webkit-box-decoration-break: clone; box-decoration-break: clone; background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 2px no-repeat; transition: background-size var(--t-move) var(--out); }
-.slots a:hover b { background-size: 0 2px; }
+/* The blank on its fixture, lying across the end of the bench. */
+.fixture { width: 118%; max-width: none; height: auto; margin: 0 0 -1.5vw -13%; }
+/* Who made it, on one enamel plate over the dark. */
+.ivory { position: relative; z-index: 2; background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); color: var(--ink); clip-path: polygon(72px 0, 100% 0, 100% calc(100% - 72px), calc(100% - 72px) 100%, 0 100%, 0 72px); margin: -72px 0; }
+.background { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8svh 6vw; padding: 17svh var(--pad) 20svh; align-items: end; }
+.bg-line { grid-column: 1 / 3; font-size: var(--fs-project); line-height: .94; letter-spacing: -.02em; max-width: 9.6em; }
+.habit-list li { border-top: 2px solid var(--ink); }
+.habit-list li:last-child { border-bottom: 2px solid var(--ink); }
+.habit-list a { display: grid; grid-template-columns: 12.4em 1fr; gap: 0 20px; align-items: baseline; padding: 15px 0 16px; text-decoration: none; transition: padding var(--t-response) var(--out), box-shadow var(--t-response) var(--out); }
+.habit-list a:is(:hover, :focus-visible) { padding-left: 18px; box-shadow: inset 5px 0 0 var(--copper-61); }
+.habit-list b { font: 600 var(--fs-fact)/1.2 var(--display); }
+.habit-list span { font-size: var(--fs-large); line-height: 1.35; color: var(--ink-2); }
+.bg-text { display: grid; gap: 16px; }
+.bg-text .lead { color: var(--ink); }
+.bg-text p:not(.lead, .acts) { color: var(--ink-2); }
+main:has(.stage) + .foot { padding-top: calc(15svh + 72px); }
 
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .building { padding: 9svh var(--pad) 14svh; }
-  .bench { grid-template-columns: 1fr; gap: 60px; }
+  .building { padding: 9svh var(--pad) 13svh; }
+  .bench { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .flare .shot { margin: 0 calc(var(--pad) * -1) 0 0; }
-  .ivory { margin-top: -34px; clip-path: polygon(34px 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%, 0 34px); }
-  .background { grid-template-columns: 1fr; padding: 13svh var(--pad) 8svh; gap: 26px; }
-  .facts { grid-column: 1; grid-template-columns: 1fr; margin-top: 14px; }
-  .contact { padding-bottom: 14svh; }
-  .contact h2 { font-size: var(--fs-invite-tall); }
-  .slots { grid-template-columns: 1fr; }
+  .fixture { width: 116%; margin: 0 0 -10px -10%; }
+  .ivory { margin: -34px 0; clip-path: polygon(34px 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%, 0 34px); }
+  .background { grid-template-columns: minmax(0, 1fr); padding: 12svh var(--pad) 13svh; gap: 34px; }
+  .bg-line { grid-column: 1; font-size: var(--fs-section-tall); }
+  .habit-list a { grid-template-columns: 1fr; gap: 2px; padding: 13px 0; }
+  main:has(.stage) + .foot { padding-top: calc(11svh + 34px); }
 }
-

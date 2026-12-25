@@ -5,7 +5,7 @@ import {
   DirectionalLight, SpotLight, WebGLRenderer,
 } from 'three';
 import { type Board, box, disc, line, type Plate, type Point, rect } from '../src/object/engrave';
-import { circle, inset, pathOf, shapeOf, slab } from '../src/object/geometry';
+import { circle, G, inset, pathOf, shapeOf, slab } from '../src/object/geometry';
 import { cut, materials, studio } from '../src/object/materials';
 
 /** Square with its corners cut, like every plate on the site. */
@@ -132,7 +132,19 @@ export function parts() {
     add(slab(shapeOf(body), .3, .03, 4), enamel, 0, 0, .24); add(slab(shapeOf(circle(0, .42, .36, 48)), .4, .03, 4), enamel, 0, 0, .24);
     return g;
   };
-  return { picture, zone, rules, decision, door, photo, queue, reader, gate, copy, person };
+  /** A blank on the fixture: the next letter is scribed on it, and the cutter has only been round once. */
+  const blank = () => {
+    const { g, add } = make(), g1 = G.map(([x, y]): Point => [x * .62, y * .62]);
+    const raw = steel.clone(); raw.color.setHex(0xa9aba8); raw.roughness = .46;
+    add(base(2.3, .5), [cut(raw, plate((b) => { line(b, [...g1, g1[0] ?? [0, 0]], .05); line(b, [[-1.04, 0], [1.04, 0]], .007, .5); line(b, [[0, -1.04], [0, 1.04]], .007, .5); for (const x of [-.74, .74]) line(b, [[x, -1], [x, 1]], .006, .35); for (const y of [-.8, .8]) line(b, [[-1, y], [1, y]], .006, .35); }), false, { grain: grains.brushed, depth: 9, ink: 0x2a1a12, dark: .9, look: { color: 0xb4b6b2, metalness: .8, roughness: .44 } }).material, raw]);
+    for (const [x, y, r] of [[-1.02, .5, 0], [1.02, -.5, Math.PI]] as const) {
+      const clamp = new Group(), arm = new Mesh(slab(shapeOf(square(.72, .34, .06)), .14, .014, 3), copper), bolt = new Mesh(slab(shapeOf(circle(0, 0, .11, 6)), .14, .01, 2), graphite), block = new Mesh(slab(shapeOf(square(.3, .42, .05)), .52, .014, 2), graphite);
+      arm.position.set(.02, 0, .52); bolt.position.set(-.1, 0, .66); block.position.set(-.3, 0, 0); for (const m of [arm, bolt, block]) m.castShadow = m.receiveShadow = true;
+      clamp.add(arm, bolt, block); clamp.position.set(x, y, 0); clamp.rotation.z = r; g.add(clamp);
+    }
+    return g;
+  };
+  return { blank, picture, zone, rules, decision, door, photo, queue, reader, gate, copy, person };
 }
 export type PartName = keyof ReturnType<typeof parts>;
 
@@ -143,6 +155,8 @@ export async function drawPart(canvas: HTMLCanvasElement, name: PartName, size: 
   renderer.setPixelRatio(2); renderer.setSize(size, size, false);
   const scene = new Scene(), root = new Group(), camera = new PerspectiveCamera(6, 1, 1, 200), light = .25, a = -.62 + light * .8;
   scene.environment = studio(renderer); scene.environmentRotation.set(0, -light * 1.15, 0); scene.environmentIntensity = .95;
+  // The blank lies in the V3 studio, whose soft box stands in front of the letter: tipped over, it hangs above the bench.
+  if (name === 'blank') { scene.environmentRotation.set(-1.25, -.3, 0); scene.environmentIntensity = 1.15; }
   const ground = new Mesh(new PlaneGeometry(9, 9), new ShadowMaterial({ opacity: .5 })); ground.receiveShadow = true;
   root.add(parts()[name](), ground); root.rotation.x = -Math.PI / 2; scene.add(root);
   const key = new SpotLight(0xfff1dc, 215, 0, .3, 1, 1.6); key.position.set(Math.sin(a) * 6.5, 8.6, Math.cos(a) * 5); key.castShadow = true; key.shadow.mapSize.setScalar(2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = 5; key.shadow.camera.near = 3; key.shadow.camera.far = 16;

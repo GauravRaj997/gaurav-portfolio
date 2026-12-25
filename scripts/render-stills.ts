@@ -13,7 +13,7 @@ const STILLS = [
 /** One plate each, lying down, all from the same frame: laid over each other they are the closed stack. */
 const SINGLE = ['face', 'logic', 'data', 'base'] as const, NAMES = { face: 'interface', logic: 'logic', data: 'data', base: 'delivery' } as const;
 
-const PARTS = ['picture', 'zone', 'rules', 'decision', 'door', 'photo', 'queue', 'reader', 'gate', 'copy', 'person'] as const;
+const PARTS = ['blank', 'picture', 'zone', 'rules', 'decision', 'door', 'photo', 'queue', 'reader', 'gate', 'copy', 'person'] as const;
 
 /** The part of the frame that holds a plate. The same for all four, or they would no longer stack. */
 const PLATE_BOX = { left: 300, top: 160, width: 1220, height: 970 };
@@ -59,7 +59,8 @@ try {
       await drawPart(canvas, name, 600, 4.8);
       return canvas.toDataURL('image/png');
     }, name);
-    await sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize(900).webp({ quality: 80, alphaQuality: 70 }).toFile(`src/assets/stills/part-${name}.webp`);
+    const drawn = sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'));
+    await (name === 'blank' ? drawn.extract({ left: 200, top: 384, width: 870, height: 530 }) : drawn.resize(900)).webp({ quality: name === 'blank' ? 86 : 80, alphaQuality: 70 }).toFile(`src/assets/stills/part-${name}.webp`);
     await tab.close();
   }
 } finally { await browser.close(); await server.close(); }

@@ -20,6 +20,8 @@ button, input { font: inherit; color: inherit; }
 :root { --ring: var(--copper); }
 /* clip-path and overflow cut a ring off. Whatever is cut to a shape draws its ring inside, on something that is not. */
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+/* Room for descenders inside the edge a line comes out from. */
+.ln, .ln-mask { padding-bottom: .16em; margin-bottom: -.16em; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .built { color: var(--ash); font-size: var(--fs-small); }
 .lead { font-size: var(--fs-lead); line-height: 1.42; }

@@ -15,5 +15,5 @@ const current = (href: string) => (path === href || (href === '/#work' && path.s
 </header>
 <dialog class="menu" aria-label="Menu">
   <button class="menu-close" type="button"><span>Close</span></button>
-  <nav aria-label="Mobile">{NAV.map(({ label, href }) => <a href={href} aria-current={current(href)}><span>{label}</span></a>)}</nav>
+  <nav aria-label="Mobile">{[{ label: 'Home', href: path === '/' ? '#top' : '/' }, ...NAV].map(({ label, href }) => <a href={href} aria-current={current(href)}><span>{label}</span></a>)}</nav>
 </dialog>

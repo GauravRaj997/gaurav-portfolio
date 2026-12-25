@@ -38,54 +38,13 @@ html:has(.menu[open]) { overflow: hidden; }
 .menu-close:focus-visible, .menu nav a:focus-visible { outline: 0; }
 .menu-close:focus-visible span, .menu nav a:focus-visible span { outline: 3px solid currentColor; outline-offset: 7px; }
 .menu nav a span { display: inline-block; }
-.plates .proof a, .foot nav a, .foot-links a { text-underline-offset: 4px; text-decoration-color: var(--stone-58); text-decoration-thickness: 1px; }
-.foot {
-  position: relative; min-height: 100svh; padding: 13svh var(--pad) 0; overflow: clip; isolation: isolate; display: grid; grid-template-columns: 1.5fr auto auto; grid-template-rows: auto 1fr; gap: 14px 6vw; align-items: start;
-  background: radial-gradient(70vw 46svh at 50% 86%, var(--stone-35), var(--stone-24) 60%, var(--carbon));
-}
-.poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.foot-set { position: absolute; inset: 0; height: auto; z-index: -1; }
-/* The letter comes together here once more. The still is its last frame. */
-.foot { --fh: min(46svh, 44vw); --fy: 68%; }
-.foot-slot { position: absolute; left: 50%; top: var(--fy); height: var(--fh); width: 1px; transform: translate(-50%, -50%); visibility: hidden; }
-.foot-set .poster { inset: auto; left: 50%; top: var(--fy); height: calc(var(--fh) / .6); width: auto; aspect-ratio: 4 / 3; transform: translate(-50%, -50%); }
-.foot-set canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.foot-set:has(canvas) .poster { opacity: 0; }
-/* On the homepage the ivory plate ends in a cut corner, and the footer shows through it. */
-main:has(.stage) + .foot { margin-top: -72px; padding-top: calc(72px + 13svh); }
-.foot-name { font: 600 var(--fs-signature)/.95 var(--display); }
-.foot-role { grid-column: 1; color: var(--stone-86); max-width: 24em; }
-.foot nav, .foot-links { grid-row: 1 / 3; display: grid; gap: 0; }
-.foot nav { grid-column: 2; }
-.foot-links { grid-column: 3; }
-.foot nav a, .foot-links li { display: flex; align-items: center; min-height: 44px; }
-.foot-links a { display: flex; align-items: center; min-width: 44px; min-height: 44px; }
-.foot-links li { color: var(--ash); }
-.foot-links a { color: var(--ivory); }
 .nojs .top { position: absolute; }
-
-@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
-  /* Room for the object below the links. */
-  .foot { min-height: 560px; padding-top: 40px; }
-  main:has(.stage) + .foot { padding-top: calc(72px + 40px); }
-  .foot { --fy: 62%; }
-}
 
 @media (max-width: 899px) {
   .rail, .brand span { display: none; }
   .brand { padding: 0 13px; }
 }
 
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  main:has(.stage) + .foot { margin-top: -34px; padding-top: calc(34px + 9svh); }
-  .foot { min-height: max(100svh, 800px); grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; gap: 14px 20px; padding-top: 9svh; }
-  .foot-name, .foot-role { grid-column: 1 / 3; }
-  .foot-name { font-size: var(--fs-signature-tall); }
-  .foot nav, .foot-links { grid-row: 3; }
-  .foot nav { grid-column: 1; }
-  .foot-links { grid-column: 2; }
-  .foot { --fh: min(40svh, 74vw); --fy: 70%; }
-}
 /* The entrance has not started yet: only the letter shows. If it never does, public/early.js shows the page after four seconds. */
 .js:not(.still, .run, .arrived) .hero > * { visibility: hidden; }
 .js:not(.still, .run) :is(.layers, .panel, .behind, .entry-host) { visibility: hidden; }

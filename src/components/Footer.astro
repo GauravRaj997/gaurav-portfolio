@@ -2,16 +2,22 @@
 import { Image } from 'astro:assets';
 import letter from '~/assets/stills/letter.webp';
 import { EMAIL, GITHUB, LINKEDIN, NAME, NAV } from '~/site';
+import Btn from './Btn.astro';
+// The end of every page: the studio's lights come back up, and the letter closes. On the homepage it is the live object.
+const path = Astro.url.pathname.replace(/\/$/, '') || '/', writing = path === '/contact';
+const current = (href: string) => (path === href ? 'page' : undefined);
 ---
-<footer class="foot">
-  <div class="set foot-set" aria-hidden="true"><Image class="poster" src={letter} alt="" widths={[900, 1500, 2000]} sizes="(max-aspect-ratio: 1/1) 160vw, 140vw" loading="lazy" /></div><i class="foot-slot" aria-hidden="true"></i>
-  <p class="foot-name">{NAME}</p>
-  <p class="foot-role">Software engineer. Web apps, mobile apps, and the systems behind them.</p>
-  <nav aria-label="Footer">{NAV.map(({ label, href }) => <a href={href}>{label}</a>)}</nav>
+<footer class="foot" id={path === '/' ? 'contact' : undefined} data-nav={path === '/' ? 'contact' : undefined}>
+  <div class="studio" aria-hidden="true"><i class="dusk"></i></div>
+  <div class="set foot-set" aria-hidden="true"><Image class="poster" src={letter} alt="" widths={[640, 1000, 1500]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 160vw, 80vw" loading="lazy" /></div><i class="foot-slot" aria-hidden="true"></i>
+  <div class="foot-say">
+    {writing ? <p class="foot-ask">{NAME}</p> : <h2 class="foot-ask">Tell me what you need built.</h2>}
+    {writing ? <p class="acts"><Btn href="/#work">See the projects</Btn></p> : <p class="acts"><Btn look="solid" href="/contact">Write to Gaurav</Btn></p>}
+  </div>
   <ul class="foot-links">
-    <li><a href={`mailto:${EMAIL}`}>Email</a></li>
+    <li><a href={`mailto:${EMAIL}`}>{EMAIL.split('@')[0]}<wbr />@gmail.com</a></li>
     <li><a href={GITHUB} target="_blank" rel="noopener">GitHub</a></li>
     <li><a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a></li>
-    <li><a href="#top">Back to top</a></li>
   </ul>
+  <nav aria-label="Footer">{NAV.map(({ label, href }) => <a href={href} aria-current={current(href)}>{label}</a>)}<a href="#top">Back to top</a></nav>
 </footer>

@@ -1,10 +1,8 @@
 /* The opening chapter. One pinned window, long enough to scroll through six scenes; src/motion/poses.ts has the distances.
    Layers from the back: the studio, the product's page, the canvas, the words. */
-.stage { position: relative; height: 605vh; height: 605svh; background: var(--studio-3); color: var(--ink); --ring: var(--ink); }
+.stage { position: relative; height: 545vh; height: 545svh; background: var(--studio-3); color: var(--ink); --ring: var(--ink); }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; isolation: isolate; --edge: clamp(20px, 4vw, 72px); }
-.studio { position: absolute; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: -2; background: radial-gradient(74vw 62svh at 62% 30%, var(--studio-1), var(--studio-2) 52%, var(--studio-3)); }
-/* The lights go down when the screen comes on. */
-.dusk { position: absolute; inset: 0; opacity: 0; background: radial-gradient(60vw 70svh at 34% 46%, var(--stone-33), var(--stone-24) 46%, var(--carbon)); }
+.stage .studio { inset: 0 0 auto; height: 100vh; height: 100lvh; }
 .set { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .set canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .gl .set canvas { opacity: 1; }
@@ -86,14 +84,12 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 .p-together { left: var(--edge); right: auto; top: 50svh; max-width: min(46vw, 760px); color: var(--ink); --ring: var(--ink); }
 .p-together h2 { font-size: var(--fs-section); }
 .p-together .lead { color: var(--ink-soft); }
-.landing { position: absolute; left: 0; top: calc(199svh); }
+.landing { position: absolute; left: 0; top: 179svh; }
 
 /* Upright: phones and tablets. The same scenes in one column; the plates rise from a letter that lies on its back. */
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .stage { height: 560vh; height: 560svh; }
+  .stage { height: 520vh; height: 520svh; }
   .pin { min-height: 0; --edge: 20px; --lx: 50vw; --lh: min(40svh, 82vw); --ly: calc(66px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); --sw: min(90vw, 42svh * .918); }
-  .studio { background: radial-gradient(130vw 52svh at 50% 40%, var(--studio-1), var(--studio-2) 56%, var(--studio-3)); }
-  .dusk { background: radial-gradient(130vw 60svh at 50% 30%, var(--stone-33), var(--stone-24) 50%, var(--carbon)); }
   .hero h1 { top: 66px; line-height: .87; }
   .hero h1 span { display: block; }
   .hero h1 span + span { margin-left: 0; }
@@ -125,13 +121,13 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .rows :is(th, td) { padding: 4px 0; }
   .p-together { top: calc(5svh + 60px); max-width: none; }
   .p-together h2 { font-size: var(--fs-section-tall); max-width: 8em; }
-  .landing { top: 184svh; }
+  .landing { top: 169svh; }
 }
 
 /* The finished page: reduced motion, no scripts, no graphics card, and windows too low to pin anything in. */
 .flat .stage { height: auto; background: linear-gradient(var(--studio-2), var(--studio-2) 160svh, var(--carbon) 0); background: none; }
 .flat .pin { position: static; height: auto; min-height: 0; overflow: visible; }
-.flat .studio { height: auto; bottom: 0; background: var(--studio-2); }
+.flat .stage .studio { height: auto; bottom: 0; background: var(--studio-2); }
 .flat .hero { position: relative; height: 100svh; min-height: 560px; }
 .flat .set { height: 100svh; min-height: 560px; }
 .flat :is(.slot, .grab, .hint) { display: none; }

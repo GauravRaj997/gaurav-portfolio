@@ -7,8 +7,8 @@ export const SCENE = { letter: 0, apart: 1, product: 2, logic: 3, data: 4, toget
 
 /** Windows scrolled, and the scene that is reached there. Level stretches are rests: nothing moves while something is to be read or used. */
 export const TRACK: Record<'wide' | 'tall', readonly (readonly [windows: number, s: number])[]> = {
-  wide: [[0, 0], [.95, 1], [1.12, 1], [1.95, 2], [2.6, 2], [3.05, 3], [3.4, 3], [3.8, 4], [4.15, 4], [4.8, 5], [5.05, 5]],
-  tall: [[0, 0], [.85, 1], [1.05, 1], [1.8, 2], [2.4, 2], [2.8, 3], [3.15, 3], [3.5, 4], [3.85, 4], [4.4, 5], [4.6, 5]],
+  wide: [[0, 0], [.85, 1], [1, 1], [1.75, 2], [2.3, 2], [2.7, 3], [3, 3], [3.35, 4], [3.65, 4], [4.25, 5], [4.45, 5]],
+  tall: [[0, 0], [.8, 1], [.97, 1], [1.65, 2], [2.15, 2], [2.5, 3], [2.8, 3], [3.15, 4], [3.45, 4], [4, 5], [4.2, 5]],
 };
 const between = (x: number, track: readonly (readonly [number, number])[], from: 0 | 1, to: 0 | 1): number => {
   const n = track.findIndex((k) => k[from] >= x), b = track[n < 0 ? track.length - 1 : n], a = track[n - 1];

@@ -1,9 +1,14 @@
 ---
 import { Image } from 'astro:assets';
 import hook from '../../assets/shots/gitflare/buzzword-warning.webp';
+import blank from '../assets/stills/part-blank.webp';
 import Btn from './Btn.astro';
-import Slots from './Slots.astro';
 // The picture under the video stands in for its poster, which browsers load at once however far down the page it is.
+/** One habit, four times. The visitor has just met each of them. */
+const HABIT = [
+  ['/work/igri', 'IGRI Season 2', 'refuses a result it cannot trust.'], ['/work/gategard', 'GateGard', 'keeps the gate shut when it is not sure.'],
+  ['/work/medread', 'MedRead', 'asks a person to look.'], ['/work/winter-arc', 'Winter Arc', 'suggests the next step and leaves the choice to you.'],
+] as const;
 ---
 <section class="building" id="building" data-nav="work" aria-labelledby="building-h">
   <h2 id="building-h" class="milled"><span>Still on the bench</span><span class="melt" aria-hidden="true">Still on the bench</span></h2>
@@ -18,7 +23,7 @@ import Slots from './Slots.astro';
       </div>
     </article>
     <article class="job blank">
-      <svg class="toolpath" viewBox="0 0 520 330" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M28 14H492L506 28V302L492 316H28L14 302V28ZM44 44H476V286H44ZM74 74H446V256H74ZM104 104H416V226H104ZM134 134H386V196H134Z" /></svg>
+      <Image class="fixture" src={blank} widths={[480, 870]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 96vw, 44vw" loading="lazy" alt="" />
       <div class="job-text">
         <h3>QA Sentinel</h3>
         <p>The groundwork for a tool that checks other software: how it will record what it saw, and test apps with known faults to try it on.</p>
@@ -29,18 +34,12 @@ import Slots from './Slots.astro';
   </div>
 </section>
 
-<div class="ivory">
-  <section class="background" id="background" data-nav="about" aria-labelledby="bg-h">
-    <h2 id="bg-h">Background</h2>
-    <p class="bg-line">I take a product from the first screen to the database rule that protects it. My code has been on GitHub since 2023.</p>
-    <ul class="facts">
-      <li>Software engineer, full stack</li>
-      <li>MCA, IGNOU, Delhi <span>Master of Computer Applications, Indira Gandhi National Open University, Delhi</span></li>
-    </ul>
-  </section>
-  <section class="contact" id="contact" data-nav="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h">Tell me what you need built.</h2>
-    <p class="acts"><Btn look="solid" href="/contact">Write to Gaurav</Btn></p>
-    <Slots />
-  </section>
-</div>
+<section class="ivory background" id="background" data-nav="about" aria-labelledby="bg-h">
+  <h2 id="bg-h" class="bg-line">When my software is not sure, it says so.</h2>
+  <ul class="habit-list">{HABIT.map(([href, name, does]) => <li><a href={href}><b>{name}</b> <span>{does}</span></a></li>)}</ul>
+  <div class="bg-text">
+    <p class="lead">I am Gaurav, a full-stack software engineer. I take a product from its first screen to the database rule that protects it, and I did all of it myself in each of these projects.</p>
+    <p>MCA from Indira Gandhi National Open University, Delhi. My code has been on GitHub since 2023.</p>
+    <p class="acts"><Btn href="/about">More about how I work</Btn></p>
+  </div>
+</section>

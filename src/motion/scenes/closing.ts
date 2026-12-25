@@ -9,12 +9,16 @@ export const closing: Scene = ({ mode }) => {
   if (mode.still) return;
   // Copper is poured along the milled title. It is the one moment here.
   drive(mode, '.milled', 'top 96%', 'top 34%').fromTo('.melt', { '--p': '0%' }, { '--p': '138%' });
-  // The video is cut in by the light, the blank gets its toolpath milled.
+  // The video is cut in by the light. The blank is slid onto the bench and clamped.
   lightCut(one('.flare .shot'), { trigger: one('.flare') });
-  drive(mode, '.blank', 'top 92%', 'top 35%').fromTo('.toolpath path', { strokeDashoffset: 1 }, { strokeDashoffset: 0 });
-  byLine('.bg-line', { xPercent: -101 }); byLine('.contact h2', { yPercent: 102 });
+  drive(mode, '.blank', 'top 100%', 'top 42%').fromTo('.fixture', { xPercent: 24, yPercent: 9 }, { xPercent: 0, yPercent: 0, ease: EASE.settle });
+  byLine('.bg-line', { yPercent: 104 });
+  gsap.from('.habit-list li', { clipPath: 'inset(0 100% 0 0)', duration: TIME.reveal, stagger: .08, ease: EASE.wipe, scrollTrigger: { trigger: '.habit-list', start: 'top 82%' } });
 };
 
-export const footer: Scene = ({ mode: { still } }) => {
-  if (!still) gsap.from('.foot-name', { clipPath: 'inset(-10% 100% -10% 0%)', duration: TIME.heading, ease: EASE.wipe, scrollTrigger: { trigger: '.foot', start: 'top 55%' } });
+export const footer: Scene = ({ mode }) => {
+  if (mode.still) return;
+  // The lights come up as the letter closes, and the last line is set once there is light to read it by.
+  drive(mode, '.foot', 'top bottom', 'bottom bottom').fromTo('.foot .dusk', { opacity: 1 }, { opacity: 0, duration: .5 }, .3).to({}, { duration: .2 }, .8);
+  byLine('.foot-ask', { yPercent: 104 }, 'top 46%');
 };

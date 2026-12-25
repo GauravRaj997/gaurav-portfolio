@@ -14,9 +14,9 @@ export const settlesWith = (selector: string, { scrollTrigger }: gsap.core.Timel
 export const wipe = (targets: gsap.TweenTarget, trigger: Element | string, ease: string = EASE.arrive): gsap.core.Tween =>
   gsap.from(targets, { clipPath: 'inset(-10% 100% -10% 0%)', duration: TIME.heading, stagger: .12, ease, scrollTrigger: { trigger, start: 'top 80%' } });
 /** Lines come out from behind their own edge. Split again whenever they break differently. */
-export const byLine = (selector: string, from: gsap.TweenVars): SplitText => SplitText.create(selector, {
+export const byLine = (selector: string, from: gsap.TweenVars, start = 'top 80%'): SplitText => SplitText.create(selector, {
   aria: 'none', type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
-  onSplit: ({ lines }) => gsap.from(lines, { ...from, duration: TIME.heading, stagger: .09, ease: EASE.arrive, scrollTrigger: { trigger: selector, start: 'top 80%' } }),
+  onSplit: ({ lines }) => gsap.from(lines, { ...from, duration: TIME.heading, stagger: .09, ease: EASE.arrive, scrollTrigger: { trigger: selector, start } }),
 });
 /** The light cuts a picture in behind a hard edge, with a copper glint riding on it. */
 export function lightCut(box: HTMLElement, { trigger = box as Element, fromRight = false } = {}): void {
