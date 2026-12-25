@@ -38,7 +38,7 @@ try {
       const object = await mount(canvas, { phone }), box = { x: .5, y: .5, h };
       object.resize(width, height, 2);
       Object.assign(object.state, scene < 0 ? closingPose(1, box, { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, 'wide') : poseAt(scene, { letter: box, apart: box, screen: box, together: box }, { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, phone ? 'tall' : 'wide'), { sleep: clear ? .1 : 1 });
-      if (single) Object.assign(object.state, { az: .62, el: .5, span: 3.1, light: .25, lay: 1, bench: 0, parts: Object.fromEntries(Object.entries(CLOSED).map(([part, place]) => [part, part === single ? place : [0, 0, -300, 0, 0, 0]])) });
+      if (single) Object.assign(object.state, { az: .62, el: .5, span: 3.1, light: -.8, lay: 1, bench: 0, parts: Object.fromEntries(Object.entries(CLOSED).map(([part, place]) => [part, part === single ? place : [0, 0, -300, 0, 0, 0]])) });
       await object.ready(); object.render(); object.render();
       return canvas.toDataURL('image/png');
     }, { width, height, phone, scene, h, single, clear: name.endsWith('-clear') });
