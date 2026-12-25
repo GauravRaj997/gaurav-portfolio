@@ -26,7 +26,7 @@
 .crossed del { --cut: 100%; text-decoration: none; background: linear-gradient(var(--copper-61), var(--copper-61)) 0 56% / var(--cut) .09em no-repeat; }
 .crossed ins { text-decoration: none; }
 .crossed .because { margin-top: 12px; color: var(--ink-2); font-size: var(--fs-large); line-height: 1.45; max-width: 30em; }
-.crossed .because a { color: var(--ink); white-space: nowrap; text-underline-offset: 5px; }
+.crossed .see a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; color: var(--ink); font-size: var(--fs-large); text-underline-offset: 5px; }
 /* A strip of the plate above lies over its first 72px: that much taller, the last frame is the letter's alone. */
 main:has(.stage) + .foot { padding-top: calc(15svh + 72px); min-height: calc(100svh + 72px); }
 

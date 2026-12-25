@@ -133,7 +133,8 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
           if (at.x < 0. || at.x > 1. || at.y < 0. || at.y > 1.) return 1.;
           float phi = interleavedGradientNoise(gl_FragCoord.xy) * PI2, lit = 0.; vec2 wide = (4. + 46. * smoothstep(0., 3.4, away)) / spotLightShadows[0].shadowMapSize * WIDTH;
           for (int i = 0; i < TAPS; i++) lit += texture(spotShadowMap[0], vec3(at.xy + vogelDiskSample(i, TAPS, phi) * wide, at.z));
-          return lit / float(TAPS);
+          vec2 rim = min(at.xy, 1. - at.xy); // towards the edge of what the lamp's map holds the shadow thins out, instead of ending in a straight line
+          return mix(1., lit / float(TAPS), smoothstep(0., .12, min(rim.x, rim.y)));
         #else
           return 1.;
         #endif
@@ -150,7 +151,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
 
   const key = new SpotLight(look.keyColor, 0, 0, .34, 1, 1.6);
   key.castShadow = true; key.shadow.mapSize.setScalar(phone ? 1024 : 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.radius = phone ? 5 : 11;
-  key.shadow.camera.near = 3; key.shadow.camera.far = 18;
+  key.shadow.camera.near = 3; key.shadow.camera.far = 18; key.shadow.focus = 1.22;
   const rim = new DirectionalLight(look.rimColor, .9), fill = new DirectionalLight(0xcfe0ff, look.fill);
   rim.position.set(5, 1.6, -4.5); fill.position.set(4, 1, 6);
   scene.add(key, key.target, rim, fill);

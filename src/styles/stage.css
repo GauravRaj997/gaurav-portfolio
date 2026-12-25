@@ -83,6 +83,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 .index b { font: 500 var(--fs-tool)/1.1 var(--display); transition: transform var(--t-response) var(--out); }
 .index span { font-size: var(--fs-note); color: var(--ink-soft); }
 /* A copper edge runs along the one you point at. */
+.index a:focus-visible { outline-offset: -2px; }
 .index a::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: linear-gradient(100deg, var(--copper-78), var(--copper-47)); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--t-move) var(--out); }
 .index a:is(:hover, :focus-visible)::before { transform: none; } .index a:hover b { transform: translateX(10px); }
 .landing { position: absolute; left: 0; top: 206svh; bottom: 0; } #work.landing { top: 443svh; }
@@ -181,7 +182,9 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 .flat .layers { position: relative; inset: auto; padding: 40px var(--edge) 70px; }
 .flat .layers h2 { position: static; clip-path: none; max-width: none; }
 .flat .flat-only { display: block; }
-.flat .flat-only img { width: 100%; height: auto; margin: 8px 0; }
+.flat .layers { overflow: clip; }
+/* Its long shadows must not end at the edge of a picture. */
+.flat .flat-only img { width: 100%; height: auto; margin: 8px 0; -webkit-mask: linear-gradient(90deg, transparent, var(--black) 9% 91%, transparent), linear-gradient(var(--black) 86%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, var(--black) 9% 91%, transparent), linear-gradient(var(--black) 86%, transparent); mask-composite: intersect; }
 .flat .layers ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .flat .layers li { position: static; width: auto; }
 .flat .layers li::before { display: none; }
@@ -196,11 +199,13 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 /* A browser set to larger text: the words under the letter get the room they need. */
 .large :is(.hero, .set) { height: calc(100svh + 15rem); }
 .large .foot-set { visibility: hidden; }
-.large .layers li > * { line-height: 1.3; } .large .p-product .acts { flex-wrap: wrap; } .large .btn .face { white-space: normal; line-height: 1.25; }
+.large { --fs-key: 1.3rem; --fs-role-tall: 1.4rem; --fs-section-tall: 1.6rem; --fs-sub: 1.6rem; --fs-crossed: 1.35rem; --fs-tool: 1.2rem; --fs-plate-tall: 1.6rem; }
+.large .layers li > * { line-height: 1.3; } .large .times, .flat.large .layers ol { grid-template-columns: minmax(0, 1fr); } .large .p-product .acts { flex-wrap: wrap; } .large .btn .face { white-space: normal; line-height: 1.25; }
 .flat .landing, .flat #work.landing { top: auto; }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .flat .hero, .flat .set { min-height: 640px; }
   .flat .igri { display: flex; flex-direction: column; gap: 40px; padding-block: 60px; }
+  .flat .flat-only img { transform: scale(1.5); margin: 30px 0 34px; }
   .flat .behind { position: relative; top: 0; }
   .flat .entry-host { margin: -20px calc(var(--edge) * -1) 0; }
   .flat .entry-host .entry { position: static; opacity: 1; transform: none; }

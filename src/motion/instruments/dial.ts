@@ -67,9 +67,14 @@ export const dial: Scene = ({ mode: { still }, signal }) => {
       if (next[name] !== day[name]) set(next);
       puck.classList.toggle('stop', Math.abs(next[name] - to) > 20); // against its neighbour: it pushes back
     };
-    puck.addEventListener('pointerdown', (e) => { if (e.button) return; grabbed = true; puck.setPointerCapture(e.pointerId); gsap.killTweensOf(shown); shown.open = 1; take(name); puck.classList.add('held'); }, { signal });
-    puck.addEventListener('pointermove', (e) => { if (grabbed) follow(e); }, { signal });
-    for (const type of ['pointerup', 'pointercancel'] as const) puck.addEventListener(type, () => { grabbed = false; puck.classList.remove('held', 'stop'); }, { signal });
+    // The handles lie where a thumb scrolls. So a finger has to rest on one for a moment, or pull it sideways; a swipe up or down stays a swipe.
+    let resting = 0;
+    const grab = (id: number) => { clearTimeout(resting); grabbed = true; puck.setPointerCapture(id); gsap.killTweensOf(shown); shown.open = 1; take(name); puck.classList.add('held'); };
+    puck.addEventListener('pointerdown', (e) => { if (e.button) return; if (e.pointerType === 'mouse') grab(e.pointerId); else resting = window.setTimeout(grab, 140, e.pointerId); }, { signal });
+    puck.addEventListener('pointermove', (e) => { if (!grabbed && e.pointerType !== 'mouse' && Math.abs(e.movementX) > 2 && Math.abs(e.movementX) > Math.abs(e.movementY)) grab(e.pointerId); if (grabbed) follow(e); }, { signal });
+    puck.addEventListener('touchmove', (e) => { if (grabbed) e.preventDefault(); }, { signal, passive: false });
+    for (const type of ['pointerup', 'pointercancel'] as const) puck.addEventListener(type, () => { clearTimeout(resting); grabbed = false; puck.classList.remove('held', 'stop'); }, { signal });
+    puck.addEventListener('contextmenu', (e) => { if (grabbed) e.preventDefault(); }, { signal });
     puck.addEventListener('focus', () => { take(name); }, { signal });
     puck.addEventListener('keydown', (e) => {
       const by = { ArrowRight: 15, ArrowUp: 15, ArrowLeft: -15, ArrowDown: -15, PageUp: 60, PageDown: -60 }[e.key], [min, max] = limits(day, name);

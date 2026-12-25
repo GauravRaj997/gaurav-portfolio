@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { DESKTOP, expect, open, PHONE, test, violations } from './page';
 
 // What V3.1 added: the yard, the score that is not saved yet, the rules he crossed out, and the last frame.
@@ -113,5 +114,22 @@ test.describe('what the phone review found', () => {
   test('in high contrast a crossed-out rule still looks crossed out', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' }); await open(page);
     expect(await page.locator('.crossed del').first().evaluate((e) => getComputedStyle(e).textDecorationLine)).toBe('line-through');
+  });
+  test('a swipe that starts on a handle of the dial scrolls; a finger that rests on it turns it', async ({ page }) => {
+    await open(page); const puck = page.locator('.puck[data-name=back], .puck').nth(2), was = await puck.getAttribute('aria-valuetext');
+    await page.evaluate(() => { const r = document.querySelector('.dial')?.getBoundingClientRect(); if (r) scrollTo(0, r.top + scrollY - 160); }); await page.waitForTimeout(700);
+    const cdp = await page.context().newCDPSession(page), b = await puck.boundingBox(), y0 = await page.evaluate(() => scrollY); if (!b) throw new Error('no handle');
+    const x = b.x + b.width / 2, y = b.y + b.height / 2, touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: { x: number; y: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    await touch('touchStart', { x, y }); for (let i = 1; i <= 12; i++) { await touch('touchMove', { x, y: y - i * 14 }); await page.waitForTimeout(12); } await touch('touchEnd'); await page.waitForTimeout(500);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 60); expect(await puck.getAttribute('aria-valuetext')).toBe(was);
+    const c = await puck.boundingBox(), y1 = await page.evaluate(() => scrollY); if (!c) throw new Error('no handle'); const u = c.x + c.width / 2, v = c.y + c.height / 2;
+    await touch('touchStart', { x: u, y: v }); await page.waitForTimeout(260); for (let i = 1; i <= 12; i++) { await touch('touchMove', { x: u, y: v - i * 9 }); await page.waitForTimeout(16); } await touch('touchEnd'); await page.waitForTimeout(400);
+    expect(await puck.getAttribute('aria-valuetext')).not.toBe(was); expect(Math.abs(await page.evaluate(() => scrollY) - y1)).toBeLessThan(4);
+  });
+  for (const [width, height] of [[320, 568], [390, 844], [430, 932], [768, 1024]] as const) test(`${String(width)}: with reduced motion the address at the end stands on dark ground`, async ({ page }) => {
+    await page.setViewportSize({ width, height }); await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page); await page.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); }); await page.waitForTimeout(900);
+    const links = page.locator('.foot-links a'); await links.first().evaluate(() => { for (const a of document.querySelectorAll<HTMLElement>('.foot-links a')) { a.style.color = 'transparent'; a.style.textDecorationColor = 'transparent'; } });
+    for (const link of await links.all()) { const clip = await link.boundingBox(); if (!clip) throw new Error('no link'); const { data, info } = await sharp(await page.screenshot({ clip })).greyscale().raw().toBuffer({ resolveWithObject: true });
+      const lit = [...data].filter((_, i) => i % info.channels === 0).sort((a, z) => a - z)[Math.floor(data.length / info.channels * .97)] ?? 255; expect(lit, 'the ground behind the link, 0 to 255').toBeLessThan(96); } // ivory on this grey is 5.6 to 1
   });
 });

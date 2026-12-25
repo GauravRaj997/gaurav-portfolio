@@ -124,7 +124,7 @@ export const stage: Scene = ({ mode, signal }) => {
     if (!mode.flat) return Math.min(SCENE.together, Math.round(target));
     return spots.findLast(({ node }) => node.getBoundingClientRect().top <= middle)?.scene ?? 0;
   };
-  whereabouts.go = (scene) => { if (mode.flat) jump(topOf(spots.find((x) => x.scene === scene)?.node ?? chapter)); else { start(); jump(top + windowsFor(scene, shape) * window_); read(); shown = target; last = ''; } };
+  whereabouts.go = (scene) => { if (mode.flat) jump(topOf(spots.find((x) => x.scene === scene)?.node ?? chapter) - (scene > 0 ? 70 : 0)); /* under the header */ else { start(); jump(top + windowsFor(scene, shape) * window_); read(); shown = target; last = ''; } };
 
   if (mode.flat) {
     one('.open-up', pin).addEventListener('click', () => { travel(() => topOf(one('.igri', chapter))); }, { signal });

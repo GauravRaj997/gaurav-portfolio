@@ -13,7 +13,7 @@
   .med { padding: 11svh var(--pad) 10svh; }
   .med header, .med footer { grid-template-columns: 1fr; padding-bottom: 30px; }
   /* A desktop page at the width of a phone cannot be read, and it stood between the sheet and its copy. The case study has it. */
-  .med .site { display: none; }
-  .med .reader > .copy { grid-column: 1; grid-row: auto; margin: -20px 0 0; }
+  .med .site, .with-site { display: none; }
+  .med .reader > .copy { grid-column: 1; grid-row: auto; margin: 0; }
   .med h2 { font-size: var(--fs-project-full-tall); }
 }

@@ -42,6 +42,8 @@
   .foot:has(.evening) { --fh: min(58svh, 134vw); --fx: 61%; --fy: 56%; }
   /* The upper half stays in the dark: that is where the words are. */
   .evening :is(canvas, .poster) { -webkit-mask: linear-gradient(transparent 45%, var(--black) 58%); mask: linear-gradient(transparent 45%, var(--black) 58%); }
+  /* The still lies higher than the live letter: under it are the address and the links. */
+  .evening .poster { --fy: 46%; }
   .foot:has(.evening) .studio { background: radial-gradient(130vw 50svh at 60% 58%, var(--stone-33), var(--stone-24) 46%, var(--carbon)); }
   .close-up .poster { --fh: min(34svh, 84vw); --fx: 73%; --fy: 60%; } .plates .poster { --fx: 54%; --fy: 61%; --fh: min(23svh, 46vw); }
   .foot:has(.close-up) { gap: 4px; }

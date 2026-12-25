@@ -20,6 +20,7 @@ const lines = LINES.map(([written, read]) => { const found = findClosestMedicine
     </div></div>)}
     <div class="loupe needs-js" role="slider" tabindex="0" aria-label="Reading glass" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext={`Line 1. ${lines[0]?.written ?? ''}`}><i class="ring"></i><i class="grip"></i><i class="beam"></i></div>
   </div>
+  <p class="by-hand needs-js">Take the glass by its handle, or tap a line of the copy.</p>
 
   <slot />
   <div class="copy" data-state="clear">

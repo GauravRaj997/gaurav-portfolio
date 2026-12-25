@@ -14,7 +14,7 @@ const { pitch } = Astro.props;
   </header>
   <Loupe><div class="site"><Image src={site} widths={[640, 1280]} sizes="(max-width: 899px) 100vw, 46vw" loading="lazy" alt="MedRead's home page: the heading 'Handwriting, made a little less mysterious' beside a form for uploading a prescription." /></div></Loupe>
   <footer>
-    <p class="built">Next.js, BullMQ, Redis, PostgreSQL, Google Vision. The page behind is MedRead's own; the sheet is made up and nothing is being read here. The name matching and the 75% rule are MedRead's own.</p>
+    <p class="built">Next.js, BullMQ, Redis, PostgreSQL, Google Vision. <span class="with-site">The page behind is MedRead's own. </span>The sheet is made up and nothing is being read here. The name matching and the 75% rule are MedRead's own.</p>
     <p class="acts"><Btn look="solid" href="/work/medread">Read the case study</Btn><Btn href="https://github.com/GauravRaj997/medread">View the source</Btn></p>
   </footer>
 </article>
