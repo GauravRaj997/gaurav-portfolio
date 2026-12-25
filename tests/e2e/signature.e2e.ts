@@ -15,6 +15,8 @@ const misplaced = (page: Page) => page.evaluate(() => {
   const a = document.querySelector('.behind')?.getBoundingClientRect(), b = document.querySelector('.slot-screen')?.getBoundingClientRect();
   return a && b ? Math.max(Math.abs(a.left + a.width / 2 - b.left - b.width / 2), Math.abs(a.top - b.top), Math.abs(a.height - b.height)) : NaN;
 });
+/** A blocked click makes Playwright scroll the button about, and in a pinned scene that scrolls the button's own scene away. So it waits until the button is back. */
+const back = (page: Page) => expect(page.locator('.hero')).not.toHaveClass(/gone/);
 const shown = (page: Page, text: string) => page.locator(text).evaluate((e) => Number(getComputedStyle(e).opacity));
 
 test.describe('desktop', () => {
@@ -52,7 +54,7 @@ test.describe('desktop', () => {
     await page.mouse.move(700, 400); await page.mouse.wheel(0, 20); await page.waitForTimeout(150);
     const y = await page.evaluate(() => scrollY); await page.waitForTimeout(900);
     expect(Math.abs(await page.evaluate(() => scrollY) - y)).toBeLessThan(30);
-    await page.evaluate(() => { scrollTo(0, 0); });
+    await page.evaluate(() => { scrollTo(0, 0); }); await back(page);
     await page.getByRole('button', { name: 'Open the G' }).click();
     await expect(page.locator('.behind')).toHaveClass(/ready/, { timeout: 8000 });
     await expect(page.locator('.p-product')).not.toHaveClass(/gone/);

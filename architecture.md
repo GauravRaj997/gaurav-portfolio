@@ -88,7 +88,7 @@ tests/
 ## Fonts
 
 The Fontshare fonts in directions A and B may be self-hosted, but their files may not be redistributed through a repository, and may not be
-subset. **Option 3 is in use** until Gaurav says whether the repository will be public:
+subset. **Option 3 is in use.** Gaurav has said the repository will be private (2026-12-25), but it was still public that day: option 1 is allowed only once it is private, its history included.
 
 1. **Private repository**, fonts self-hosted. Simplest. *Recommended.*
 2. **Public repository**, fonts fetched at build time from a private store.

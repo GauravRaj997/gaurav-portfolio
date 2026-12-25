@@ -100,6 +100,7 @@ test.describe('desktop', () => {
     await expect(page.locator('.habit img')).toHaveCount(4);
     await expect(page.getByRole('row', { name: /^TypeScript/ }).getByText('Used')).toHaveCount(3);
     await expect(page.locator('.plaque')).toContainText('MCA, IGNOU, Delhi');
+    await expect(page.locator('.plaque')).toContainText('Finished in July 2026');
   });
 
   test('contact without a key is built around the address and offers no form', async ({ page, context }) => {
