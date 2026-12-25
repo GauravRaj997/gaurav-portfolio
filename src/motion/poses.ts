@@ -96,7 +96,7 @@ type Stay = readonly [from: number, to: number];
 const STAY: Record<number, Stay> = { 0: [-1, .38], 1: [.42, 1.06], 2: [1.53, 2.33], 3: [2.4, 3.36], 4: [3.44, 4.24], 5: [4.79, 9] };
 export const present = (s: number, scene: number): boolean => { const [from, to] = STAY[scene] ?? [0, 0]; return s > from && s < to; };
 /** The names beside the plates come when there is a plate to stand beside. On an upright screen the bolts pass there first. */
-export const named = (s: number, shape: 'wide' | 'tall'): boolean => s > (shape === 'wide' ? .7 : .86) && s < 1.06;
+export const named = (s: number, shape: 'wide' | 'tall'): boolean => s > (shape === 'wide' ? .68 : .86) && s < 1.06;
 /** The form belongs to the product, its logic and its data. */
 export const editable = (s: number): boolean => s > 1.72 && s < 4.05;
 /** From here the front plate faces the reader and its screen is on. The light then crosses it in its own time: this is the moment the letter becomes a product. */
