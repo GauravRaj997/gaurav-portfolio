@@ -10,6 +10,7 @@
 .drawn :is(.yard, .yard-still, .outcome), .gate-tool:not(.drawn) :is(.camera svg, .gateway) { display: none; }
 .say .outcome { font: 600 clamp(56px, 8.2vw, 158px)/.9 var(--display); letter-spacing: -.02em; margin: 0 0 14px -.04em; white-space: nowrap; }
 .gate-tool:not(.drawn) .reason { min-height: 4.6em; padding: 0 0 18px; }
+.gate-tool > .camera { grid-area: 1 / 1; } .gate-tool > .ask { grid-row: 2; }
 /* What it is, said beside the front corner of the model, where the picture is empty. */
 .yard-note { grid-area: 1 / 1; align-self: end; justify-self: end; z-index: 1; width: 17em; margin: 0 0 6px; font-size: var(--fs-small); line-height: 1.4; color: var(--steel-77); pointer-events: none; }
 .drawn .yard-note { grid-row: 2; width: auto; justify-self: start; padding-top: 8px; }
@@ -94,7 +95,7 @@
 .lock.low { top: auto; bottom: 7%; }
 
 /* Narrower, there is no empty corner: it stands under the model. */
-@media (max-width: 1279px) { .yard-note { grid-row: 2; justify-self: start; width: auto; margin: 0; padding-top: 6px; } .gate-tool:not(.drawn) .ask { padding-top: 34px; grid-row: 3; } .answer { grid-row: 1 / 4; } }
+@media (max-width: 1279px) { .yard-note { grid-row: 2; justify-self: start; width: auto; margin: 0; padding-top: 6px; } .gate-tool:not(.drawn) .ask { padding-top: 34px; } .gate-tool > .ask { grid-row: 3; } .answer { grid-row: 1 / 4; } }
 
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .gate-tool { grid-template-columns: minmax(0, 1fr); }
@@ -107,7 +108,7 @@
   .ask legend { float: none; width: 100%; padding: 0 0 4px; }
   .tags { display: none; }
   .camera { overflow: visible; }
-  .ask, .gate-tool:not(.drawn) .ask { grid-row: 3; padding: 0 0 22px; gap: 10px; }
+  .gate-tool > .ask, .gate-tool:not(.drawn) .ask { grid-row: 3; padding: 0 0 22px; gap: 10px; }
   .sure input { grid-column: 1 / -1; }
   .ask fieldset { gap: 6px; }
   .ask fieldset span { padding: 0 13px; }
