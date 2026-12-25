@@ -1,0 +1,268 @@
+/* A project's own page. Every section is a plate of the project's materials, cut at one corner and laid over the one before. */
+.ground { --cut: 72px; --bg: linear-gradient(var(--stone-24), var(--carbon)); --fg: var(--ivory); --soft: var(--stone-86); --quiet: var(--ash); --line: var(--stone-41); --mark: var(--copper); position: relative; background: var(--bg); color: var(--fg); overflow: clip; }
+.ground.paper { --bg: linear-gradient(170deg, var(--white), var(--stone-96)); }
+.ground.ivory { --bg: linear-gradient(165deg, var(--stone-96), var(--stone-89)); }
+.ground.light { --fg: var(--ink); --soft: var(--stone-33); --quiet: var(--ink-2); --line: var(--ink); --mark: var(--copper-52); }
+.ground.night { --bg: radial-gradient(80vw 70svh at 72% 30%, var(--steel-29), var(--steel-22) 55%, var(--steel-19)); --soft: var(--steel-96); --quiet: var(--steel-80); --line: var(--steel-46); }
+.ground.steel { --bg: repeating-linear-gradient(90deg, color-mix(in srgb, var(--white) 2%, transparent) 0 1px, transparent 1px 3px, color-mix(in srgb, var(--black) 14%, transparent) 3px 4px, transparent 4px 7px), linear-gradient(112deg, var(--steel-33), var(--steel-39) 30%, var(--steel-33) 60%, var(--steel-29)); --fg: var(--steel-96); --soft: var(--steel-96); --quiet: var(--steel-80); --line: var(--steel-59); --mark: var(--copper-78); }
+.ground.copper { --bg: repeating-linear-gradient(90deg, color-mix(in srgb, var(--white) 4%, transparent) 0 1px, transparent 1px 3px, color-mix(in srgb, var(--copper-33) 5%, transparent) 3px 4px, transparent 4px 7px), linear-gradient(112deg, var(--copper-65), var(--copper-71) 26%, var(--copper-65) 55%, var(--copper-70)); --fg: var(--copper-18); --soft: var(--copper-18); --quiet: var(--copper-18); --line: var(--copper-33); --mark: var(--copper-18); }
+.case > section, .onward { margin-top: calc(var(--cut) * -1); padding: calc(var(--cut) + 11svh) var(--pad) calc(var(--cut) + 11svh); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.case > section:nth-of-type(even) { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
+/* The same ground twice is one room: no edge, and the light carries on where it stopped. */
+.case > .ground.joined { margin-top: 0; padding-top: 2svh; clip-path: none; }
+.carbon.joined { --bg: var(--carbon); }
+.ivory.joined { --bg: linear-gradient(to top, var(--stone-96), var(--stone-89)); }
+.night.joined { --bg: radial-gradient(70vw 70svh at 30% 55%, var(--steel-28), var(--steel-22) 55%, var(--steel-19)); }
+.case h2 { font-size: var(--fs-section); }
+.case h3 { font-size: var(--fs-sub); }
+.case p { max-width: 38em; }
+
+/* The opening. The name, what it does, and the product itself, which opens. */
+.opening { min-height: 100svh; padding: calc(82px + 5svh) var(--pad) calc(var(--cut) + 12svh); display: grid; gap: 28px 5vw; }
+.opening h1 { font-size: var(--fs-project-wide); line-height: .86; }
+.opening .lead { color: var(--soft); max-width: 27em; }
+.op-facts { display: grid; gap: 14px; align-content: start; }
+.op-facts div { padding-top: 11px; border-top: 1px solid var(--line); }
+.op-facts dt { font-size: var(--fs-small); color: var(--quiet); }
+.op-facts dd { margin: 2px 0 0; color: var(--fg); max-width: 30em; }
+.op-side { min-width: 0; position: relative; }
+.opening .lift { position: absolute; z-index: 1; left: 28px; bottom: -28px; }
+.opening .dock { display: flex; justify-content: space-between; align-items: center; gap: 24px; width: auto; margin: 14px 0 -62px; }
+.opening .dock .acts { flex: none; flex-wrap: nowrap; }
+.opening .dock p { color: var(--soft); }
+.opening .dock b { color: var(--fg); }
+.opening .guard-gate .lift { bottom: -26px; }
+
+/* An open plate has the page to itself. */
+.opening > :not(.op-side) { transition: opacity var(--t-move); }
+.opening:has(.lifting) > :not(.op-side) { opacity: .12; }
+.opening:has(.lifting) .op-side { z-index: 2; }
+
+[data-project=igri] .opening { grid-template-columns: 1.6fr 1fr; grid-template-areas: 'name facts' 'pitch links' 'side side'; align-items: end; }
+.board { --w: min(100vw - 2 * var(--pad), (100svh - 170px) * 1.765); position: relative; width: var(--w); height: calc(var(--w) * .5667); margin: 26px auto 0; perspective: 2400px; }
+.board .bed { height: 100%; }
+.board .lid { box-shadow: 0 2.2vw 4vw -1vw color-mix(in srgb, var(--black) 69%, transparent); }
+[data-project=igri] .opening .dock { width: var(--w, auto); }
+.opening > h1 { grid-area: name; }
+.op-pitch { grid-area: pitch; }
+.op-facts { grid-area: facts; }
+.op-links { grid-area: links; }
+.op-side { grid-area: side; }
+
+[data-project=winter-arc] .opening { grid-template-columns: minmax(0, 1fr) min(25vw, (100svh - 150px) / 2.164) 15vw; grid-template-rows: auto auto auto 1fr; grid-template-areas: 'name side cover' 'pitch side cover' 'links side cover' 'facts side cover'; column-gap: 2.4vw; perspective: 2000px; padding-bottom: calc(var(--cut) + 8svh); }
+[data-project=winter-arc] .opening h1 { font-size: var(--fs-project-full); line-height: .8; margin-bottom: .1em; }
+[data-project=winter-arc] :is(.op-pitch, .op-facts) { margin-right: 13vw; }
+[data-project=winter-arc] .opening .phone { width: 100%; }
+[data-project=winter-arc] .opening .lift { left: 50%; bottom: -42px; }
+[data-project=winter-arc] .opening .dock { justify-content: center; margin: 14px -40px -62px; }
+.op-cover { grid-area: cover; align-self: start; margin-top: 16vh; width: 17.6vw !important; }
+
+[data-project=gategard] .opening { --gw: min(100vw - var(--pad) - 290px, max((100svh - 370px) * 1.778, 42vw)); --gh: calc(var(--gw) / 1.778); grid-template-columns: minmax(0, 1fr) var(--gw); grid-template-rows: auto auto; grid-template-areas: 'facts side' 'name pitch'; column-gap: 3.4vw; row-gap: min(52px, 5svh); padding-right: 0; align-items: end; }
+[data-project=gategard] .opening h1 { width: max-content; }
+[data-project=gategard] .op-pitch { justify-self: end; margin-right: var(--pad); max-width: 24em; padding-bottom: .4em; }
+[data-project=gategard] .opening .op-side { margin-top: 34px; }
+[data-project=gategard] .opening .dock { margin-right: var(--pad); }
+[data-project=gategard] .opening .guard-gate .lid { transform-origin: 100% 50%; }
+.arrived .opening .shutter { display: none; }
+
+[data-project=medread] .opening { --pw: min(64vw, max((100svh - 330px) * 1.72, 48vw)); grid-template-columns: var(--pw) minmax(0, 1fr); grid-template-areas: 'name pitch' 'side facts' 'side links'; grid-template-rows: auto auto 1fr; padding-left: 0; align-items: start; }
+[data-project=medread] .opening h1 { margin-left: var(--pad); }
+[data-project=medread] .op-pitch { align-self: end; }
+.opening .pass { margin: 40px 0 0; }
+[data-project=medread] .op-facts { margin-top: 40px; }
+[data-project=medread] .opening .dock { margin-left: var(--pad); }
+.opening .pass .lift { left: var(--pad); }
+.opening .med-phone, .opening #bar-medp { display: none; }
+
+/* The problem is said large, once. What he made sits under it, beside the product. */
+.why { display: grid; grid-template-columns: 1fr 1.7fr; gap: 9svh 5vw; align-items: start; }
+.case .problem { grid-column: 1 / 3; max-width: 27em; font: 500 var(--fs-problem)/1.12 var(--display); letter-spacing: -.005em; }
+.problem .ln, .problem .ln-mask { padding-bottom: .12em; margin-bottom: -.12em; }
+.case .why > h2 { grid-column: 1 / 3; margin-bottom: -6svh; font-size: var(--fs-sub); }
+.made { display: grid; gap: 18px; color: var(--soft); }
+.case .made h2 { font-size: var(--fs-sub); color: var(--fg); }
+.mine { padding-top: 18px; border-top: 2px solid var(--line); font-weight: 500; color: var(--fg); }
+.picture { min-width: 0; }
+.picture figcaption { padding: 13px 0 0; font-size: var(--fs-small); color: var(--quiet); max-width: 38em; }
+.picture .shot { position: relative; overflow: hidden; }
+.picture .frame:not(.phone) .shot { clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
+.picture:not(.upright) img { width: 100%; height: auto; }
+.picture .phone { width: min(100%, 330px); }
+.why > .picture:not(.upright) { margin-right: calc(var(--pad) * -1); }
+.why > .picture:not(.upright) figcaption { margin-right: var(--pad); }
+.why > .picture.upright { justify-self: center; }
+
+/* Four plates. They start as one stack and open both ways as it is read. */
+.stack { --plate: min(43vw, 660px); position: relative; margin-top: 5svh; }
+.stack li { position: relative; display: grid; grid-template-columns: var(--plate) minmax(0, 1fr); align-items: center; gap: 5vw; }
+.stack li + li { margin-top: calc(var(--plate) * -.42); }
+.stack li:nth-child(1) { z-index: 4; }
+.stack li:nth-child(2) { z-index: 3; }
+.stack li:nth-child(3) { z-index: 2; }
+.stack li:nth-child(4) { z-index: 1; }
+.stack-plate { width: var(--plate); height: auto; }
+.stack-text { padding-top: 16px; border-top: 1px solid var(--line); margin-left: -7vw; }
+.stack-text > * { margin-left: 7vw; }
+.stack-text p { margin-top: 8px; color: var(--soft); max-width: 27em; }
+.stack h3 { font-size: var(--fs-plate); }
+
+/* What was hard: each one told beside the screen it was about. The one without a picture is told larger. */
+.hard { display: grid; gap: 15svh 0; }
+/* The heading and the first one share their columns, so the page opens on the picture. */
+.hard > h2 { max-width: 4.6em; }
+.hard > h2 + .story { margin-top: calc(-15svh - 1.9 * var(--fs-section)); align-items: end; }
+.hard > h2 + .story .story-text { padding-top: calc(2.4 * var(--fs-section)); }
+.story { display: grid; grid-template-columns: 1fr 1.75fr; gap: 28px 5vw; align-items: center; }
+.story-text { display: grid; gap: 18px; }
+.story p { color: var(--soft); }
+.story.wide .picture { margin-right: calc(var(--pad) * -1); }
+.story.wide:nth-of-type(even) { grid-template-columns: 1.75fr 1fr; }
+.story.wide:nth-of-type(even) .story-text { order: 2; }
+.story.wide:nth-of-type(even) .picture { margin: 0 0 0 calc(var(--pad) * -1); }
+.story.wide:nth-of-type(even) figcaption { padding-left: var(--pad); }
+.story.upright { grid-template-columns: 1.5fr 1fr; }
+.story.upright:nth-of-type(even) { grid-template-columns: 1fr 1.5fr; }
+.story.upright:nth-of-type(even) .story-text { order: 2; }
+.story.upright .story-text { max-width: 34em; }
+.story.upright:nth-of-type(even) .story-text { justify-self: center; }
+.story.words { grid-template-columns: 1fr; }
+.story.words .story-text { grid-template-columns: 1.35fr 1fr; gap: 28px 5vw; align-items: end; padding-top: 28px; border-top: 1px solid var(--line); }
+.case .story.words h3 { font-size: var(--fs-section); }
+.night .day { padding: clamp(22px, 2.6vw, 42px); color: var(--ink); background: linear-gradient(140deg, var(--stone-96), var(--stone-87)); clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px)); }
+.story .day { grid-column: 1 / -1; margin-top: 5svh; }
+/* A rule you can try stands beside its story. */
+.story.words:has(.gate) { grid-template-columns: 1fr 1fr; gap: 28px 6vw; align-items: center; }
+.story.words:has(.gate) .story-text { grid-template-columns: 1fr; }
+.case .gate { color: var(--ivory); }
+.case .gate p:not(.gate-text) { color: inherit; }
+
+/* What he chose: a ledger. The choice, the reason, and at the end of the line what it costs. */
+.chose ol { margin-top: 6svh; }
+.chose li { position: relative; display: grid; grid-template-columns: 1.15fr 1.35fr 1fr; gap: 14px 4vw; padding: 30px 0 46px; --ruled: 1; }
+.chose li::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--line); transform: scaleX(var(--ruled)); transform-origin: 0 50%; }
+.case .chose h3 { font-size: var(--fs-plate); line-height: 1; }
+.chose p { color: var(--soft); }
+.cost { align-self: start; padding: 14px 18px 16px; color: var(--fg); font-weight: 500; background: color-mix(in srgb, var(--line) 26%, transparent); box-shadow: inset 3px 0 0 var(--mark); }
+
+/* What was checked, exactly. Then, calmly, what it does not do. */
+.proof { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12svh 6vw; align-items: start; }
+.checked ul { margin-top: 5svh; display: grid; gap: 26px; }
+.checked li { --tick: 1; position: relative; padding-left: 58px; font: 500 var(--fs-proof)/1.38 var(--display); max-width: 34em; }
+.checked li::before { content: ''; position: absolute; left: 0; top: .1em; width: 32px; height: 32px; background: linear-gradient(130deg, var(--copper-71), var(--copper-61)); clip-path: polygon(7px 0, 100% 0, 100% 25px, 25px 100%, 0 100%, 0 7px); }
+.checked li::after { content: ''; position: absolute; left: 9px; top: calc(.1em + 7px); width: 14px; height: 8px; border: solid var(--copper-18); border-width: 0 0 3px 3px; rotate: -45deg; clip-path: inset(0 calc(100% - var(--tick) * 100%) 0 0); }
+/* Not checked: the box stays empty. */
+.checked li.open::before { background: var(--line); clip-path: polygon(7px 0, 100% 0, 100% 25px, 25px 100%, 0 100%, 0 7px, 7px 0, 9px 2px, 2px 8px, 2px 30px, 24px 30px, 30px 24px, 30px 2px, 9px 2px); }
+.checked li.open::after { content: none; }
+.case .limits h2 { font-size: var(--fs-plate); }
+.limits { grid-column: 1 / 3; display: grid; grid-template-columns: 1fr 2.6fr; gap: 0 6vw; }
+.limits ul { columns: 2; column-gap: 4vw; }
+.limits li { break-inside: avoid; padding: 13px 0 15px; border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent); color: var(--quiet); font-size: var(--fs-note); line-height: 1.5; max-width: 34em; }
+.proof .picture { grid-column: 2; }
+.proof .picture:not(.upright) { margin-right: calc(var(--pad) * -1); }
+.proof .picture.upright { justify-self: center; width: min(24vw, 300px); }
+/* A phone stands beside the limits, which then keep to their own column. */
+.proof:has(.upright) .limits { grid-column: 1; grid-row: 2; display: block; }
+.proof:has(.upright) .limits ul { columns: 1; margin-top: 22px; }
+[data-project=winter-arc] .proof .upright { grid-row: 1 / 3; }
+
+/* The next one is already on the bench, on its own material. */
+.onward { padding-bottom: 0; overflow: clip; }
+.next { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0 4vw; text-decoration: none; }
+.next-say { grid-column: 1; align-self: end; color: var(--soft); font-size: var(--fs-large); }
+.next-name { grid-column: 1; text-wrap: balance; padding-bottom: 8svh; font: 600 var(--fs-project)/.9 var(--display); }
+.next-cover { grid-column: 2; grid-row: 1 / 3; height: 46svh; overflow: hidden; margin-right: calc(var(--pad) * -1); clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px); }
+.next-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; transition: transform var(--t-reveal) var(--out); }
+.next-cover.upright { width: min(24vw, 320px); margin: 0 auto; border-radius: 26px 26px 0 0; clip-path: none; }
+
+@media (hover: hover) {
+  .next:hover img { transform: scale(1.03); }
+  .next:hover .next-name { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: .06em; text-underline-offset: .1em; }
+}
+.others { position: relative; margin: 0 calc(var(--pad) * -1); padding: 10px var(--pad); display: flex; flex-wrap: wrap; gap: 0 28px; max-width: none !important; background: var(--carbon); color: var(--ivory); }
+.others a { display: inline-flex; align-items: center; min-height: 48px; text-underline-offset: 4px; text-decoration-color: var(--stone-58); }
+
+@media (max-width: 1180px) and (min-width: 900px) {
+  .stack li { gap: 3vw; }
+  .chose li { grid-template-columns: 1fr 1.35fr 1fr; gap: 14px 3vw; }
+  .opening .dock p { font-size: var(--fs-small); line-height: 1.3; }
+}
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .ground { --cut: 34px; }
+  .case > section, .onward { padding-block: calc(var(--cut) + 8svh); }
+  .onward { padding-bottom: 0; }
+  .case h2 { font-size: var(--fs-section-tall); }
+  .case .opening { display: flex; flex-direction: column; align-items: stretch; min-height: 0; gap: 0; padding: 104px var(--pad) calc(var(--cut) + 9svh); }
+  .case .opening h1 { font-size: var(--fs-project-wide-tall); margin: 0; width: auto; }
+  [data-project=winter-arc] .opening h1 { font-size: var(--fs-project-full-tall); }
+  .case .opening .op-pitch { order: 1; margin: 20px 0 0; justify-self: auto; align-self: auto; }
+  .case .opening .op-side { order: 2; margin: 44px 0 0; }
+  .case .opening .op-facts { order: 3; margin: 104px 0 0; }
+  .case .opening .op-links { order: 4; margin-top: 26px; }
+  .opening .dock { justify-content: center; }
+  .opening .dock:not(#x) p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .case .opening .dock { width: auto; margin: 14px calc(var(--pad) * -1) -62px; }
+  .opening .lift { left: 50%; translate: -50%; white-space: nowrap; }
+  .board { --w: min(100%, (100svh - 150px) / 1.4744, 560px); height: auto; aspect-ratio: 780 / 1150; margin: 0 auto; perspective: 1200px; }
+  [data-project=winter-arc] .opening .phone.mid { width: min(76vw, 400px, (100svh - 110px) / 2.164); margin: 0 auto; }
+  .op-cover { display: none; }
+  [data-project=gategard] .opening { --gw: min(100vw - var(--pad), 560px, (100svh - 84px) / 1.4274); --gh: calc(var(--gw) * 1.4274); }
+  .case[data-project=gategard] .opening .op-side { width: var(--gw); margin: 78px calc(var(--pad) * -1) 0 auto; }
+  .opening .pass, .opening #bar { display: none; }
+  [data-project]:not([data-project=medread]) .opening #bar { display: flex; }
+  .opening .med-phone { display: block; width: min(80vw, 400px, (100svh - 110px) / 1.85); margin: 0 auto; }
+  .opening #bar-medp { display: flex; }
+  .why { display: block; }
+  .case .why > h2 { margin: 0; }
+  .problem { margin-top: 18px; }
+  .made { margin-top: 9svh; }
+  .why > .picture:not(.upright) { margin: 44px calc(var(--pad) * -1) 0 0; }
+  .why > .picture.upright { margin: 44px auto 0; width: 62vw; }
+  .stack { --plate: 47vw; margin-top: 4svh; }
+  .stack li { gap: 12px; }
+  .stack li + li { margin-top: 0; }
+  .stack-plate { margin-left: calc(var(--pad) * -1.2); }
+  .stack-text { margin: 0; padding-top: 12px; }
+  .stack-text > * { margin-left: 0; }
+  .stack-text p { font-size: var(--fs-note); line-height: 1.42; }
+  .hard { gap: 11svh 0; }
+  .hard > h2 { max-width: none; }
+  .hard > h2 + .story { margin-top: -6svh; }
+  .hard > h2 + .story .story-text { padding-top: 0; }
+  .story, .story.wide:nth-of-type(even), .story.upright, .story.upright:nth-of-type(even), .story.words .story-text { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .story.wide:nth-of-type(even) .story-text, .story.upright:nth-of-type(even) .story-text { order: 0; }
+  .story.upright:nth-of-type(n) .story-text { justify-self: start; }
+  .story.upright .picture { width: 62vw; margin: 10px auto 0; }
+  .case .story.words h3 { font-size: var(--fs-section-tall); }
+  .story.words:has(.gate) { grid-template-columns: minmax(0, 1fr); }
+  .chose li { grid-template-columns: minmax(0, 1fr); padding: 24px 0 36px; }
+  .proof { display: block; }
+  .limits, .proof:has(.upright) .limits { display: block; margin-top: 9svh; }
+  .limits ul { columns: 1; margin-top: 18px; }
+  .checked li { padding-left: 46px; }
+  .proof .picture { margin-top: 8svh; }
+  .proof .picture.upright { width: 62vw; margin-inline: auto; }
+  .next { display: block; }
+  .next span { display: block; }
+  .next-name { padding: 8px 0 30px; font-size: var(--fs-project-tall); }
+  .next-cover { height: 34svh; }
+  .next-cover.upright { width: 58vw; }
+}
+
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  .case .opening { min-height: 0; padding-top: 92px; align-items: start; }
+  .board { --w: min(100vw - 2 * var(--pad), 860px); }
+  .opening .dock p { position: absolute; }
+  .opening .dock { justify-content: flex-end; }
+  [data-project=winter-arc] .opening { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: 'name side' 'pitch side' 'links side' 'facts side'; column-gap: 12vw; }
+  [data-project=winter-arc] :is(.op-pitch, .op-facts) { margin-right: 0; }
+  .op-cover { display: none; }
+  [data-project=gategard] .opening { --gw: min(74vw, 860px); grid-template-columns: 1fr; grid-template-areas: 'name' 'pitch' 'side' 'facts'; padding-left: var(--pad); }
+  [data-project=gategard] .op-pitch { justify-self: start; }
+  [data-project=gategard] .op-side { margin-left: auto; }
+  [data-project=medread] .opening { grid-template-columns: 1fr 300px; grid-template-areas: 'name side' 'pitch side' 'facts side' 'links side'; padding-left: var(--pad); }
+  [data-project=medread] .opening h1 { margin-left: 0; }
+  .opening .pass, [data-project=medread] .opening #bar { display: none; }
+  .opening .med-phone { display: block; width: 300px; margin: 0; }
+  .opening #bar-medp { display: flex; }
+}

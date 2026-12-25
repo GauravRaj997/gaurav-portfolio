@@ -3,44 +3,39 @@ import { getImage, Image } from 'astro:assets';
 import map from '../../assets/shots/winter-arc/90-day-map.webp';
 import poster from '../../assets/shots/winter-arc/focus-set-logger.webp';
 import rest from '../../assets/shots/winter-arc/rest-timer.webp';
-import timeline from '../../assets/shots/winter-arc/day-timeline.webp';
 import today from '../../assets/shots/winter-arc/today-dashboard.webp';
 import Btn from './Btn.astro';
+import DayForm from './DayForm.astro';
+import Screen from './Screen.astro';
+import Xbar from './Xbar.astro';
+interface Props { pitch: string }
+const { pitch } = Astro.props;
 const side = { widths: [320, 480, 640], sizes: '(max-width: 899px) and (max-aspect-ratio: 1/1) 44vw, 17vw', loading: 'lazy' as const };
 const first = await getImage({ src: poster, width: 640 });
 ---
 <article class="bay arc" id="winter-arc" aria-labelledby="arc-h">
   <div class="arc-head">
     <h2 id="arc-h">Winter Arc</h2>
-    <p class="lead">A 90-day home training app that works offline. It suggests progression and never forces it.</p>
+    <p class="lead">{pitch}</p>
   </div>
   <div class="row">
     <div class="row-turn">
       <div class="phone"><div class="shot"><Image src={map} {...side} alt="Map of ninety days with completed days filled in" /></div></div>
       <div class="phone"><div class="shot"><Image src={today} {...side} alt="Today screen showing day 38 of 90 and the next task" /></div></div>
-      <div class="phone mid" data-bar="#bar-arc"><div class="bed"><div class="lid" data-grab><Image src={timeline} widths={[480, 640, 828]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 78vw, 25vw" loading="lazy" alt="Full day schedule with four of eleven tasks done" draggable="false" /></div></div>
+      <div class="phone mid" data-screen="winter-arc" data-bar="#bar-arc"><Screen of="winter-arc" />
         <Btn look="lift needs-js">Lift the screen</Btn>
       </div>
       <div class="phone"><div class="shot"><video src="/shots/winter-arc-log-set.mp4" poster={first.src} width="780" height="1688" muted loop playsinline preload="none" aria-label="Logging a set, resting, and moving to the next set"></video></div></div>
       <div class="phone"><div class="shot"><Image src={rest} {...side} alt="Rest timer counting down from ninety seconds" /></div></div>
     </div>
   </div>
-  <div class="xbar dock needs-js" id="bar-arc" role="group" aria-label="Winter Arc with its screen lifted"><p data-for="0" class="vh">Four times you set decide the whole day. Every other time is worked out from one of them.</p><Btn look="solid shut">Put the screen back</Btn></div>
+  <Xbar of="winter-arc" id="bar-arc" />
   <div class="arc-foot">
     <div class="arc-text">
-      <p>The plan, schedule and progression logic is pure TypeScript with no React or storage imports, covered by 14 tests. Everything stays on the device.</p>
+      <p>You set four times and the rest of the day follows. The rules know nothing about the screens, so all 14 tests run in under a second.</p>
       <p class="built">React Native, Expo, TypeScript. Shown with sample data.</p>
       <p class="acts"><Btn look="solid" href="/work/winter-arc">Read the case study</Btn><Btn href="https://github.com/GauravRaj997/winter-arc">View the source</Btn><Btn look="quiet needs-js" data-video=".arc video">Pause video</Btn></p>
     </div>
-    <form class="day needs-js" aria-labelledby="day-h">
-      <h3 id="day-h">Four times set the whole day. Move one.</h3>
-      <div class="day-in">
-        <label>Wake <input type="time" name="wakeTime" value="05:15" required /></label>
-        <label>Leave home <input type="time" name="leaveHomeTime" value="08:30" required /></label>
-        <label>Back home <input type="time" name="returnHomeTime" value="20:30" required /></label>
-        <label>Sleep <input type="time" name="bedTime" value="22:30" required /></label>
-      </div>
-      <ol class="day-out"></ol>
-    </form>
+    <DayForm title="Four times set the whole day. Move one." />
   </div>
 </article>

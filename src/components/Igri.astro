@@ -1,20 +1,21 @@
 ---
-import { getImage, Image } from 'astro:assets';
-import board from '~/assets/cuts/igri-leaderboard.webp';
-import boardPhone from '~/assets/cuts/igri-leaderboard-phone.webp';
+import { Image } from 'astro:assets';
 import log from '~/assets/cuts/igri-log.webp';
 import results from '~/assets/cuts/igri-results.webp';
 import Btn from './Btn.astro';
-const phone = await getImage({ src: boardPhone, quality: 88 });
+import Screen from './Screen.astro';
+import Xbar from './Xbar.astro';
+interface Props { pitch: string }
+const { pitch } = Astro.props;
 ---
 <article class="bay igri" id="igri" aria-labelledby="igri-h">
   <div class="igri-copy">
     <div>
       <h2 id="igri-h">IGRI Season 2</h2>
-      <p class="lead">Tournament platform for an Indian GTA V invitational. Teams register, organisers run matches, and the leaderboard is calculated from results.</p>
+      <p class="lead">{pitch}</p>
     </div>
     <div class="igri-more">
-      <p>The rules live in the database, so two simultaneous registrations cannot both slip through. Results save as one transaction, and triggers record every admin change.</p>
+      <p>Two people can try to register the same team at the same moment. The database refuses the second copy, and that person is told what happened.</p>
       <p class="built">Next.js, Supabase, PostgreSQL. Shown with sample teams.</p>
       <p class="acts"><Btn look="solid" href="/work/igri">Read the case study</Btn><Btn href="https://igri-five.vercel.app">Open the live site</Btn></p>
     </div>
@@ -24,16 +25,12 @@ const phone = await getImage({ src: boardPhone, quality: 88 });
     <div class="deck"><div class="deck-turn">
       <figure class="plate p-log"><button class="fwd" type="button" aria-pressed="false" aria-label="Bring the activity log forward"><span class="shot"><Image src={log} widths={[820, 1640]} sizes="(max-width: 899px) 84vw, 43vw" loading="lazy" alt="Admin activity log listing who changed which result and when" /></span></button><figcaption>The record</figcaption></figure>
       <figure class="plate p-results"><button class="fwd" type="button" aria-pressed="false" aria-label="Bring the results form forward"><span class="shot"><Image src={results} widths={[820, 1640]} sizes="(max-width: 899px) 84vw, 37vw" loading="lazy" alt="Admin form where an organiser enters placement and kills for each team" /></span></button><figcaption>The control room</figcaption></figure>
-      <figure class="plate p-board">
-        <div class="bed"><div class="lid" data-grab><picture><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={phone.src} width="780" height="1150" /><Image src={board} quality={88} loading="lazy" alt="Public leaderboard with four sample teams ranked by points" draggable="false" /></picture></div></div>
+      <figure class="plate p-board" data-screen="igri">
+        <Screen of="igri" />
         <figcaption>The front</figcaption>
         <Btn look="lift needs-js">Lift the screen</Btn>
       </figure>
     </div></div>
-    <div class="xbar needs-js" role="group" aria-label="IGRI with its screen lifted">
-      <p data-for="0"><b>Logic.</b> IGRI's own scoring rule, running here on sample data. Change a result and lower the screen to see it.</p>
-      <p data-for="1" hidden><b>Data.</b> Results go in once. The database works out the table and decides who may write to it.</p>
-      <div class="acts"><Btn data-plate="0">Logic</Btn><Btn data-plate="1">Data</Btn><Btn look="solid shut">Put the screen back</Btn></div>
-    </div>
+    <Xbar of="igri" look="" />
   </div></div>
 </article>

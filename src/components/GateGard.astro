@@ -1,30 +1,26 @@
 ---
-import { getImage, Image } from 'astro:assets';
-import scene from '~/assets/cuts/gategard-gate.webp';
-import scenePhone from '~/assets/cuts/gategard-gate-phone.webp';
 import Btn from './Btn.astro';
-const phone = await getImage({ src: scenePhone, quality: 84 });
+import Screen from './Screen.astro';
+import Xbar from './Xbar.astro';
+interface Props { pitch: string }
+const { pitch } = Astro.props;
 ---
 <article class="bay guard" id="gategard" aria-labelledby="guard-h">
   <h2 id="guard-h">GateGard</h2>
   <div class="guard-text">
-    <p class="lead">Software that watches a gate through a camera and decides who or what may come in, using rules you set.</p>
+    <p class="lead">{pitch}</p>
     <p>When it is not sure, it says so instead of guessing. When two rules tie, the answer is no. Every decision is saved with its reason.</p>
     <p class="built">Python, FastAPI, YOLO, React. The picture is a drawn test scene with simulated detections, and the door is simulated too. The source is private.</p>
     <p class="acts"><Btn look="solid" href="/work/gategard">Read the case study</Btn></p>
   </div>
   <div class="guard-side">
-    <div class="guard-gate" data-bar="#bar-guard">
+    <div class="guard-gate" data-screen="gategard" data-bar="#bar-guard">
       <div class="housing" aria-hidden="true"></div>
-      <div class="bed"><div class="lid" data-grab><picture><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={phone.src} width="620" height="885" /><Image src={scene} widths={[960, 1574]} sizes="64vw" quality={84} loading="lazy" alt="GateGard's camera picture, a drawn gate with three marked zones. The bicycle on the walkway is boxed in red and marked denied." draggable="false" /></picture></div></div>
+      <Screen of="gategard" />
       <div class="shutter" aria-hidden="true"><b></b></div>
       <div class="spill" aria-hidden="true"></div>
       <Btn look="lift needs-js">Lift the screen</Btn>
     </div>
-    <div class="xbar dock needs-js" id="bar-guard" role="group" aria-label="GateGard with its screen lifted">
-      <p data-for="0"><b>Logic.</b> GateGard's own rules, running here. Move the bicycle or make the camera less sure.</p>
-      <p data-for="1" hidden><b>Data.</b> The camera, its zones and a log of every decision.</p>
-      <div class="acts"><Btn data-plate="0">Logic</Btn><Btn data-plate="1">Data</Btn><Btn look="solid shut">Put the screen back</Btn></div>
-    </div>
+    <Xbar of="gategard" id="bar-guard" />
   </div>
 </article>

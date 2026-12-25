@@ -1,8 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
 import hook from '../../assets/shots/gitflare/buzzword-warning.webp';
-import { EMAIL, GITHUB, LINKEDIN } from '~/site';
 import Btn from './Btn.astro';
+import Slots from './Slots.astro';
 const poster = await getImage({ src: hook, width: 1280, quality: 78 });
 ---
 <section class="building" id="building" data-nav="work" aria-labelledby="building-h">
@@ -21,7 +21,7 @@ const poster = await getImage({ src: hook, width: 1280, quality: 78 });
       <svg class="toolpath" viewBox="0 0 520 330" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M28 14H492L506 28V302L492 316H28L14 302V28ZM44 44H476V286H44ZM74 74H446V256H74ZM104 104H416V226H104ZM134 134H386V196H134Z" /></svg>
       <div class="job-text">
         <h3>QA Sentinel</h3>
-        <p>Foundations for an independent QA auditor: the record formats, the store and the test apps it will be measured on.</p>
+        <p>The groundwork for a tool that checks other software: how it will record what it saw, and test apps with known faults to try it on.</p>
         <p class="built">In progress. TypeScript, SQLite.</p>
         <p class="acts"><Btn href="https://github.com/GauravRaj997/qa-sentinel">View the source</Btn></p>
       </div>
@@ -41,10 +41,6 @@ const poster = await getImage({ src: hook, width: 1280, quality: 78 });
   <section class="contact" id="contact" data-nav="contact" aria-labelledby="contact-h">
     <h2 id="contact-h">Tell me what you need built.</h2>
     <p class="acts"><Btn look="solid" href="/contact">Write to Gaurav</Btn></p>
-    <ul class="slots">
-      <li class="mail"><a href={`mailto:${EMAIL}`}><span>Email</span><b>{EMAIL.split('@')[0]}<wbr />@gmail.com</b></a></li>
-      <li><a href={GITHUB} target="_blank" rel="noopener"><span>GitHub</span><b>GauravRaj997</b></a></li>
-      <li><a href={LINKEDIN} target="_blank" rel="noopener"><span>LinkedIn</span><b>gauravraj-gurjar</b></a></li>
-    </ul>
+    <Slots />
   </section>
 </div>

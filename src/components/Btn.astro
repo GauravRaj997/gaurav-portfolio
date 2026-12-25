@@ -6,5 +6,5 @@ const { look = '', ...rest } = Astro.props;
 const outside = rest.href?.startsWith('https://') ? { target: '_blank', rel: 'noopener' } : {};
 ---
 {rest.href === undefined
-  ? <button class:list={['btn', look]} type="button" {...(rest as HTMLAttributes<'button'>)}><span class="face"><slot /></span></button>
+  ? <button class:list={['btn', look]} {...{ type: 'button', ...rest } as HTMLAttributes<'button'>}><span class="face"><slot /></span></button>
   : <a class:list={['btn', look]} {...outside} {...(rest as HTMLAttributes<'a'>)}><span class="face"><slot /></span></a>}

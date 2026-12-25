@@ -1,0 +1,18 @@
+---
+import Btn from './Btn.astro';
+/** The controls of an open X-ray, and what the exposed plate shows. One sentence per plate. */
+const BARS = {
+  igri: { name: 'IGRI', plates: ["IGRI's own scoring rule, running here on sample data. Change a result and lower the screen to see it.", 'Results go in once. The database works out the table and decides who may write to it.'] },
+  'winter-arc': { name: 'Winter Arc', plates: ['Four times you set decide the whole day. Every other time is worked out from one of them.'] },
+  gategard: { name: 'GateGard', plates: ["GateGard's own rules, running here. Move the bicycle or make the camera less sure.", 'The camera, its zones and a log of every decision.'] },
+  medread: { name: 'MedRead', plates: ['The page only takes the photo in. A queue, a separate worker and a 75% gate do the rest.'] },
+  'medread-phone': { name: 'MedRead on a phone', plates: ['The page only takes the photo in. A queue, a separate worker and a 75% gate do the rest.'] },
+} as const;
+interface Props { of: keyof typeof BARS; id?: string; look?: string }
+const { of, id, look = 'dock' } = Astro.props;
+const { name, plates } = BARS[of], NAMES = ['Logic', 'Data'], quiet = of === 'winter-arc' || of === 'medread-phone'; // a phone's bar has room for its button only
+---
+<div class:list={['xbar needs-js', look]} id={id} role="group" aria-label={`${name} with its screen lifted`}>
+  {plates.map((text, i) => <p data-for={i} class={quiet ? 'vh' : undefined} hidden={i > 0}><b>{NAMES[i]}.</b> {text}</p>)}
+  <div class="acts">{plates.length > 1 && plates.map((_, i) => <Btn data-plate={i}>{NAMES[i]}</Btn>)}<Btn look="solid shut">Put the screen back</Btn></div>
+</div>

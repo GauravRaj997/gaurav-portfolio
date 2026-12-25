@@ -1,47 +1,32 @@
 ---
-import { Image } from 'astro:assets';
-import dark from '../../assets/shots/medread/home-dark.webp';
-import light from '../../assets/shots/medread/home-light.webp';
-import phone from '../../assets/shots/medread/mobile-upload.webp';
 import Btn from './Btn.astro';
-const wide = { widths: [800, 1200, 1800], sizes: '(max-width: 899px) and (max-aspect-ratio: 1/1) 175vw, 70vw', loading: 'lazy' as const };
+import ReviewGate from './ReviewGate.astro';
+import Screen from './Screen.astro';
+import Xbar from './Xbar.astro';
+interface Props { pitch: string }
+const { pitch } = Astro.props;
 ---
 <article class="bay med" id="medread" aria-labelledby="med-h">
   <div class="med-text">
     <h2 id="med-h">MedRead</h2>
-    <p class="lead">Turns a photographed prescription into a typed copy, and sends unclear ones to a person.</p>
+    <p class="lead">{pitch}</p>
   </div>
-  <div class="pass" data-bar="#bar-pass">
-    <div class="bed"><div class="lid">
-      <div class="pass-turn">
-        <div class="pass-plate before"><Image src={dark} {...wide} alt="MedRead home page and upload form in its dark theme" /></div>
-        <div class="pass-plate after"><Image src={light} {...wide} alt="The same page in its light theme" /></div>
-        <div class="pass-bar" aria-hidden="true"><b><i></i></b></div>
-      </div>
-      <label class="vh" for="pass">Move the light across the MedRead screen</label>
-      <input class="needs-js" id="pass" type="range" min="0" max="100" value="58" />
-    </div></div>
+  <div class="pass" data-screen="medread" data-bar="#bar-pass">
+    <Screen of="medread" />
     <Btn look="lift needs-js">Lift the screen</Btn>
   </div>
-  <div class="xbar dock needs-js" id="bar-pass" role="group" aria-label="MedRead with its screen lifted"><p data-for="0"><b>Logic.</b> The page only takes the photo in. A queue, a separate worker and a 75% gate do the rest.</p><Btn look="solid shut">Put the screen back</Btn></div>
+  <Xbar of="medread" id="bar-pass" />
   <div class="phone med-phone" data-bar="#bar-medp">
-    <div class="bed"><div class="lid"><Image src={phone} widths={[320, 640, 828]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 84vw, 18vw" loading="lazy" alt="MedRead upload form on a phone" draggable="false" /></div></div>
+    <Screen of="medread-phone" />
     <Btn look="lift needs-js">Lift the screen</Btn>
   </div>
-  <div class="xbar dock needs-js" id="bar-medp" role="group" aria-label="MedRead on a phone with its screen lifted"><p data-for="0" class="vh">The page only takes the photo in. A queue, a separate worker and a 75% gate do the rest.</p><Btn look="solid shut">Put the screen back</Btn></div>
+  <Xbar of="medread-phone" id="bar-medp" />
   <div class="med-foot">
     <div class="med-copy">
-      <p>The public app, the private admin and the worker are separate programs. A reading under 75% confidence is never completed without review.</p>
+      <p>Reading a photo takes longer than a page should wait, so a separate program does it in the background. Below 75 percent confidence, nothing is finished until a person has looked.</p>
       <p class="built">Next.js, BullMQ, Redis, PostgreSQL, Google Vision.</p>
       <p class="acts"><Btn look="solid" href="/work/medread">Read the case study</Btn><Btn href="https://github.com/GauravRaj997/medread">View the source</Btn></p>
     </div>
-    <form class="gate needs-js" aria-labelledby="gate-h">
-      <h3 id="gate-h">Try the review gate</h3>
-      <p class="gate-text">Sample Clinic, Dr Example. Rx Tab Paracetamol, twice a day after food</p>
-      <label for="conf">Reading confidence <output id="conf-out" for="conf">82%</output></label>
-      <input id="conf" type="range" min="50" max="99" value="82" />
-      <p class="verdict" role="status"></p>
-      <p class="built">MedRead's own rule, running here on made-up text.</p>
-    </form>
+    <ReviewGate />
   </div>
 </article>

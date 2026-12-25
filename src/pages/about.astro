@@ -1,0 +1,72 @@
+---
+// How he works, each claim beside the screen that shows it. Confirmed facts only: see Brain.md.
+import '~/styles/about.css';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import limits from '~/assets/cuts/look-limits.webp';
+import log from '~/assets/cuts/look-log.webp';
+import nextSet from '~/assets/cuts/look-next.webp';
+import unsure from '~/assets/cuts/look-unsure.webp';
+import data from '~/assets/stills/plate-data.webp';
+import delivery from '~/assets/stills/plate-delivery.webp';
+import face from '~/assets/stills/plate-interface.webp';
+import logic from '~/assets/stills/plate-logic.webp';
+import Btn from '~/components/Btn.astro';
+import Base from '~/layouts/Base.astro';
+import { GITHUB, NAME, PERSON } from '~/site';
+
+const HABITS = [
+  { title: 'If the software is not sure, it says so.', text: 'GateGard never acts on a weak reading. Under 50 percent it records low confidence, and that answer can never open the door. MedRead sends anything under 75 percent to a person.', link: ['GateGard', '/work/gategard'], src: unsure, alt: "GateGard's event log. A person seen with 41 percent confidence is marked low confidence, because it is below the threshold of 0.50.", caption: "GateGard's event log. Simulated detections." },
+  { title: 'The database has the last word.', text: 'In IGRI two teams cannot hold the same place, even if a screen forgets to check. The database refuses it, and it writes down who changed what.', link: ['IGRI', '/work/igri'], src: log, alt: "IGRI's activity log, with results deleted and added again as one correction", caption: "IGRI's activity log. Sample data." },
+  { title: 'Rules stay out of the screens.', text: "Winter Arc's plan and schedule know nothing about the interface. That is why its 14 tests run in under a second, and why a new screen cannot break the plan.", link: ['Winter Arc', '/work/winter-arc'], src: nextSet, alt: 'A workout in Winter Arc. Last time 10, 10 and 10 repetitions, try 11, 10 and 11.', caption: 'A workout in Winter Arc. Demo data.' },
+  { title: 'I write down what it does not do.', text: 'MedRead calls itself a reading aid on its own page. Every project here ends with its limits, and GateGard lists the two tests that failed next to the 222 that passed.', link: ['MedRead', '/work/medread'], src: limits, alt: "MedRead's own notice: a reading aid, never a clinical decision", caption: "MedRead's own page." },
+] as const;
+const PLATES = [['Interface', face], ['Logic', logic], ['Data', data], ['Delivery', delivery]] as const;
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+/** Every tool in the projects' own lists, the most used first. */
+const tools = [...new Set(work.flatMap((p) => p.data.stack))].map((tool) => ({ tool, used: work.map((p) => p.data.stack.includes(tool)) }))
+  .sort((a, b) => b.used.filter(Boolean).length - a.used.filter(Boolean).length);
+---
+<Base title={`About ${NAME}`} description="Software engineer, full stack. How I work, with the screens that show it." facts={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: PERSON }}>
+  <section class="who" aria-labelledby="who-h">
+    <h1 id="who-h">I build all four plates.</h1>
+    <div class="who-text">
+      <p class="lead">I am {NAME}, a software engineer, full stack.</p>
+      <p>The G on this site comes apart into interface, logic, data and delivery. In each of the four projects here I built every one of them myself. Where I used someone else's work, like the models GateGard sees with, the project page says so.</p>
+    </div>
+    <ul class="tower" aria-label="The four plates">
+      {PLATES.map(([name, src]) => <li><Image src={src} widths={[420, 800, 1220]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 70vw, 36vw" loading="eager" alt="" /><span>{name}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="habits" aria-labelledby="habits-h">
+    <h2 id="habits-h">How I work, and where you can see it</h2>
+    {HABITS.map(({ title, text, link: [name, href], src, alt, caption }) => <article class="habit">
+      <h3>{title}</h3>
+      <div class="habit-text"><p>{text}</p><p><a href={href}>Read about {name}</a></p></div>
+      <figure><div class="loupe"><Image src={src} widths={[480, 800, 1296]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 92vw, 46vw" loading="lazy" alt={alt} /></div><figcaption>{caption}</figcaption></figure>
+    </article>)}
+  </section>
+
+  <section class="parts" aria-labelledby="parts-h">
+    <div class="parts-text">
+      <h2 id="parts-h">What it is made with</h2>
+      <p>Every tool in the four projects. A copper mark means the project uses it.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col"><span class="vh">Tool</span></th>{work.map((p) => <th scope="col"><a href={`/work/${p.id}`}>{p.data.name}</a></th>)}</tr></thead>
+      <tbody>{tools.map(({ tool, used }) => <tr><th scope="row">{tool}</th>{used.map((yes) => <td>{yes && <span class="mark-on"><span class="vh">Used</span></span>}</td>)}</tr>)}</tbody>
+    </table>
+  </section>
+
+  <section class="plaque light" aria-labelledby="plaque-h">
+    <h2 id="plaque-h" class="vh">Background</h2>
+    <dl>
+      <div><dt>Degree</dt><dd>MCA, IGNOU, Delhi <span>Master of Computer Applications, Indira Gandhi National Open University, Delhi</span></dd></div>
+      <div><dt>Code</dt><dd><a href={GITHUB} target="_blank" rel="noopener">On GitHub since 2023</a></dd></div>
+    </dl>
+    <p class="acts"><Btn look="solid" href="/contact">Write to Gaurav</Btn><Btn href="/#work">See the work</Btn></p>
+  </section>
+</Base>
+<script>import '~/motion/about';</script>

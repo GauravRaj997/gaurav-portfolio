@@ -1,4 +1,4 @@
-import { bring, DESKTOP, expect, open, PHONE, test, top, violations } from './page';
+import { bring, DESKTOP, expect, open, PHONE, tab, test, top, violations } from './page';
 
 test.describe('desktop', () => {
   test.use(DESKTOP);
@@ -97,16 +97,7 @@ test.describe('desktop', () => {
     test.setTimeout(90_000);
     await open(page);
     const lost: string[] = [];
-    for (let i = 0; i < 70; i++) {
-      await page.keyboard.press('Tab'); await page.waitForTimeout(140);
-      const bad = await page.evaluate(() => {
-        const e = document.activeElement;
-        if (!e || e === document.body) return null;
-        const r = e.getBoundingClientRect(), x = Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), y = Math.min(innerHeight - 2, Math.max(1, r.top + r.height / 2)), hit = document.elementFromPoint(x, y);
-        return r.bottom > 0 && r.top < innerHeight && hit && (e.contains(hit) || hit.contains(e)) ? null : `${e.tagName} ${e.textContent?.trim().slice(0, 40) ?? ''} ${Math.round(r.top)}`;
-      });
-      if (bad) lost.push(bad);
-    }
+    for (let i = 0; i < 70; i++) { const bad = await tab(page); if (bad) lost.push(bad); }
     expect(lost).toEqual([]);
   });
 });

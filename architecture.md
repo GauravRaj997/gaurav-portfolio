@@ -49,12 +49,13 @@ src/
   lib/contact.ts          zod schema shared by form and endpoint
   lib/send-contact.ts     the endpoint's steps, with fetch and settings passed in so tests never send anything
   mechanisms/             rules ported from the projects, each naming its source file and commit
-  motion/                 setup (GSAP, Lenis, reduced motion), one module per scene
+  motion/                 setup (GSAP, Lenis, reduced motion), one entry per page (home, case, about, contact, lost), one module per scene;
+                          products.ts has the X-rays and live rules both kinds of page use
   object/                 three.js scene, plates, lighting; exports mount, setSpread, destroy
-  components/             Header, Menu, Button, Bay, Structure, ContactForm, Footer
+  components/             one per section or control; Screen and Xbar are shared by the homepage and the case studies
   styles/                 tokens.css, then one sheet per part of the page
-  pages/                  index, work/[slug], about, contact, 404, api/contact.ts
-public/early.js           sets the mode before first paint; a file, because the policy allows no inline scripts
+  pages/                  index, work/[slug], about, contact, 404, robots.txt, api/contact.ts
+public/early.js           sets the mode before first paint and names the screen that travels between pages; a file, because the policy allows no inline scripts
 scripts/render-stills.ts  renders the object's fallback images
 scripts/cut-shots.ts      crops the screenshots the X-rays are drawn over
 tests/
@@ -74,7 +75,7 @@ tests/
 ## Fonts
 
 The Fontshare fonts in directions A and B may be self-hosted, but their files may not be redistributed through a repository, and may not be
-subset. Choose one before building:
+subset. **Option 3 is in use** until Gaurav says whether the repository will be public:
 
 1. **Private repository**, fonts self-hosted. Simplest. *Recommended.*
 2. **Public repository**, fonts fetched at build time from a private store.
@@ -137,7 +138,7 @@ data containing only confirmed facts.
 |---|---|
 | Unit | ported rules against the original projects' expected values, contact schema |
 | Integration | endpoint with email mocked: valid, invalid, honeypot, failed visitor check, provider failure, missing configuration |
-| End to end | navigation, menu, signature interaction by pointer, touch and keyboard, structure view, form states, 404, back and forward, reload mid-page, no WebGL, no JavaScript, reduced motion |
+| End to end | On two builds, without and with Cloudflare's published test key. Navigation, menu, signature interaction by pointer, touch and keyboard, structure view, form states, 404, back and forward, reload mid-page, no WebGL, no JavaScript, reduced motion |
 | Visual | screenshots of every section at seven widths and several scroll depths, looked at by someone who did not build it |
 | Accessibility | axe on every route, plus manual keyboard and screen-reader passes |
 | Performance | Lighthouse on the production build; frame times while scrolling; one real Android phone and one iPhone |

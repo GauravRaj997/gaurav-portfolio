@@ -1,6 +1,6 @@
 # Design system
 
-Status: V2, approved 2026-12-25. Describes the site in `src/`, plus the changes marked **to do**. Values live in `src/styles/tokens.css` and
+Status: V2, approved 2026-12-25. Describes the site in `src/`. Values live in `src/styles/tokens.css` and
 `src/motion/tokens.ts`. Shades of a material are named by lightness there, such as `--stone-33` or `--copper-65`.
 
 Source: a precision workshop. Objects made of plates, lit by one moving light.
@@ -74,8 +74,8 @@ the chapter into place. It ends with "Change a result yourself", which opens the
 | Header rail | a notch slides to the current section |
 | Project screens | stacked, separated, settled, lifted (X-ray open) |
 | Range control | milled thumb, visible value, arrow keys |
-| Field (**to do**) | rest, focus, invalid (message below, linked), disabled while sending |
-| Contact form (**to do**) | idle, invalid, sending, sent, failed |
+| Field | a slot milled into the enamel: rest, focus, invalid (message below, linked), read-only while sending |
+| Contact form | idle, invalid, sending, sent, failed. Without a Turnstile key at build time the plate holds the email address instead |
 | Mobile menu | plates dealt in from the right; Escape closes; focus returns |
 
 Focus: 2px copper on dark, ink on ivory, 4px offset. Touch targets at least 44px.
@@ -111,12 +111,25 @@ Focus: 2px copper on dark, ink on ivory, 4px offset. Touch targets at least 44px
 | MedRead | the light passes over the page, turning it from dark to light | by scroll or slider |
 | Hover on a screen | the image grows 3.5% | |
 | Mobile menu | plates swing in, 750 ms | 65 ms |
-| Page transition (**to do**) | the chosen project's screen seats itself as the case-study header; 500–700 ms, shared-element view transition | |
-| Contact form (**to do**) | invalid: the field's edge lights copper and the message wipes in; sending: the light runs along the button; sent: the plate seats; failed: it lifts back with the reason | |
+| Page transition | the chosen project's screen seats itself as the case-study header; 600 ms, shared-element view transition | |
+| Case study | the closed stack is dealt downwards and each plate brings its text; pictures are cut in by the light; each decision's line is ruled before its cost is entered; checks are ticked as they are reached; limits do not move | lines 90 ms |
+| About | a loupe opens over each screen while the picture settles to its size; marks are pressed into the parts list | marks 60 ms |
+| 404 | the copper plate slips out of the stack; reaching for the homepage link puts it back | |
+| Contact form | invalid: the field's edge lights copper and the message wipes in; sending: the light runs along the button; sent: the plate seats; failed: it lifts back with the reason | |
 
 **Phones:** the same scenes, stacked vertically, with shorter scroll distances, a simplified object and no smooth-scroll library.
 **Reduced motion:** the finished frame of every scene, no pinning, no scrubbing, the object as a still. `?still` forces it for testing.
 **Limits:** two pinned chapters at most. Only `transform`, `opacity` and `clip-path` are tied to scroll. Native scrolling is never overridden. Canvas and video stop off screen.
+
+## Case studies
+
+One template, `src/pages/work/[slug].astro`. The words come from the project's YAML file. A table in the template gives each project its materials
+and one place for every picture; the build fails if a picture has none. Two sections on the same ground are one room, with no edge between them.
+
+- **Challenges** are told beside the screen they are about. One without a picture is set large.
+- **Decisions** are a ledger: the choice, the reason, and what it costs. The cost is the last part of the text from "The cost is".
+- **Outcome** is a list of checks. A line that says something has *not been* checked gets an empty box, never a tick.
+- **Limits** come last, small and still.
 
 ## The X-ray
 

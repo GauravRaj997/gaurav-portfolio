@@ -1,4 +1,3 @@
-.ivory :focus-visible, .arc :focus-visible { outline-color: var(--ink); }
 .arc { background: linear-gradient(165deg, var(--stone-96), var(--stone-89) 60%, var(--stone-86)); color: var(--ink); padding: 16svh 0 14svh; overflow: clip; z-index: 2; clip-path: polygon(0 0, calc(100% - 72px) 0, 100% 72px, 100% 100%, 72px 100%, 0 calc(100% - 72px)); }
 .arc-head { padding: 0 var(--pad); display: flex; justify-content: space-between; align-items: end; gap: 6vw; }
 .arc h2 { font-size: var(--fs-project-full); line-height: .8; white-space: nowrap; }

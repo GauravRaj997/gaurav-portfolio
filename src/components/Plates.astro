@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import data from '~/assets/stills/plate-data.webp';
+import delivery from '~/assets/stills/plate-delivery.webp';
+import face from '~/assets/stills/plate-interface.webp';
+import logic from '~/assets/stills/plate-logic.webp';
+/** The monogram's four plates, taken apart, with what each one is in this project. */
+interface Props { texts: { interface: string; logic: string; data: string; delivery: string } }
+const { texts } = Astro.props;
+const PLATES = [['Interface', face, texts.interface], ['Logic', logic, texts.logic], ['Data', data, texts.data], ['Delivery', delivery, texts.delivery]] as const;
+---
+<ol class="stack">
+  {PLATES.map(([name, picture, text]) => <li>
+    <Image class="stack-plate" src={picture} widths={[420, 800, 1220]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 46vw, 40vw" loading="lazy" alt="" />
+    <div class="stack-text"><h3>{name}</h3><p>{text}</p></div>
+  </li>)}
+</ol>

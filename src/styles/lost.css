@@ -1,0 +1,32 @@
+/* 404. The copper plate has slipped out of the stack. Reaching for the way home puts it back. */
+.lost { min-height: 100svh; display: grid; grid-template-columns: 1fr 1.05fr; gap: 6svh 4vw; align-items: center; padding: calc(82px + 4svh) var(--pad) 12svh; background: radial-gradient(60vw 70svh at 74% 50%, var(--stone-38), var(--stone-26) 55%, var(--carbon)); overflow: clip; }
+.lost h1 { font-size: var(--fs-section); max-width: 6em; }
+.lost .lead { margin-top: 24px; color: var(--stone-86); max-width: 25em; }
+.lost .acts { margin-top: 32px; }
+.lost nav { margin-top: 7svh; }
+.lost h2 { font: 500 var(--fs-note)/1.4 var(--text); letter-spacing: 0; color: var(--ash); }
+.lost ul { display: flex; flex-wrap: wrap; gap: 0 30px; }
+.lost li a { display: inline-flex; align-items: center; min-height: 48px; font: 500 var(--fs-large)/1.2 var(--display); text-underline-offset: 6px; text-decoration-thickness: 1px; text-decoration-color: var(--stone-58); }
+.broken { --p: min(42vw, 66svh); position: relative; width: var(--p); aspect-ratio: 1220 / 1420; justify-self: center; }
+.broken img { position: absolute; left: 0; top: 0; width: 100%; height: auto; transition: transform var(--t-reveal) var(--out); }
+.broken .face { z-index: 4; }
+.broken .gone { z-index: 3; transform: translate(58%, 62%) rotate(24deg); }
+.broken .data { z-index: 2; transform: translateY(38%); }
+.broken .base { z-index: 1; transform: translateY(56%); }
+.lost:has(.home:is(:hover, :focus-visible)) .gone { transform: translateY(18%); }
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.still) .broken .gone { animation: slip var(--t-reveal) var(--in-out) .5s backwards; }
+}
+@keyframes slip { from { transform: translateY(18%); } }
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .lost { grid-template-columns: minmax(0, 1fr); padding: 112px var(--pad) 10svh; }
+  .lost h1 { font-size: var(--fs-project-tall); }
+  .broken { --p: min(70vw, 420px); justify-self: start; }
+  .broken .gone { transform: translate(34%, 74%) rotate(24deg); }
+}
+
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  .lost { padding-top: 92px; }
+  .broken { --p: min(34vw, 60svh); }
+}

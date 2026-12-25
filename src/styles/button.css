@@ -27,9 +27,10 @@
 .btn.lift:active { cursor: grabbing; }
 .lifting .btn.lift { opacity: 0 !important; }
 .open .btn.lift { visibility: hidden; transition: opacity var(--t-response), visibility 0s var(--t-response); }
-.arc .btn:not(.solid, .lift), .ivory .btn:not(.solid) { --face: var(--stone-83); --lip: var(--stone-99); --txt: var(--ink); }
-.arc .btn.solid, .ivory .btn.solid { --face: var(--ink); --lip: var(--stone-41); --txt: var(--ivory); }
-.arc .btn.quiet { --face: transparent; --lip: transparent; --txt: var(--ink-2); }
+:is(.ivory, .arc, .light) :focus-visible { outline-color: var(--ink); }
+:is(.arc, .ivory, .light) .btn:not(.solid, .lift) { --face: var(--stone-83); --lip: var(--stone-99); --txt: var(--ink); }
+:is(.arc, .ivory, .light) .btn.solid { --face: var(--ink); --lip: var(--stone-41); --txt: var(--ivory); }
+:is(.arc, .light) .btn.quiet { --face: transparent; --lip: transparent; --txt: var(--ink-2); }
 .btn-menu { display: none; }
 
 @media (max-width: 899px) {

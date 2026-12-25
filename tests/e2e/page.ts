@@ -9,7 +9,8 @@ export const test = base.extend<{ clean: undefined }>({
   clean: [async ({ page }, use) => {
     const wrong: string[] = [];
     page.on('pageerror', (e) => wrong.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error') wrong.push(m.text()); });
+    // A missing file is reported by the line below, with its address. The 404 page is meant to be missing.
+    page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) wrong.push(m.text()); });
     page.on('response', (r) => { if (r.status() >= 400 && r.request().resourceType() !== 'document') wrong.push(`${r.status()} ${r.url()}`); });
     await use(undefined);
     expect(wrong).toEqual([]);
@@ -37,3 +38,14 @@ export const top = (page: Page, selector: string) => page.locator(selector).eval
 
 /** `preload` would make axe download the font stylesheets itself, which the page's own policy refuses. */
 export const violations = async (page: Page) => (await new AxeBuilder({ page }).options({ preload: false }).analyze()).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]);
+
+/** Presses Tab and describes the focused thing if it is off screen or covered. Undefined once the focus has left the page. */
+export async function tab(page: Page): Promise<string | null | undefined> {
+  await page.keyboard.press('Tab'); await page.waitForTimeout(140);
+  return page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e || e === document.body) return undefined;
+    const r = e.getBoundingClientRect(), x = Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), y = Math.min(innerHeight - 2, Math.max(1, r.top + r.height / 2)), hit = document.elementFromPoint(x, y);
+    return r.bottom > 0 && r.top < innerHeight && hit && (e.contains(hit) || hit.contains(e)) ? null : `${e.tagName} ${e.textContent.trim().slice(0, 40)} ${Math.round(r.top)}`;
+  });
+}

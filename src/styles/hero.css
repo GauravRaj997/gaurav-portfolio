@@ -24,7 +24,6 @@
 .slot { position: absolute; z-index: 1; top: var(--st); left: var(--sx); height: var(--sh); width: 0; pointer-events: none; }
 /* The rendered still is 4:3 and the monogram fills 51.7% of its height. */
 .seat { position: absolute; left: 0; top: 50%; height: calc(100% / .517); aspect-ratio: 4 / 3; transform: translate(-49.3%, -50.2%); -webkit-mask: radial-gradient(closest-side, var(--black) 72%, transparent); mask: radial-gradient(closest-side, var(--black) 72%, transparent); }
-.poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 /* The live object's first frame is this picture, so it is a straight cut: a fade would show both. */
 .gl .seat { visibility: hidden; }
 .js:not(.still) .poster.rim { -webkit-mask: linear-gradient(100deg, var(--black) calc(var(--m) - 26%), var(--black) calc(var(--m) - 4%), transparent var(--m)); mask: linear-gradient(100deg, var(--black) calc(var(--m) - 26%), var(--black) calc(var(--m) - 4%), transparent var(--m)); }

@@ -10,8 +10,8 @@ import Footer from '~/components/Footer.astro';
 import Header from '~/components/Header.astro';
 import { NAME } from '~/site';
 
-interface Props { title: string; description: string; /** Picture shown when the page is shared. */ image?: ImageMetadata }
-const { title, description, image = card } = Astro.props;
+interface Props { title: string; description: string; /** Picture shown when the page is shared. */ image?: ImageMetadata; /** Structured data. */ facts?: object }
+const { title, description, image = card, facts } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const shared = await getImage({ src: image, width: 1200, height: 630, fit: 'contain', background: '#141412', format: 'jpg' });
 ---
@@ -40,6 +40,7 @@ const shared = await getImage({ src: image, width: 1200, height: 630, fit: 'cont
   <!-- One request per family: asked for two at once, Fontshare has answered with only the first. -->
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&display=swap" />
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" />
+  {facts && <script type="application/ld+json" set:html={JSON.stringify(facts).replaceAll('<', '\\u003c')} />}
   <slot name="head" />
 </head>
 <body id="top">
