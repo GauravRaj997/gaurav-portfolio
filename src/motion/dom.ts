@@ -21,6 +21,8 @@ export const pick = <T>(list: readonly T[], index: number): T => {
   return item;
 };
 
+/** Asked before the graphics library is fetched: without this it would be downloaded only to fail. */
+export const canDraw = (): boolean => { try { return document.createElement('canvas').getContext('webgl2') !== null; } catch { return false; } };
 export const clamp = (v: number, min = 0, max = 1): number => Math.min(max, Math.max(min, v));
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** The label inside a milled button. */

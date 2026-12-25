@@ -17,7 +17,7 @@ const faults = (page: Page) => page.evaluate(() => {
   }
   // bolts: a line from head to tip with a width
   const B = [[-.83, .943], [-.817, -.938], [.838, -.947], [.846, .941]], hits = new Set<string>();
-  if (state.parts.bolts[1] < 5.3) for (const [x = 0, y = 0] of B) { const a = o.project('bolts', x, y, 0), z = o.project('bolts', x, y, -.93), e = o.project('bolts', x + .1, y, 0), wide = Math.hypot(e[0] - a[0], e[1] - a[1]) + 3;
+  if ((state.parts['bolts']?.[1] ?? 9) < 5.3) for (const [x = 0, y = 0] of B) { const a = o.project('bolts', x, y, 0), z = o.project('bolts', x, y, -.93), e = o.project('bolts', x + .1, y, 0), wide = Math.hypot(e[0] - a[0], e[1] - a[1]) + 3;
     for (let i = 0; i <= 24; i++) { const px = a[0] + (z[0] - a[0]) * i / 24, py = a[1] + (z[1] - a[1]) * i / 24; for (const q of words) if (px > q.r.left - wide && px < q.r.right + wide && py > q.r.top + 3 - wide * .6 && py < q.r.bottom - 3 + wide * .6) hits.add(`bolt on "${q.t}"`); } }
   const G = [[1.2, .62], [1.2, .96], [.86, 1.3], [-.86, 1.3], [-1.2, .96], [-1.2, -.96], [-.86, -1.3], [.86, -1.3], [1.2, -.96], [1.2, .2], [-.02, .2], [-.02, -.16], [.54, -.72], [-.44, -.72], [-.6, -.56], [-.6, .56], [-.44, .72], [.5, .72], [.6, .62]];
   for (const part of ['face', 'logic', 'data', 'base']) { const poly = G.map(([x = 0, y = 0]) => o.project(part, x, y, 0)); const inside = (x: number, y: number) => { let odd = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [ax, ay] = poly[i] ?? [0, 0], [bx, by] = poly[j] ?? [0, 0]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) odd = !odd; } return odd; };

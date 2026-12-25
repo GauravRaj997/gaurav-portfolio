@@ -9,7 +9,7 @@ import type { Point } from '~/object/engrave';
 import { SCREEN } from '~/object/state';
 import { SplitText } from 'gsap/SplitText';
 import { board } from './board';
-import { all, lerp, one } from './dom';
+import { all, canDraw, lerp, one } from './dom';
 import { type Box, closingPose, awake, editable, poseAt, present, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
 import { jump, placeOf, stopTravel, topOf, travel, travelTo } from './scroll';
 import type { Scene } from './setup';
@@ -206,6 +206,7 @@ export const stage: Scene = ({ mode, signal }) => {
 
   const bring = async () => {
     if (object || root.classList.contains('nogl')) return;
+    if (!canDraw()) { withoutObject(); return; }
     try {
       const { mount } = await import('~/object');
       const o = await mount(canvas, { phone: mode.tall });

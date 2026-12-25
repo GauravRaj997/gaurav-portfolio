@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { decide, type Detection, matching, type Outcome, SAMPLE_RULES } from '~/mechanisms/gategard';
 import type { Verdict, Yard } from '~/object/yard';
-import { all, clamp, keepOnScroll, lerp, maybe, one } from '../dom';
+import { all, canDraw, clamp, keepOnScroll, lerp, maybe, one } from '../dom';
 import { drive } from '../reveal';
 import type { Scene } from '../setup';
 import { EASE, TIME } from '../tokens';
@@ -63,6 +63,7 @@ export const gate: Scene = ({ mode, signal }) => {
   if (document.documentElement.classList.contains('nogl') || tool.classList.contains('drawn')) { drawing(); return; }
 
   const start = async () => {
+    if (!canDraw()) { drawing(); return; }
     const { mountYard } = await import('~/object/yard'), canvas = one<HTMLCanvasElement>('.yard', tool);
     model ??= mountYard(canvas, { phone: mode.tall }).then(async (y) => { await y.ready(); return y; });
     const yard = await model;

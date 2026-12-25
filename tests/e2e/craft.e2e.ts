@@ -39,8 +39,8 @@ for (const [name, device] of [['desktop', DESKTOP], ['phone', PHONE]] as const) 
     await page.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); }); await expect(page.locator('.foot-set canvas')).toBeAttached(); await page.waitForTimeout(2600);
     await expect(page.locator('.foot').getByRole('link', { name: 'Write to Gaurav' })).toBeInViewport();
     /** The canvas is transparent where there is no letter: light pixels under a word would be metal. */
-    const box = await page.locator('.foot-ask').boundingBox(); expect(box).not.toBeNull(); if (!box) return;
-    await page.addStyleTag({ content: '.foot-say, .foot-links, .foot nav { visibility: hidden !important; }' });
+    const box = await page.locator('.foot-ask').evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const { x, y, width, height } = r.getBoundingClientRect(); return { x, y, width, height }; });
+    await page.evaluate(() => { for (const e of document.querySelectorAll<HTMLElement>('.foot-say, .foot-links, .foot nav')) e.style.visibility = 'hidden'; });
     const shot = await page.screenshot({ clip: { ...box, width: Math.min(box.width, (page.viewportSize()?.width ?? 0) - box.x) } }), brightest = await page.evaluate(async (data) => {
       const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); const c = document.createElement('canvas'); c.width = image.width; c.height = image.height; const x = c.getContext('2d'); if (!x) return 255;
       x.drawImage(image, 0, 0); const p = x.getImageData(0, 0, c.width, c.height).data; let most = 0; for (let i = 0; i < p.length; i += 4) most = Math.max(most, p[i] ?? 0); return most;
