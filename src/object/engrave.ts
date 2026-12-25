@@ -46,16 +46,16 @@ const LOG: Path = [[1.14, .68], [1.14, .935], [.835, 1.24], [-.835, 1.24], [-1.1
 const corner = (i: number): Point => [.55 + .2 * Math.sin(i * Math.PI / 3), -.1 + .2 * Math.cos(i * Math.PI / 3)];
 const HEX: Path = [0, 1, 2, 3, 4, 5, 6].map(corner);
 
-const interfacePlate: Plate = { // The admin's results form and the public table it changes.
+const interfacePlate: Plate = { // The leaderboard itself, in outline: its title, its rows and its columns stand where the real page has them.
   draw(b) {
-    for (const [from, to] of [[-.66, -.57], [-.523, -.364], [-.319, -.215], [-.17, .047], [.092, .3]] as const) line(b, [[from, 1.03], [to, 1.03]], WIDE); // site header
+    for (const [from, to] of [[-.66, -.3], [-.262, -.02], [.018, .3]] as const) line(b, [[from, 1.02], [to, 1.02]], WIDE * 1.5); // title
     line(b, [[.43, .945], [.66, .945], [.71, .995], [.71, 1.085], [.43, 1.085], [.43, .945]]);
     line(b, [[.57, .945], [.57, .87], [-.44, .87], [-.68, .63], [-.68, -.56], [-1.1, -.56]]);
     for (const y of [.56, .28, 0, -.28]) line(b, [[-1.1, y], [-.68, y]], FINE);
-    for (const y of ROWS) rect(b, [-.89, y, .33, .115], .75); // the bars themselves are inlaid, see scene.ts
+    for (const y of ROWS) { rect(b, [-.98, y, .11, .1], .9); rect(b, [-.8, y, .16, .045], .6); } // rank and team
     line(b, [[.1, .13], [1.06, .13], [1.06, -.47], [.9, -.47]]);
-    for (const [y, from, to] of [[.02, .2, .47], [-.12, .2, .44], [-.26, .27, .41]] as const) { line(b, [[from, y], [to, y]], WIDE, .8); line(b, box(.65, y, .17, .095), FINE); line(b, box(.89, y, .17, .095), FINE); }
-    rect(b, [.87, -.47, .34, .125], .85); disc(b, PORT.save, .07, 0);
+    line(b, [[.08, 0], [1.1, 0]], FINE); line(b, [[.3, -.28], [1.1, -.28]], FINE); // the same rows, across the tongue
+    for (const [y, from] of [[-.14, .28], [-.42, .44]] as const) { rect(b, [from + .06, y, .13, .085], .55); rect(b, [.72, y, .13, .085], .55); }
     rect(b, [-.55, -1, .2, .14], .85);
     for (const [x, w] of [[-.265, .29], [.02, .2], [.27, .22]] as const) line(b, box(x, -1, w, .14), FINE);
     port(b, PORT.save); port(b, PORT.back);

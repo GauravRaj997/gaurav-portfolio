@@ -2,11 +2,15 @@ import { BufferAttribute, type BufferGeometry, ExtrudeGeometry, Path, Shape, Vec
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Point } from './engrave';
 
-/** Counter-clockwise outline, 2.4 wide by 2.6 high. The flat mark in Mark.astro is drawn from the same numbers. */
+/** Counter-clockwise outline, 2.4 wide by 2.6 high. The flat mark in Header.astro is drawn from the same numbers. */
 export const G: readonly Point[] = [
   [1.2, .62], [1.2, .96], [.86, 1.3], [-.86, 1.3], [-1.2, .96], [-1.2, -.96], [-.86, -1.3], [.86, -1.3], [1.2, -.96], [1.2, .2],
   [-.02, .2], [-.02, -.16], [.54, -.72], [-.44, -.72], [-.6, -.56], [-.6, .56], [-.44, .72], [.5, .72], [.6, .62],
 ];
+/** The same block before the letter was cut out of it: the outline of a finished screen. */
+export const BLOCK: readonly Point[] = [[1.2, .96], [.86, 1.3], [-.86, 1.3], [-1.2, .96], [-1.2, -.96], [-.86, -1.3], [.86, -1.3], [1.2, -.96]];
+/** What was cut away. The letter and this piece together are the block again, and that is how the letter becomes a screen. */
+export const CORE: readonly Point[] = [[1.2, .2], [1.2, .62], [.6, .62], [.5, .72], [-.44, .72], [-.6, .56], [-.6, -.56], [-.44, -.72], [.54, -.72], [-.02, -.16], [-.02, .2]];
 export const BOLTS: readonly Point[] = [[-.83, .943], [-.817, -.938], [.838, -.947], [.846, .941]];
 
 const unit = (x: number, y: number): Point => { const l = Math.hypot(x, y); return [x / l, y / l]; };
