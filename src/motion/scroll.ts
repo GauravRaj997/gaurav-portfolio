@@ -9,7 +9,7 @@ export const topOf = (element: Element): number => Math.min(element.getBoundingC
 export function placeOf(id: string): { target: HTMLElement; focus: HTMLElement } | null {
   const mark = document.getElementById(id);
   if (!mark) return null;
-  const focus = mark.matches('.landing') ? document.querySelector<HTMLElement>('.igri') ?? mark : mark;
+  const focus = mark.matches('.landing') ? document.querySelector<HTMLElement>(id === 'work' ? '.p-together' : '.igri') ?? mark : mark;
   return { target: root.classList.contains('flat') ? focus : mark, focus };
 }
 /** Lands at once, with no travel. */

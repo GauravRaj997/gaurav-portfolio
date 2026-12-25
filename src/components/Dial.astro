@@ -45,6 +45,7 @@ const arc = (from: number, to: number) => ({ 'stroke-dasharray': `${to - from} 1
   <slot />
   <form class="times needs-js" aria-label="Type the four times">
     {HANDLES.map((name) => <label>{NAMES[name]}<input type="time" name={name} value={write(day[name])} step="300" required /></label>)}
+    <p class="kept" role="status"></p>
   </form>
   </div>
   <p class="vh" role="status"></p>

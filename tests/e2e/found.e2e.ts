@@ -143,3 +143,33 @@ test('a screen reader meets the title before the board', async ({ page }) => {
     expect(await page.evaluate((t) => { const a = document.querySelector(t), b = document.querySelector('.board'); return a && b ? Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) : false; }, title)).toBe(true);
   }
 });
+
+for (const [name, size] of [['phone', PHONE.viewport], ['desktop', DESKTOP.viewport]] as const) test.describe(`last review, ${name}`, () => {
+  test.use({ viewport: size });
+  test('the name stands without the masks it came out of', async ({ page }) => {
+    await open(page); await expect(page.locator('.hero h1 :is(div, .char, .word)')).toHaveCount(0, { timeout: 6000 });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gaurav Raj Gurjar');
+  });
+  test('"See the projects" shows all four, each a link to its page, with nothing over them', async ({ page }) => {
+    await live(page); await page.getByRole('link', { name: 'See the projects' }).click();
+    await expect.poll(() => page.locator('.p-together').evaluate((e) => getComputedStyle(e).opacity), { timeout: 8000 }).toBe('1');
+    for (const [title, path] of [['IGRI Season 2', 'igri'], ['Winter Arc', 'winter-arc'], ['GateGard', 'gategard'], ['MedRead', 'medread']] as const) { const link = page.locator('.index a', { hasText: title }); await expect(link).toBeInViewport({ ratio: 1 }); await expect(link).toHaveAttribute('href', `/work/${path}`); }
+    await page.locator('.index a', { hasText: 'MedRead' }).click(); await expect(page).toHaveURL(/\/work\/medread$/);
+  });
+  test('the board\'s title keeps clear of its label and the table', async ({ page }) => {
+    for (const path of ['/', '/work/igri']) { await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page, path); expect(await apart(page, '.bd-title', '.bd-brand, .bd thead'), path).toEqual([]); }
+  });
+  test('the detector\'s label stays inside the picture', async ({ page }) => {
+    await open(page); await bring(page, '.ask', .5);
+    for (const thing of ['Bag', 'Van', 'Dog']) { await page.locator('.ask label', { hasText: thing }).click(); await page.waitForTimeout(700); expect(await page.evaluate(() => { const b = document.querySelector('.seen b')?.getBoundingClientRect(), c = document.querySelector('.camera')?.getBoundingClientRect(); return b && c ? b.left >= c.left && b.right <= c.right : false; }), thing).toBe(true); }
+  });
+  test('a place that is taken is said before it is saved', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page);
+    await page.getByRole('button', { name: 'One place higher' }).click(); await expect(page.locator('.why')).toContainText('Delta is 3rd already');
+    await page.getByRole('button', { name: 'Save', exact: true }).click(); await expect(page.locator('.why')).toContainText('nothing saved');
+  });
+  test('a time that cannot be kept says why', async ({ page }) => {
+    await open(page, '/work/winter-arc'); const sleep = page.getByLabel('Sleep', { exact: true }).last();
+    await sleep.fill('09:00'); await sleep.blur(); await expect(page.locator('.kept')).toContainText('Sleep stays at');
+  });
+});

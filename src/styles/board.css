@@ -8,7 +8,7 @@
 /* 1u is a hundredth of the plate's height. The rows stand where the plate is engraved with rows. */
 .page { position: absolute; inset: 0; --u: 1cqh; background: var(--i-bg); clip-path: polygon(13.6% 0, 86.4% 0, 100% 12.6%, 100% 87.4%, 86.4% 100%, 13.6% 100%, 0 87.4%, 0 12.6%); }
 .bd-top { position: absolute; left: 13%; right: 13%; top: 3.6cqh; display: flex; align-items: center; justify-content: space-between; }
-.bd-title { order: -1; font: 400 7.4cqh/1.15 var(--i-anton); letter-spacing: .02em; text-transform: uppercase; }
+.board .bd-title { order: -1; font: 400 7.4cqh/1.15 var(--i-anton); letter-spacing: .02em; text-transform: uppercase; }
 .bd-title::after { content: ''; display: block; width: 9cqh; height: .7cqh; margin-top: .5cqh; background: linear-gradient(90deg, var(--i-blue) 50%, var(--i-red) 50%); }
 .bd-brand { font: 400 2.9cqh/1 var(--i-anton); letter-spacing: .03em; text-transform: uppercase; color: var(--i-muted); }
 .bd { position: absolute; left: 0; right: 0; top: 17.6cqh; display: block; font-size: max(14px, 2.25cqh); }
@@ -76,6 +76,9 @@
   .bd-note { top: 71cqh; padding: 0 8%; line-height: 1.25; }
   .entry { top: 78.4cqh; gap: 4px 10px; }
 }
+/* Where the form has left the plate, the rows take its room. */
+.page:not(:has(.entry)) .bd tbody tr { height: 14.4cqh; }
+.page:not(:has(.entry)) .bd-note { top: 82.8cqh; }
 /* The smallest: four columns, and the page's own name once. */
 @container board (max-width: 300px) {
   .bd tr { grid-template-columns: 10% 1fr 21% 21%; }

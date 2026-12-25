@@ -57,7 +57,9 @@ function clipAt(wake: number, w: number, h: number): string {
 function entrance() {
   if (scrollY > 40 || entered || root.classList.contains('arrived')) return;
   entered = true;
-  gsap.from(SplitText.create('.hero h1', { type: 'words,chars', mask: 'words', aria: 'auto' }).chars, { yPercent: 108, duration: TIME.heading, stagger: .022, ease: EASE.arrive });
+  // The masks are as tight as the letters' boxes, and Clash Display reaches past those: they go when the name stands.
+  const name = SplitText.create('.hero h1', { type: 'words,chars', mask: 'words', aria: 'auto' });
+  gsap.from(name.chars, { yPercent: 108, duration: TIME.heading, stagger: .022, ease: EASE.arrive, onComplete: () => { name.revert(); } });
   gsap.from('.who > *', { y: 26, clipPath: 'inset(0 0 100% 0)', duration: TIME.reveal, stagger: .09, delay: .45, ease: EASE.arrive, clearProps: 'clipPath,transform' });
   gsap.from('.hint', { clipPath: 'inset(0 100% 0 0)', duration: TIME.reveal, delay: 1.1, ease: EASE.wipe, clearProps: 'clipPath' });
 }
@@ -116,6 +118,7 @@ export const stage: Scene = ({ mode, signal }) => {
   }
 
   /* ----- one frame ----- */
+  const edge = parseFloat(getComputedStyle(one('.layers h2', pin)).left);
   function place(s: number) {
     if (!object) return;
     const corners: Quad = ([[-1, 1], [1, 1], [1, -1], [-1, -1]] as const).map(([x, y]) => object?.project('glass', x * SCREEN.width / 2, y * SCREEN.height / 2, 0) ?? [0, 0]) as unknown as Quad;
@@ -128,7 +131,7 @@ export const stage: Scene = ({ mode, signal }) => {
     if (s > .3 && s < 1.7) names.forEach((li, i) => {
       const part = (['face', 'logic', 'data', 'base'] as const)[i];
       if (!part || !object) return;
-      const [x, y] = mode.tall ? [20, object.project(part, -1.2, 0, 0)[1]] as const : object.project(part, 0, 1.3, -.1);
+      const [x, y] = mode.tall ? [edge, object.project(part, -1.2, 0, 0)[1]] as const : object.project(part, 0, 1.3, -.1);
       li.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; li.style.setProperty('--on', clamp((s - .56 - i * .07) / .2).toFixed(3));
     });
   }

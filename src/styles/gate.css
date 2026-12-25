@@ -22,6 +22,7 @@
 .seen { --c: var(--steel-77); position: absolute; pointer-events: none; border: 2.5px solid var(--c); transition: left var(--t-move) var(--out), top var(--t-move) var(--out), width var(--t-move) var(--out), height var(--t-move) var(--out), border-color var(--t-response); }
 .camera { display: block; } .camera > .seen { margin: 0; }
 .seen b { position: absolute; left: -2.5px; bottom: 100%; padding: 2px 9px 3px; background: var(--c); color: var(--steel-19); font-weight: 600; font-size: var(--fs-small); line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.seen.left b { left: auto; right: -2.5px; } .seen.under b { bottom: auto; top: 100%; }
 .seen[data-outcome=DENIED] { --c: var(--ember-71); }
 .seen[data-outcome=ALLOWED] { --c: var(--ivory); }
 .camera figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 14px 4px; background: color-mix(in srgb, var(--black) 78%, transparent); font-size: var(--fs-small); color: var(--steel-96); }

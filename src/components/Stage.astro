@@ -11,6 +11,8 @@ interface Props { pitch: string }
 const { pitch } = Astro.props;
 /** The four plates, front to back. */
 const PLATES = [['Interface', 'What people\nsee and use'], ['Logic', 'The rules\nthat decide'], ['Data', 'What is kept,\nand guarded'], ['Delivery', 'How it\nreaches people']] as const;
+/** Everything he made, in one look: where "See the projects" goes. */
+const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', 'Winter Arc', 'Fitness app for the phone'], ['gategard', 'GateGard', 'A gate that follows your rules'], ['medread', 'MedRead', 'Typed copies of prescriptions']] as const;
 ---
 {/* One pinned chapter. The page is finished without it: see .flat in stage.css. Layers: studio, the product's page, the canvas with the object, text. */}
 <div class="stage" id="stage">
@@ -65,10 +67,10 @@ const PLATES = [['Interface', 'What people\nsee and use'], ['Logic', 'The rules\
     </article>
 
     <div class="panel p-together" data-scene="5">
-      <h2>All four plates, one person.</h2>
-      <p class="lead">Three more products, built the same way.</p>
+      <h2>Four products, every plate mine.</h2>
+      <ul class="index">{INDEX.map(([id, name, what]) => <li><a href={`/work/${id}`}><b>{name}</b><span>{what}</span></a></li>)}</ul>
     </div>
   </div>
-  {/* Where links into the chapter land: the moment the product is ready. In the flat page that is the article (placeOf in scroll.ts). */}
-  <span class="landing" id="igri"></span><span class="landing" id="work" data-nav="work"></span>
+  {/* Where links into the chapter land: the moment the product is ready, and the list of all four. In the flat page that is the article (placeOf in scroll.ts). */}
+  <span class="landing" id="igri" data-nav="work"></span><span class="landing" id="work"></span>
 </div>

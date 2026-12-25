@@ -31,8 +31,8 @@ export const gate: Scene = ({ mode, signal }) => {
     last = outcome;
     moving?.kill(); moving = gsap.timeline({ defaults: { overwrite: 'auto' } });
     const word = () => { way.dataset['outcome'] = outcome; if (!open) for (const s of stamps) s.textContent = WORDS[outcome]; gsap.set(stamps, { opacity: 1 }); };
-    if (quick) { word(); gsap.set(leaves, { xPercent: (i: number) => (open ? (i ? 86 : -86) : 0) }); gsap.set('.lock', { scaleX: open ? 0 : 1 }); return; }
-    if (open) moving.call(word).to('.lock', { scaleX: 0, duration: TIME.response, ease: EASE.close, stagger: .07 }).to(leaves, { xPercent: (i: number) => (i ? 86 : -86), duration: TIME.heading, ease: EASE.drop }, '>-.05');
+    if (quick) { word(); gsap.set(leaves, { xPercent: (i: number) => (open ? (i ? 86 : -86) : 0) }); gsap.set('.lock', { scaleX: open ? 0 : 1 }); if (open) gsap.set(stamps, { opacity: 0 }); return; }
+    if (open) moving.call(word).to('.lock', { scaleX: 0, duration: TIME.response, ease: EASE.close, stagger: .07 }).to(leaves, { xPercent: (i: number) => (i ? 86 : -86), duration: TIME.heading, ease: EASE.drop }, '>-.05').to(stamps, { opacity: 0, duration: TIME.response }, '<');
     else {
       // A gate that was open closes first; only then does it say why.
       if (was) moving.set(stamps, { opacity: 0 }).to(leaves, { xPercent: 0, duration: TIME.settle, ease: EASE.close });
@@ -51,6 +51,7 @@ export const gate: Scene = ({ mode, signal }) => {
     const [x, y, w, h] = thing.box;
     Object.entries({ left: x / W, top: y / H, width: w / W, height: h / H }).forEach(([k, v]) => { tag.style.setProperty(k, `${(v * 100).toFixed(2)}%`); });
     tag.dataset['outcome'] = outcome; one('b', tag).textContent = `${thing.target} ${seen.sure}%`;
+    tag.classList.toggle('left', x / W > .7); tag.classList.toggle('under', y < 200); // or its name would leave the picture, or cover the lane's
     for (const row of rows) { const id = row.dataset['rule'] ?? ''; row.classList.toggle('applies', found.includes(id)); row.classList.toggle('wins', id === rule); row.classList.toggle('unread', unread); }
     const text = `${why}. ${THEN[outcome]}`;
     if (reason.textContent !== text) reason.textContent = text;

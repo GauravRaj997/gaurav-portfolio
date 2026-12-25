@@ -70,7 +70,7 @@
   .write h1 { font-size: var(--fs-project-tall); }
   .write-text { margin-top: 0; }
   .ways { margin-top: 18px; }
-  .recess { --cut: polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px); margin: 0 calc(var(--pad) * -.4); }
+  .recess { --cut: polygon(24px 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%, 0 24px); margin: 0; }
   .letter > * { padding: 34px 22px 38px; }
   .engraved { font-size: var(--fs-section-tall); }
 }

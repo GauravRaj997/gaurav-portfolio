@@ -44,9 +44,11 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
       line('Match 1', `+ ${before}`),
       line(`Team ${team}`, String(place + d.kills + before), 'total'),
     );
+    const taken = TEAMS.find((t) => t !== team && of(draft, t).placement === d.placement);
     const pair = next.findIndex((r, i) => i > 0 && r.points === next[i - 1]?.points), upper = next[pair - 1], lower = next[pair];
     const text = refused.length ? `${refusal(TEAMS.map((t) => of(draft, t))) ?? ''} ${refused.join(' and ')} are both ${nth(of(draft, refused[0] ?? team).placement)}.`
-      : dirty() ? `${verdict(table, next, team)} Save to move the table.`
+      : dirty() ? (taken ? `${taken} is ${nth(d.placement)} already. Save it and see what the database says.` : `${verdict(table, next, team)} Save to move the table.`)
+      : untouched() && why.closest('.entry') ? `This one runs. Give Team ${team} another kill, then save it.`
       : upper && lower ? `${upper.team} and ${lower.team} are level on ${lower.points}. ${tieBreak(upper, lower)}` : 'No ties. Points alone decide the order.';
     if (why.textContent !== text) why.textContent = text;
     why.classList.toggle('no', refused.length > 0);

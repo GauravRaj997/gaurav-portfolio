@@ -18,7 +18,7 @@ export const dial: Scene = ({ mode: { still }, signal }) => {
   const tool = maybe('.arc-tool');
   if (!tool) return;
   const face = one('.dial', tool), pucks = all('.puck', face), form = one<HTMLFormElement>('.times', tool), inputs = all<HTMLInputElement>('input', form);
-  const bands = all<SVGCircleElement>('.band', face), items = all<SVGGElement>('.item', face), rows = all('.plan li', tool), hubTime = one('.hub-time', face), hubName = one('.hub-name', face), said = one('[role=status]', tool);
+  const bands = all<SVGCircleElement>('.band', face), items = all<SVGGElement>('.item', face), rows = all('.plan li', tool), hubTime = one('.hub-time', face), hubName = one('.hub-name', face), said = one('.vh[role=status]', tool), note = one('.kept', form);
   const typed = (): Anchors => { const at = (name: Handle) => inputs.find((i) => i.name === name)?.value ?? ''; return { wakeTime: at('wakeTime'), leaveHomeTime: at('leaveHomeTime'), returnHomeTime: at('returnHomeTime'), bedTime: at('bedTime') }; };
   const fresh = kept === null;
   let day: Day = kept ?? dayFrom(typed()), held: Handle = 'wakeTime';
@@ -83,7 +83,11 @@ export const dial: Scene = ({ mode: { still }, signal }) => {
     const name = e.target.name as Handle; take(name);
     set(move(day, name, minuteAt(angle(dayFrom(typed())[name]), day[name])), { at: TIME.settle, typing: true });
   }, { signal });
-  form.addEventListener('change', () => { for (const input of inputs) input.value = write(day[input.name as Handle]); }, { signal });
+  form.addEventListener('change', (e) => {
+    const field = e.target instanceof HTMLInputElement ? e.target : null, asked = field?.value;
+    for (const input of inputs) input.value = write(day[input.name as Handle]);
+    note.textContent = field && asked && asked !== field.value ? `${NAMES[field.name as Handle]} stays at ${field.value}. The four times keep their order around the day.` : '';
+  }, { signal });
   form.addEventListener('submit', (e) => { e.preventDefault(); }, { signal });
 
   take('wakeTime'); set(day);

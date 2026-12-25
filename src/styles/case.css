@@ -134,7 +134,7 @@
 .shelf h2 { max-width: 7em; }
 .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 3vw; margin-top: -6svh; align-items: start; }
 .phones .picture:nth-child(1) { padding-top: 18svh; } .phones .picture:nth-child(2) { padding-top: 10svh; } .phones .picture:nth-child(4) { padding-top: 6svh; }
-.midnight-tell { display: grid; grid-template-columns: 1fr 1fr; gap: 6svh 7vw; align-items: center; padding-top: 10svh !important; }
+.midnight-tell { display: grid; grid-template-columns: 1fr 1fr; gap: 6svh 7vw; align-items: start; padding-top: 0 !important; }
 .midnight { display: grid; gap: 22px; }
 .midnight fieldset, .checks fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .midnight label, .checks label { position: relative; cursor: pointer; }
