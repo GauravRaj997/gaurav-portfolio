@@ -66,7 +66,7 @@ One pinned window, five and a half window heights on wide screens and a little l
 never share the page: one leaves before the next arrives (`presence` in `src/motion/poses.ts`, tested).
 
 - **A change** made on the board goes to the logic plate, which shows the sum. **Save** runs a light from the row through the copper; a refused result stops there, an accepted one goes on to the steel plate's rows.
-- **Ways in:** scroll, "Open the G", pulling the letter, "See the projects" to skip it.
+- **Ways in:** scroll, "Open the G", pulling the letter. "See the projects" and Work skip to the end of it, where the closed letter stands beside a list of all four, each a link to its page.
 - **Upright screens:** the letter lies on its back and the plates rise from it; the organiser's form moves off the plate and under the thumb, with the answer to a save above its buttons. Under 660px of height the sum and the rows are set closer and the pitch is left to the case study.
 - **Low windows** (a phone on its side, 200% zoom): nothing is pinned, and the form stands under the board beside the sum it changes.
 
