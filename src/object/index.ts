@@ -162,8 +162,8 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
     x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   });
   const bead = new Group(), lamp = new PointLight(0xff9a5c, 0, 1.5, 2), halo = new Sprite(new SpriteMaterial({ map: glow, blending: AdditiveBlending, depthWrite: false, transparent: true }));
-  bead.add(new Mesh(new SphereGeometry(.026, 12, 8), new MeshBasicMaterial({ color: new Color(6, 3.4, 1.8) })), halo, lamp);
-  root.add(bead);
+  bead.add(new Mesh(new SphereGeometry(.026, 12, 8), new MeshBasicMaterial({ color: new Color(6, 3.4, 1.8) })), halo);
+  root.add(bead, lamp); // the lamp is always there, dark or lit: a light more or less means every program of every metal again
 
   const state: ObjectState = { az: -.42, el: .1, span: 4.2, x: .5, y: .5, focus: [0, 0], last: 0, parts: { ...CLOSED }, pivot: .5, lay: 0, light: 0, gain: 1, key: 1, paint: 1, bench: 1, sleep: .92, wake: 0, trip: -1, rest: 0 };
   const v = new Vector3(), a = new Vector3(), b = new Vector3();
@@ -184,7 +184,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
     if ('on' in leg) on(leg.on, at(PLATES[leg.on].light[leg.way] ?? [], t), bead.position);
     else bead.position.lerpVectors(on(leg.from, leg.through, a), on(leg.to, leg.through, b), t * t * (3 - 2 * t));
     root.worldToLocal(bead.position);
-    halo.scale.setScalar(.42); bead.visible = true; lamp.position.z = .16; lamp.intensity = phone ? 1.1 : 1.5;
+    halo.scale.setScalar(.42); bead.visible = true; lamp.position.copy(bead.position).z += .16; lamp.intensity = phone ? 1.1 : 1.5;
   }
 
   function apply() {
@@ -228,7 +228,8 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
       apply();
       const pictures = new Set(cuts.flatMap(({ material: m, light: l }) => [m.map, m.normalMap, m.roughnessMap, m.bumpMap, m.aoMap, l.route.value]));
       for (const t of pictures) if (t) { await breathe(); renderer.initTexture(t); }
-      apply(); pane.visible = true; await warm(renderer, scene, camera); await breathe();
+      // Also what is hidden now, or its program is built in the middle of the first save.
+      apply(); pane.visible = bead.visible = bench.visible = groups.bolts.visible = true; await warm(renderer, scene, camera); apply(); await breathe();
     },
     cost: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, programs: renderer.info.programs?.length ?? 0 }),
   };
