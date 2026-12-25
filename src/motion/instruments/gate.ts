@@ -14,6 +14,8 @@ import { runYard } from './yard';
 const WORDS: Record<Outcome, string> = { ALLOWED: 'Allowed', DENIED: 'Denied', MONITOR: 'Watched', UNKNOWN: 'No rule', LOW_CONFIDENCE: 'Not sure' };
 /** The program's own sentence says why. These say what follows from it. */
 const THEN: Record<Outcome, string> = { ALLOWED: 'The gate opens.', DENIED: 'The gate stays shut.', MONITOR: 'It is flagged, and the gate stays shut.', UNKNOWN: 'The gate stays shut, and the log shows which rule is missing.', LOW_CONFIDENCE: 'The rules are not even read. The gate stays shut.' };
+/** The detector GateGard runs was taught 80 kinds of things. A van is not one of them, so it says truck, and that is what the rule is written for. */
+const CALLED = 'The camera knows no vans and says truck. ';
 /** Where something usually turns up. Choosing it puts it there; the place can then be changed. */
 const HOME: Record<Piece, Zone> = { bicycle: 'walkway', person: 'walkway', dog: 'walkway', truck: 'lane', backpack: 'service' };
 /** The drawing: what each thing covers, and how far the middle of the other places is from there. */
@@ -29,7 +31,7 @@ const isPiece = (v: string | undefined): v is Piece => PIECES.some((p) => p === 
 interface Answer { outcome: Outcome; text: string; found: readonly string[]; rule: string | null }
 const answer = (): Answer => {
   const it: Detection = { target: seen.piece, confidence: seen.sure / 100, camera: 'camera', zones: [seen.zone] }, { outcome, reason, rule } = decide(SAMPLE_RULES, it);
-  return { outcome, rule, text: `${reason}. ${THEN[outcome]}`, found: outcome === 'LOW_CONFIDENCE' ? [] : matching(SAMPLE_RULES, it).map((r) => r.id) };
+  return { outcome, rule, text: `${seen.piece === 'truck' ? CALLED : ''}${reason}. ${THEN[outcome]}`, found: outcome === 'LOW_CONFIDENCE' ? [] : matching(SAMPLE_RULES, it).map((r) => r.id) };
 };
 
 /** Setting up the model costs the graphics card a tenth of a second. That is not noticed while somebody reads, only while they scroll: so it waits for a pause, or until the model is about to be seen. */

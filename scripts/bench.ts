@@ -18,7 +18,7 @@ try {
     const start = structuredClone(object.state);
     const shots = states.map(({ parts, at, ...s }) => { Object.assign(object.state, structuredClone(start), { parts: { ...CLOSED, ...(parts as object) } }, at === undefined ? {} : poseAt(at, { letter: box, apart: box, screen: box, together: box }, { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, states[0]?.['phone'] ? 'tall' : 'wide'), s); object.render(); object.render(); return canvas.toDataURL('image/png'); });
     console.log(JSON.stringify(object.cost())); return { shots, cost: object.cost() };
-  }, { states, w, h, study: process.env['STUDY'] ?? 'studio', tone: Number(process.env['TONE'] ?? 0) });
+  }, { states, w, h, study: process.env['STUDY'] ?? 'lamp', tone: Number(process.env['TONE'] ?? 0) });
   console.log(urls.cost);
   if (ground === 'none') { for (const [i, u] of urls.shots.entries()) await sharp(Buffer.from((u as string).slice((u as string).indexOf(',') + 1), 'base64')).webp({ quality: 90 }).toFile(out.replace(/\.\w+$/, `-${i}.webp`)); process.exitCode = 0; }
   else {

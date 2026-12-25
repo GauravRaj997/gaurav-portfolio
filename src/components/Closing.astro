@@ -3,13 +3,14 @@ import { Image } from 'astro:assets';
 import hook from '../../assets/shots/gitflare/buzzword-warning.webp';
 import blank from '../assets/stills/part-blank.webp';
 import Btn from './Btn.astro';
+import Sketch from './Sketch.astro';
 // The picture under the video stands in for its poster, which browsers load at once however far down the page it is.
 /** Four rules that do not hold, and what he does instead: `challenges` and `decisions` in src/content/work, shortened. Nothing here is not said there. */
 const CROSSED = [
-  ['Save the teams one at a time.', 'Replace the whole match at once.', 'When first and second swap places, saving one team leaves two in the same place halfway, and the database refuses that.', 'IGRI Season 2', '/work/igri'],
-  ['Sort the day by the clock.', 'Sort it by time since waking.', 'With a bedtime of 00:15, sleep would be the first thing you do.', 'Winter Arc', '/work/winter-arc'],
-  ['Take a weak reading as a maybe.', 'Under 50 percent, the rules are not read.', 'A gate should not open on a guess.', 'GateGard', '/work/gategard'],
-  ['Show the nearest medicine name.', 'Show what was read.', 'A wrong guess about a medicine is worse than no answer.', 'MedRead', '/work/medread'],
+  ['swap', 'Repair a doubtful result.', 'Refuse it, and say why.', 'Two teams in one place. Only the organiser knows which entry is wrong.', 'IGRI Season 2', '/work/igri'],
+  ['rep', 'Add the extra rep by itself.', 'Suggest it, and leave it to you.', 'The app cannot know that your shoulder hurts.', 'Winter Arc', '/work/winter-arc'],
+  ['guess', 'Take a weak reading as a maybe.', 'Under 50 percent, do not read the rules.', 'A gate should not open on a guess.', 'GateGard', '/work/gategard'],
+  ['name', 'Show the nearest medicine name.', 'Show what was read.', 'A wrong guess about a medicine is worse than no answer.', 'MedRead', '/work/medread'],
 ] as const;
 ---
 <section class="building" id="building" data-nav="work" aria-labelledby="building-h">
@@ -21,7 +22,7 @@ const CROSSED = [
         <h3>GitFlare</h3>
         <p>Drafts posts, résumé bullets and READMEs from real commits, and marks down buzzwords.</p>
         <p class="built">In progress. Next.js, Gemini.</p>
-        <p class="acts"><Btn href="https://github.com/GauravRaj997/GitFlare">View the source</Btn><Btn look="quiet needs-js" data-video=".flare video">Pause video</Btn></p>
+        <p class="acts"><Btn look="quiet needs-js" data-video=".flare video">Pause video</Btn></p>
       </div>
     </article>
     <article class="job blank">
@@ -30,7 +31,6 @@ const CROSSED = [
         <h3>QA Sentinel</h3>
         <p>The groundwork for a tool that checks other software: how it will record what it saw, and test apps with known faults to try it on.</p>
         <p class="built">In progress. TypeScript, SQLite.</p>
-        <p class="acts"><Btn href="https://github.com/GauravRaj997/qa-sentinel">View the source</Btn></p>
       </div>
     </article>
   </div>
@@ -38,13 +38,17 @@ const CROSSED = [
 
 <section class="ivory background" id="background" data-nav="about" aria-labelledby="bg-h">
   <h2 id="bg-h" class="bg-line">What I crossed out</h2>
-  <div class="bg-text">
-    <p class="lead">I am Gaurav, a full-stack software engineer. In each of these projects there was a simple rule that breaks somewhere. These are the four I did not keep, and what I wrote instead.</p>
-    <p>My code has been on GitHub since 2023. I finished my MCA in July 2026, at Indira Gandhi National Open University, Delhi.</p>
-    <p class="acts"><Btn href="/about">More about how I work</Btn></p>
-  </div>
-  <ol class="crossed">{CROSSED.map(([was, now, why, name, href]) => <li>
+  <p class="lead">I am Gaurav, a full-stack software engineer. I built every layer of these four projects, so every rule in them was mine to choose. Here are four I did not keep.</p>
+  <ol class="crossed">{CROSSED.map(([sketch, was, now, why, name, href]) => <li>
     <p class="was"><del>{was}</del></p>
+    <Sketch of={sketch} />
     <div class="now"><p><ins>{now}</ins></p><p class="because">{why}</p><p class="see"><a href={href}>{name}</a></p></div>
   </li>)}</ol>
+  <div class="bg-end">
+    <p class="common">When the software cannot know, it says so, and a person decides.</p>
+    <div class="bg-text">
+      <p>That is what the four have in common. My code has been on GitHub since 2023, and I finished my MCA in July 2026, at Indira Gandhi National Open University, Delhi.</p>
+      <p class="acts"><Btn href="/about">More about how I work</Btn></p>
+    </div>
+  </div>
 </section>

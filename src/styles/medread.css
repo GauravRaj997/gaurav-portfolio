@@ -1,19 +1,17 @@
 /* MedRead on the homepage: a cold light table. The sheet lies half over the heading's column. */
 .med { --ring: var(--ink); background: radial-gradient(60vw 70svh at 26% 52%, var(--white), var(--steel-96) 62%, color-mix(in srgb, var(--steel-80) 20%, var(--steel-96))); color: var(--ink); padding: 14svh var(--pad) 13svh; overflow: clip; }
-.med header { display: grid; grid-template-columns: 1fr minmax(0, 30em); gap: 30px 5vw; align-items: end; padding-bottom: 7svh; }
-.med h2 { font-size: var(--fs-project-wide); line-height: .86; letter-spacing: -.02em; margin-left: -.04em; }
-.med footer { display: grid; grid-template-columns: 1fr auto; gap: 20px 5vw; align-items: end; padding-top: 7svh; }
-/* The site it belongs to, standing behind the copy it makes. Its lower edge is behind that copy, or it would look like a loose end. */
-.med .site { grid-column: 2; grid-row: 1; align-self: start; margin: 0 clamp(18px, 1.8vw, 34px) 0 0; clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px); background: var(--white); aspect-ratio: 1.62; overflow: hidden; }
-.med .site img { display: block; width: 100%; height: auto; }
-.med .reader > .copy { grid-column: 2; grid-row: 1; margin: clamp(170px, 17vw, 300px) 0 0 -4vw; z-index: 1; }
-.med .built { color: var(--ink-2); max-width: 42em; }
-.med .lead { color: var(--ink); }
+.med h2 { font-size: var(--fs-project-wide); line-height: .86; letter-spacing: -.02em; margin: 0 0 6svh -.04em; }
+/* Right of the sheet, from the top: what it does, the copy, and how sure the reader is. The copy's lines stand level with the written ones. */
+.med .reader { grid-template-rows: auto 1fr auto; align-items: start; }
+.med .sheet { grid-row: 1 / 4; }
+.med-text { display: grid; gap: 20px; margin-top: calc(-1 * var(--fs-project-wide) * .86 - 6svh); min-height: calc(var(--fs-project-wide) * .86 + 6svh + var(--sheet) * .2); align-content: start; padding-bottom: clamp(20px, 3.4svh, 44px); }
+.med .certain { align-self: end; }
+.med .built { color: var(--ink-2); max-width: 46em; padding-top: 5svh; }
+.med .lead { color: var(--ink); max-width: 25em; }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .med { padding: 11svh var(--pad) 10svh; }
-  .med header, .med footer { grid-template-columns: 1fr; padding-bottom: 30px; }
-  /* A desktop page at the width of a phone cannot be read, and it stood between the sheet and its copy. The case study has it. */
-  .med .site, .with-site { display: none; }
-  .med .reader > .copy { grid-column: 1; grid-row: auto; margin: 0; }
-  .med h2 { font-size: var(--fs-project-full-tall); }
+  .med { padding: 9svh var(--pad) 7svh; }
+  .med h2 { font-size: var(--fs-project-full-tall); margin-bottom: 18px; }
+  .med .reader { grid-template-rows: none; } .med .sheet { grid-row: auto; }
+  .med-text { order: -1; margin: 0; min-height: 0; padding-bottom: 28px; }
+  .med .built { padding-top: 20px; }
 }

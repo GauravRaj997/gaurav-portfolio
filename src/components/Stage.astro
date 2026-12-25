@@ -17,7 +17,7 @@ const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', '
 {/* One pinned chapter. The page is finished without it: see .flat in stage.css. Layers: studio, the product's page, the canvas with the object, text. */}
 <div class="stage" id="stage">
   <div class="pin">
-    <div class="studio" aria-hidden="true"><i class="dusk"></i></div>
+    <div class="studio" aria-hidden="true"><i class="dawn"></i><i class="dusk"></i></div>
     <div class="set" aria-hidden="true">
       <Image class="still letter" src={letter} widths={[640, 1000, 1500, 2000]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 150vw, 100vw" loading="eager" fetchpriority="high" quality={78} alt="" />
       <canvas></canvas>
@@ -29,8 +29,8 @@ const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', '
         <p class="role">Software engineer</p>
         <p class="pitch">I design and build complete products: web apps, mobile apps, and the systems behind them.</p>
         <p class="acts"><Btn look="solid needs-js open-up">Open the G</Btn><Btn href="#work">See the projects</Btn></p>
+        <p class="hint needs-js">There is a working product inside it.</p>
       </div>
-      <p class="hint needs-js" aria-hidden="true">There is a working product in here.<br />Pull it apart, or scroll.</p>
     </section>
     <div class="grab" aria-hidden="true"></div>
     <i class="slot slot-letter" aria-hidden="true"></i><i class="slot slot-apart" aria-hidden="true"></i><i class="slot slot-screen" aria-hidden="true"></i><i class="slot slot-together" aria-hidden="true"></i>
@@ -45,8 +45,8 @@ const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', '
       <div class="panel p-product" data-scene="2">
         <h2 id="igri-h">IGRI Season 2</h2>
         <p class="lead">{pitch}</p>
-        <p class="try needs-js">This is not a picture. Change a result and the plates behind it work it out.</p>
-        <p class="acts"><Btn look="solid needs-js give-kill">Give Charlie a kill</Btn><Btn href="/work/igri">Case study</Btn><Btn href="https://igri-five.vercel.app">Open the live site</Btn></p>
+        <p class="try needs-js">It works. Give Team Charlie one more kill, and watch the plates behind it work out the new order.</p>
+        <p class="acts"><Btn look="solid needs-js give-kill">Change a result</Btn><Btn href="/work/igri">Read the case study</Btn></p>
         <p class="built">Next.js, Supabase, PostgreSQL. IGRI's own ranking rule, running here on sample teams.</p>
       </div>
       <div class="behind" data-screen="igri"><Board /></div>

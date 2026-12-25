@@ -28,8 +28,13 @@ test.describe('desktop', () => {
     await expect(page.locator('.facts a')).toHaveCount(0);
     await expect(page.locator('.facts')).toContainText('The source is private');
     await open(page, '/work/igri');
-    await expect(page.locator('.facts a')).toHaveAttribute('href', 'https://igri-five.vercel.app');
-    await expect(page.locator('.facts a')).toHaveCount(1);
+    await expect(page.locator('.facts')).toContainText('It is not online now');
+    // Every project's source is private and none is live (Brain.md, 2026-12-26): no page may send somebody to a dead address.
+    for (const path of ['/', '/work/igri', '/work/winter-arc', '/work/gategard', '/work/medread', '/about', '/contact']) {
+      await open(page, path);
+      expect(await page.locator('a[href*="github.com/GauravRaj997/"], a[href*="vercel.app"]').count(), path).toBe(0);
+      expect(await page.content(), path).not.toMatch(/View the source|live site|source is public/);
+    }
   });
 
   test('a check that passed in part does not get a plain tick', async ({ page }) => {
@@ -139,7 +144,7 @@ test.describe('desktop', () => {
     expect(await (await page.request.get('/robots.txt')).text()).toContain('Sitemap: ');
     await open(page, '/work/medread');
     const facts: unknown = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
-    expect(facts).toMatchObject({ '@type': 'SoftwareSourceCode', name: 'MedRead', codeRepository: 'https://github.com/GauravRaj997/medread' });
+    expect(facts).toMatchObject({ '@type': 'CreativeWork', name: 'MedRead' });
   });
 });
 

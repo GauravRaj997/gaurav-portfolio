@@ -1,12 +1,14 @@
 /* GateGard on the homepage: a night-blue yard that ends at the gate. */
-.guard { background: linear-gradient(var(--steel-19), var(--steel-22) 60%, var(--steel-26)); color: var(--ivory); padding-top: 14svh; overflow: clip; }
-.guard header { display: grid; grid-template-columns: 1.32fr 1fr; gap: clamp(28px, 4.4vw, 80px); align-items: end; padding: 0 var(--pad) 7svh; }
+.guard { background: linear-gradient(var(--steel-19), var(--steel-22) 60%, var(--steel-26)); color: var(--ivory); padding-top: 12svh; overflow: clip; }
+.guard header { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(300px, 1fr); gap: clamp(24px, 3.4vw, 64px); align-items: start; padding: 0 var(--pad) 5svh; }
 .guard h2 { font-size: var(--fs-project-wide); line-height: .86; letter-spacing: -.02em; margin-left: -.04em; }
 .guard-text { display: grid; gap: 14px; }
 .guard .lead { color: var(--steel-96); }
 .guard .built { color: var(--steel-77); }
+/* The model stands up into the room beside its own name. */
+@media (min-width: 1180px) and (min-height: 560px) { .guard .gate-tool:not(.drawn) .camera { margin-top: -11svh; } }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .guard { padding-top: 11svh; }
-  .guard header { grid-template-columns: 1fr; gap: 20px; padding-bottom: 34px; }
+  .guard { padding-top: 9svh; }
+  .guard header { grid-template-columns: 1fr; gap: 16px; padding-bottom: 12px; }
   .guard h2 { font-size: var(--fs-project-full-tall); }
 }

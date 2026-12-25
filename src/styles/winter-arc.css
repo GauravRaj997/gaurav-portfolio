@@ -1,23 +1,21 @@
 /* Winter Arc on the homepage: a big instrument on a pale bench, the heading behind its upper edge. */
-.arc { --ring: var(--ink); position: relative; background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); color: var(--ink); padding: 15svh var(--pad) 14svh; overflow: clip; }
+.arc { --ring: var(--ink); position: relative; background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); color: var(--ink); padding: 13svh var(--pad) 13svh; overflow: clip; }
 .arc h2 { font-size: var(--fs-project-full); line-height: .84; letter-spacing: -.025em; white-space: nowrap; margin-left: -.04em; }
-.arc header { display: grid; grid-template-columns: auto minmax(0, 26em); justify-content: space-between; align-items: end; gap: 0 4vw; }
-.arc .arc-tool { margin-top: 5svh; --dial: min(43vw, 80svh, 800px); }
-.arc .plan-phone { width: min(21.5vw, 350px); }
+.arc { --dial: min(46.5vw, 84svh, 900px); --list: min(22vw, 370px); --gap: clamp(24px, 3vw, 64px); }
+/* The text stands over the column it belongs to. */
+.arc header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, calc(100% - var(--dial) * 1.016 - var(--list) - var(--gap))); align-items: end; }
+.arc .arc-tool { margin-top: 6svh; --dial: inherit; }
+.arc .plan-phone { width: var(--list); }
 .arc .lead { color: var(--ink); }
 .arc .built { color: var(--ink-2); }
 .arc-text { display: grid; gap: 16px; }
-/* Beside the instrument: what to do, the same four times to type, then the app they come from, one screen at a size that can be read. */
-.arc .aside { padding-left: clamp(24px, 3vw, 56px); gap: 22px; grid-template-rows: auto auto auto minmax(0, 1fr); align-content: stretch; }
+/* Beside the instrument, and quieter than it: what to do, the same four times to type, and what this runs on. */
+.arc .aside { padding-left: var(--gap); }
 .arc-side { display: contents; }
-.arc-side .turn { font-weight: 500; max-width: 24em; }
-.arc .times { order: 1; } .arc .aside .built { order: 2; } .arc .app { order: 3; }
-/* It stands on the lower edge of the section, and the edge cuts it. */
-.app { contain: size; min-height: 200px; margin-bottom: -14svh; overflow: hidden; }
-.app .phone { width: min(100%, 22vw, 380px); padding: 7px; border-radius: 34px; }
-.app .phone img { display: block; width: 100%; height: auto; border-radius: 27px; }
+.arc-side .turn { font: 500 var(--fs-tool)/1.12 var(--display); letter-spacing: -.005em; max-width: 9.5em; text-wrap: balance; }
+.arc .times { order: 1; } .arc .aside .built { order: 2; }
 @media (min-width: 900px) and (max-width: 1179px), (max-width: 1179px) and (min-aspect-ratio: 1/1) {
-  .arc-tool, .arc .arc-tool { --dial: min(40vw, 80svh); }
+  .arc-tool, .arc, .arc .arc-tool { --dial: min(40vw, 80svh); } .arc { --list: 27vw; --gap: 24px; }
   .plan-phone, .arc .plan-phone { width: 27vw; border-radius: 34px; padding: 8px; }
   .plan { padding: 20px 12px 16px; border-radius: 26px; }
   .plan li { gap: 6px; font-size: 14px; }
@@ -25,21 +23,14 @@
   .arc .times input { padding: 0 6px; font-size: 15px; }
 }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .arc { padding: 11svh var(--pad) 10svh; }
+  .arc { padding: 9svh var(--pad) 7svh; }
   .arc header { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .arc h2 { font-size: var(--fs-project-full-tall); }
   .arc .arc-tool { margin-top: 26px; --dial: min(100%, 46svh, 620px); }
   .arc .plan-phone { width: 100%; }
   .arc .aside { gap: 0; }
   .arc .aside .arc-side .turn { order: -1; margin: 0 0 20px; }
-  .app { contain: none; height: 62svh; margin: 34px 0 -10svh; } .arc .aside .arc-side .app { order: 9; } .app .phone { width: min(100%, 340px); }
   .arc .times { display: grid; }
-}
-/* A tablet held upright has room for the times and the app side by side. */
-@media (min-width: 600px) and (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .arc .arc-tool { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 5vw; }
-  .arc .arc-tool > :first-child, .arc .plan-phone, .arc .aside .arc-side .turn { grid-column: 1 / 3; }
-  .arc .times { grid-column: 1; align-self: start; } .arc .aside .built { grid-column: 1; align-self: start; } .arc .aside .arc-side .app { grid-column: 2; grid-row: 4 / 7; height: 58svh; }
 }
 @media (max-height: 559px) and (min-aspect-ratio: 1/1) {
   /* Too narrow for the list beside the dial: the list goes under it, in two columns. */
@@ -49,6 +40,5 @@
   .arc .plan ol::before { display: none; }
   .arc .plan li { height: 36px; break-inside: avoid; font-size: 15px; }
   .arc .aside { grid-area: 1 / 2; }
-  .arc .app { display: none; }
   .arc header { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }

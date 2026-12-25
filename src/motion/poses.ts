@@ -8,7 +8,7 @@ export const SCENE = { letter: 0, apart: 1, product: 2, logic: 3, data: 4, toget
 /** Windows scrolled, and the scene that is reached there. Level stretches are rests: nothing moves while something is to be read or used. */
 export const TRACK: Record<'wide' | 'tall', readonly (readonly [windows: number, s: number])[]> = {
   wide: [[0, 0], [.8, 1], [1.08, 1], [1.9, 1.97], [2.2, 2.05], [2.6, 2.97], [2.88, 3.04], [3.24, 3.97], [3.52, 4.03], [4.06, 5], [4.22, 5]],
-  tall: [[0, 0], [.76, 1], [1.02, 1], [1.8, 1.97], [2.1, 2.05], [2.48, 2.97], [2.76, 3.04], [3.1, 3.97], [3.38, 4.03], [3.9, 5], [4.04, 5]],
+  tall: [[0, 0], [.7, 1], [.94, 1], [1.66, 1.97], [1.93, 2.05], [2.28, 2.97], [2.54, 3.04], [2.86, 3.97], [3.12, 4.03], [3.6, 5], [3.74, 5]],
 };
 const between = (x: number, track: readonly (readonly [number, number])[], from: 0 | 1, to: 0 | 1): number => {
   const n = track.findIndex((k) => k[from] >= x), b = track[n < 0 ? track.length - 1 : n], a = track[n - 1];
@@ -37,7 +37,7 @@ const APART: Record<Part, number> = { bolts: 3.55, face: 2.2, glass: 1.45, logic
 const FILED: Record<'logic' | 'data' | 'base', Place> = { logic: [.075, -.03, -.62, 0, 0, 0], data: [.15, -.06, -1.05, 0, 0, 0], base: [.225, -.09, -1.5, 0, 0, 0] };
 const OUT: Record<'wide' | 'tall', Place> = { wide: [.86, -.02, -.5, 0, -.3, 0], tall: [.08, -.46, -.5, .3, 0, 0] };
 const CAMERA = {
-  letter: { az: -.36, el: .15 }, apart: { wide: { az: .95, el: .17, units: 3.35 }, tall: { az: .5, el: .42, units: 4.75 } }, together: { az: .34, el: .1 },
+  letter: { az: -.5, el: .1 }, apart: { wide: { az: .95, el: .17, units: 3.35 }, tall: { az: .5, el: .42, units: 4.75 } }, together: { az: .34, el: .1 },
 } as const;
 /** Height of the letter and of the screen in object units: how a box on the page becomes a distance. */
 const LETTER = 2.62, SCREEN_H = 2.44;
@@ -76,15 +76,17 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
     parts,
     az: az + touch.tiltX * .13 * free - .2 * touch.pull * (1 - wideOpen), el: el + touch.tiltY * .05 * free,
     span: lerp(lerp(lerp(span(slots.letter, LETTER), span(slots.apart, apart.units), wideOpen), span(slots.screen, SCREEN_H), turn), span(slots.together, LETTER), home) * (1 + .22 * touch.pull * (1 - wideOpen)),
-    x: at('x'), y: at('y'), focus: [0, 0], last: 0, gain: 1, pivot: .5 * (1 - onStage),
+    x: at('x'), y: at('y'), focus: [0, 0], last: 0, gain: 1 + .34 * lampUp(s), pivot: .5 * (1 - onStage),
     lay: tall ? ease(s, .1, .95) * (1 - ease(s, 1.02, 1.6)) : 0,
-    light: lerp(lerp(lerp(.42 - touch.glance, -.8, wideOpen), .1 + .55 * (s - 3) * onStage, turn), .15, home) + touch.tiltX * .1 * free,
+    light: lerp(lerp(lerp(.35 - touch.glance, -.8, wideOpen), .1 + .55 * (s - 3) * onStage, turn), .15, home) + touch.tiltX * .1 * free,
     bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1.08, 1.6), ease(s, 4.55, 5)),
-    sleep: lerp(lerp(.87, .8, wideOpen), .87, home),
+    sleep: lerp(lerp(.8, .76, wideOpen), .84, home),
     wake: awake(s) ? 1 : 0,
   };
 }
 
+/** The lamp is turned up while the letter is open: 0 to 1. */
+export const lampUp = (s: number): number => ease(s, .1, .9) * (1 - ease(s, 1.06, 1.56));
 /** The studio's lights: 1 lit, 0 only the screen. */
 export const studioLight = (s: number): number => 1 - ease(s, 1.14, 1.72) * (1 - ease(s, 4.16, 4.86));
 /**

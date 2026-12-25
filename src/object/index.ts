@@ -34,7 +34,7 @@ const TRIP: readonly Leg[] = [
 ];
 
 
-export async function mount(canvas: HTMLCanvasElement, { phone = false, look = LOOKS.studio }: { phone?: boolean; look?: Look } = {}): Promise<MachinedObject> {
+export async function mount(canvas: HTMLCanvasElement, { phone = false, look = LOOKS.lamp }: { phone?: boolean; look?: Look } = {}): Promise<MachinedObject> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // each check makes the page wait for the graphics card
   renderer.toneMapping = look.tone;

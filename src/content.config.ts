@@ -17,9 +17,7 @@ const work = defineCollection({
       pitch: text,
       kind: text,
       stack: z.array(text).min(1),
-      live: z.url().optional(),
-      source: z.url().optional(),
-      /** Said in place of a link when the source is private or there is no live version. */
+      /** Where it can be seen. No project has a public source or a live version (Brain.md, 2026-12-26), so this is said in words. */
       availability: text,
       problem: text,
       solution: text,

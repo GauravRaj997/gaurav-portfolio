@@ -3,8 +3,7 @@ order: 2
 pitch: A phone app that turns a 90-day home fitness plan into one checklist for today and a workout that guides you set by set.
 kind: Mobile app
 stack: [React Native, Expo, TypeScript, AsyncStorage]
-source: https://github.com/GauravRaj997/winter-arc
-availability: The source is public. There is no store release or hosted version yet.
+availability: There is no store release or hosted version yet.
 
 problem: >-
   A 90-day plan is easy to write and hard to follow on a day that starts at five and ends at the office. A long document does not

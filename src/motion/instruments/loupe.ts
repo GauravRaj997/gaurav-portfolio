@@ -23,6 +23,7 @@ export const loupe: Scene = ({ mode, signal }) => {
   const show = (i: number) => {
     if (i === line) return;
     line = i;
+    written.forEach((l, n) => { l.classList.toggle('now', n === i); });
     rows.forEach((row, n) => { row.classList.toggle('now', n === i); if (n <= i) row.classList.add('read'); });
     handle.ariaValueNow = String(i + 1); handle.ariaValueText = `Line ${i + 1}. ${pick(rows, i).innerText.split('\n').map((s) => s.trim().replace(/\.$/, '')).filter(Boolean).join('. ')}.`;
   };
@@ -32,6 +33,15 @@ export const loupe: Scene = ({ mode, signal }) => {
     glass.style.setProperty('--x', `${x.toFixed(1)}px`); glass.style.setProperty('--y', `${y.toFixed(1)}px`);
     const nearest = written.reduce((best, _, i) => (Math.abs(middle(i) - at.y) < Math.abs(middle(best) - at.y) ? i : best), 0);
     if (at.y > middle(0) - .06) show(nearest);
+    thread();
+  };
+  /** From the end of the written line, under the sheet's edge, to the row it became. One bend, cut at the site's angle. */
+  const wire = one('.trace path', reader);
+  const thread = () => {
+    if (tall || line < 0) return;
+    const o = reader.getBoundingClientRect(), a = pick(written, line).getBoundingClientRect(), b = pick(rows, line).getBoundingClientRect(), c = one('.copy', reader).getBoundingClientRect();
+    const y0 = a.top + a.height * .62 - o.top, y1 = b.top + 27 - o.top, x1 = c.left - o.left + 2, lean = Math.min(Math.abs(y1 - y0), 44), x = x1 - 26;
+    wire.setAttribute('d', `M${(a.right - o.left).toFixed(1)} ${y0.toFixed(1)}H${(x - lean).toFixed(1)}L${x.toFixed(1)} ${(y0 + Math.sign(y1 - y0) * lean).toFixed(1)}V${y1.toFixed(1)}H${x1.toFixed(1)}`);
   };
   const aim = (x: number, y: number) => { to.x = clamp(x, .08, .84); to.y = clamp(y, .08, .94); };
   const take = () => { seen.taken = true; };
@@ -93,6 +103,6 @@ export const loupe: Scene = ({ mode, signal }) => {
     if (seen.taken) return;
     aim(lerp(.34, .62, (pass.t * 3) % 1), lerp(middle(0) - .02, middle(2), Math.min(1, pass.t * 1.12)));
   } });
-  gsap.from(sheet, { rotation: tall ? 2 : 5, y: () => innerHeight * .16, duration: TIME.heading, ease: EASE.arrive, scrollTrigger: { trigger: reader, start: 'top 82%' } });
+  gsap.from(sheet, { rotation: tall ? 2 : 5, y: () => innerHeight * .16, duration: TIME.heading, ease: EASE.arrive, onUpdate: thread, scrollTrigger: { trigger: reader, start: 'top 82%' } });
   aim(.34, middle(0) - .02); Object.assign(at, to); draw();
 };

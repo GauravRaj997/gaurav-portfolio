@@ -9,16 +9,14 @@
 .job h3 { font-size: var(--fs-sub); }
 /* The blank on its fixture, lying across the end of the bench. */
 .fixture { width: 118%; max-width: none; height: auto; margin: 0 0 -1.5vw -13%; }
-/* Who made it, on one enamel plate over the dark. */
+/* Who made it: a sheet from the bench, with four rules struck out and a drawing of why. */
 .ivory { position: relative; z-index: 2; background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); color: var(--ink); clip-path: polygon(72px 0, 100% 0, 100% calc(100% - 72px), calc(100% - 72px) 100%, 0 100%, 0 72px); margin: -72px 0; }
-.background { display: grid; grid-template-columns: 1.15fr 1fr; gap: 9svh 6vw; padding: 17svh var(--pad) calc(9svh + 72px); align-items: end; }
+.background { display: grid; grid-template-columns: 1.24fr 1fr; gap: 8svh 6vw; padding: 17svh var(--pad) calc(14svh + 72px); align-items: end; }
 .bg-line { font-size: var(--fs-project); line-height: .92; letter-spacing: -.02em; max-width: 5em; }
-.bg-text { display: grid; gap: 16px; }
-.bg-text .lead { color: var(--ink); }
-.bg-text p:not(.lead, .acts) { color: var(--ink-2); }
-/* Four rules on a sheet, each struck out with the light, and the one that took its place beside it. */
-.crossed { grid-column: 1 / 3; }
-.crossed li { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 6vw; padding: clamp(20px, 3.4svh, 34px) 0 clamp(24px, 4svh, 40px); border-top: 2px solid var(--ink); align-items: baseline; }
+.background > .lead { font: 500 var(--fs-tool)/1.22 var(--display); letter-spacing: -.005em; max-width: 21em; }
+.flare .btn.quiet .face { padding-inline: 0; }
+.crossed, .bg-end { grid-column: 1 / 3; }
+.crossed li { display: grid; grid-template-columns: 1.05fr minmax(280px, .86fr) 1fr; gap: 0 clamp(28px, 4.6vw, 96px); padding: clamp(26px, 4.2svh, 52px) 0; border-top: 2px solid var(--ink); align-items: center; }
 .crossed p { max-width: none; }
 .crossed :is(.was, .now > p:first-child) { font: 600 var(--fs-crossed)/1.04 var(--display); letter-spacing: -.012em; text-wrap: balance; }
 .crossed .was { color: var(--stone-48); }
@@ -27,18 +25,33 @@
 .crossed ins { text-decoration: none; }
 .crossed .because { margin-top: 12px; color: var(--ink-2); font-size: var(--fs-large); line-height: 1.45; max-width: 30em; }
 .crossed .see a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; color: var(--ink); font-size: var(--fs-large); text-underline-offset: 5px; }
+/* Drawn in ink, corrected in copper. */
+.sketch { width: 100%; max-width: 420px; height: auto; overflow: visible; }
+.sketch :is(.d, .h) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: square; }
+.sketch .h { stroke-width: 1; stroke: var(--stone-59); }
+.sketch .c { stroke: var(--copper-54); stroke-width: 2.6; } .sketch .dash { stroke-dasharray: 5 6; }
+.sketch .f { fill: var(--ink); } .sketch text { font: 400 15px var(--text); fill: var(--ink-2); }
+.sketch .b { font: 600 19px var(--display); fill: var(--ink); } .sketch .inv { fill: var(--ivory); } .sketch .faint { fill: var(--stone-48); }
+.sketch .m { text-anchor: middle; } .sketch .e { text-anchor: end; }
+.bg-end { display: grid; grid-template-columns: 1.7fr 1fr; gap: 4svh 6vw; align-items: end; padding-top: clamp(40px, 8svh, 90px); border-top: 2px solid var(--ink); }
+.common { font: 600 var(--fs-statement)/1.02 var(--display); letter-spacing: -.015em; max-width: 15em; text-wrap: balance; }
+.bg-text { display: grid; gap: 18px; }
+.bg-text p:not(.acts) { color: var(--ink-2); }
 /* A strip of the plate above lies over its first 72px: that much taller, the last frame is the letter's alone. */
 main:has(.stage) + .foot { padding-top: calc(15svh + 72px); min-height: calc(100svh + 72px); }
 
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .building { padding: 9svh var(--pad) 13svh; }
-  .bench { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .building { padding: 8svh var(--pad) 11svh; }
+  .bench { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 4svh; }
   .flare .shot { margin: 0 calc(var(--pad) * -1) 0 0; }
   .fixture { width: 116%; margin: 0 0 -10px -10%; }
   .ivory { margin: -34px 0; clip-path: polygon(34px 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%, 0 34px); }
-  .background { grid-template-columns: minmax(0, 1fr); padding: 12svh var(--pad) 13svh; gap: 34px; }
+  .background { grid-template-columns: minmax(0, 1fr); padding: 10svh var(--pad) 10svh; gap: 28px; }
   .bg-line { font-size: var(--fs-project-full-tall); }
-  .crossed { grid-column: 1; }
-  .crossed li { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 22px 0 26px; }
+  .crossed, .bg-end { grid-column: 1; }
+  .crossed li { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0 16px; }
+  .sketch { max-width: 290px; } .sketch text { font-size: 17px; } .sketch .b { font-size: 21px; }
+  .crossed .because { margin-top: 6px; font-size: var(--fs-body); }
+  .bg-end { grid-template-columns: minmax(0, 1fr); padding-top: 34px; }
   main:has(.stage) + .foot { padding-top: calc(11svh + 34px); }
 }

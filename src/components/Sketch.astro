@@ -1,0 +1,28 @@
+---
+/** Why each crossed-out rule breaks, drawn. The numbers are the projects' own: see `challenges` and `decisions` in src/content/work, and the thresholds in src/mechanisms. */
+interface Props { of: 'swap' | 'rep' | 'guess' | 'name' }
+const { of } = Astro.props;
+---
+{of === 'swap' && <svg class="sketch" viewBox="0 0 330 150" role="img" aria-label="First and second place. Alpha has been entered as second, where Bravo already is.">
+  <text x="0" y="42">1st</text><text x="0" y="116">2nd</text>
+  <path class="d" d="M52 14H190V60H52Z" /><path class="d" d="M52 88H190V134H52Z" />
+  <text x="66" y="117" class="b">Bravo</text>
+  <path class="d c" d="M206 37C276 37 282 104 222 111M234 100L220 111L235 119" />
+  <text x="250" y="42" class="b">Alpha</text><path class="d c" d="M122 98L142 124M142 98L122 124" />
+</svg>}
+{of === 'rep' && <svg class="sketch" viewBox="0 0 330 150" role="img" aria-label="Three sets of 10 last time. For the next one, 11 with a question mark.">
+  {[0, 1, 2].map((i) => <><path class="d f" d={`M${i * 58} 46H${i * 58 + 42}V112H${i * 58}Z`} /><text x={i * 58 + 21} y="86" class="b m inv">10</text></>)}
+  <path class="d c dash" d="M204 38H246V112H204Z" /><text x="225" y="83" class="b m">11?</text>
+  <text x="0" y="142">Last time</text><text x="204" y="142">Next time</text>
+</svg>}
+{of === 'guess' && <svg class="sketch" viewBox="0 0 330 150" role="img" aria-label="A scale from 0 to 100 percent. A person seen at 41 percent is under the mark at 50.">
+  <path class="d" d="M2 96H326M2 88V104M326 88V104" /><path class="d c" d="M164 70V116" />
+  {Array.from({ length: 13 }, (_, i) => <path class="h" d={`M${8 + i * 12} 96L${18 + i * 12} 78`} />)}
+  <circle class="f" cx="135" cy="96" r="7" /><path class="d" d="M135 84V46" />
+  <text x="135" y="34" class="b m">person, 41%</text><text x="164" y="140" class="m">50%</text><text x="0" y="140">0</text><text x="326" y="140" class="e">100%</text>
+</svg>}
+{of === 'name' && <svg class="sketch" viewBox="0 0 330 150" role="img" aria-label="The sheet says Cetrizine 10mg once daily. The nearest name in the list is Cetirizine, 57 percent alike. It takes 60.">
+  <text x="0" y="20">Read</text><text x="0" y="50" class="b">Cetrizine 10mg once daily</text>
+  <path class="d c dash" d="M14 62V94" /><text x="30" y="84">57% alike, and it takes 60%</text>
+  <text x="0" y="120" class="b faint">Cetirizine</text><path class="d c" d="M-2 115H92" /><text x="104" y="120">nearest name</text>
+</svg>}

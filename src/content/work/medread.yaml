@@ -3,8 +3,7 @@ order: 4
 pitch: Upload a photo of a prescription and get a typed copy, with anything unclear sent to a person to check.
 kind: Web app
 stack: [Next.js, TypeScript, PostgreSQL, Prisma, Redis, BullMQ, S3 storage, Google Cloud Vision]
-source: https://github.com/GauravRaj997/medread
-availability: The source is public. There is no live version.
+availability: There is no live version.
 
 problem: >-
   Handwritten prescriptions are hard to read, and a wrong guess about a medicine is worse than no answer. A tool that reads them

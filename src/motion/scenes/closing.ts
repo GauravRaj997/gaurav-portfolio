@@ -16,6 +16,7 @@ export const closing: Scene = ({ mode }) => {
   // Each rule is read first, then struck out, and only then does the other one arrive. That order is the point.
   for (const row of all('.crossed li')) gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 90%' } })
     .fromTo(one('del', row), { '--cut': '0%' }, { '--cut': '100%', duration: TIME.reveal, delay: TIME.settle, ease: EASE.wipe })
+    .fromTo(one('.sketch', row), { clipPath: 'inset(-6% 100% -6% -2%)' }, { clipPath: 'inset(-6% -2% -6% -2%)', duration: TIME.heading, ease: EASE.wipe, clearProps: 'clipPath' }, '<.25')
     .fromTo(one('.now', row), { clipPath: 'inset(-10% 100% -10% 0%)' }, { clipPath: 'inset(-10% 0% -10% 0%)', duration: TIME.heading, ease: EASE.arrive, clearProps: 'clipPath' }, '>-.12');
 };
 

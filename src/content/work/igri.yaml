@@ -3,8 +3,7 @@ order: 1
 pitch: A tournament website where teams sign up, organisers enter match results, and the leaderboard works itself out.
 kind: Web app
 stack: [Next.js, React, JavaScript, Supabase, PostgreSQL, Vercel]
-live: https://igri-five.vercel.app
-availability: The site is live. The source is private.
+availability: It is not online now. The source is private.
 
 problem: >-
   A tournament has a lot of moving parts: sign-ups, squads, stages, a match schedule, and standings that change after every
@@ -59,7 +58,7 @@ decisions:
       not every second.
 
 outcome:
-  - text: Live on Vercel. All six public pages loaded, and the organiser's panel sent a signed-out visitor to the login page.
+  - text: While it was on Vercel, all six public pages loaded, and the organiser's panel sent a signed-out visitor to the login page.
     note: Checked on 25 December 2026.
   - text: A production build passes from a clean install.
     note: Checked on 24 December 2026.
@@ -67,7 +66,7 @@ outcome:
     note: Sign-in and file storage were stand-ins in that run.
 
 limits:
-  - The live site has no season in it yet, so its pages show placeholders. The screenshots use sample teams.
+  - No season had been played when these pictures were taken. The screenshots use sample teams.
   - There are no automated tests in the project yet. Each push only checks that the site builds.
   - It does not send confirmation emails or export registrations.
 

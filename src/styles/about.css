@@ -1,8 +1,8 @@
 /* About. The four plates, then each habit under a loupe, then the parts list. */
-.who { position: relative; min-height: 100svh; padding: calc(82px + 6svh) var(--pad) 14svh; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr auto; gap: 5svh 4vw; background: radial-gradient(74vw 62svh at 66% 34%, var(--studio-1), var(--studio-2) 52%, var(--studio-3)); color: var(--ink); --ring: var(--ink); }
+.who { position: relative; min-height: 100svh; padding: calc(82px + 6svh) var(--pad) 14svh; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr auto; gap: 5svh 4vw; background: var(--studio); --ring: var(--ivory); }
 .who h1 { font-size: var(--fs-project-wide); line-height: .88; max-width: 5.4em; align-self: end; }
-.who-text { display: grid; gap: 16px; max-width: 36em; color: var(--ink-soft); }
-.who .lead { color: var(--ink); }
+.who-text { display: grid; gap: 16px; max-width: 36em; color: var(--stone-86); }
+.who .lead { color: var(--ivory); }
 .tower { --p: min(35vw, 56svh); grid-column: 2; grid-row: 1 / 3; align-self: center; justify-self: center; width: var(--p); }
 .tower li { position: relative; }
 .tower li + li { margin-top: calc(var(--p) * -.575); }
@@ -11,7 +11,7 @@
 .tower li:nth-child(3) { z-index: 2; }
 .tower li:nth-child(4) { z-index: 1; }
 .tower img { width: 100%; height: auto; }
-.tower span { position: absolute; left: 91%; top: 40%; padding: 5px 0 0 34px; border-top: 1px solid var(--ink); font: 500 var(--fs-large)/1.2 var(--display); white-space: nowrap; }
+.tower span { position: absolute; left: 91%; top: 40%; padding: 5px 0 0 34px; border-top: 1px solid var(--stone-63); font: 500 var(--fs-large)/1.2 var(--display); white-space: nowrap; }
 
 /* Each claim is set across the page, and the screen that shows it is held under a loupe with the page's own cut corners. */
 .habits { padding: 6svh var(--pad) 16svh; background: linear-gradient(var(--carbon), var(--graphite)); clip-path: polygon(0 0, calc(100% - 72px) 0, 100% 72px, 100% 100%, 0 100%); margin-top: -72px; padding-top: calc(72px + 10svh); display: grid; gap: 15svh; overflow: clip; }

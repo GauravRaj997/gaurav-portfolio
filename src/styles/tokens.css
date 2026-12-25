@@ -20,8 +20,8 @@
   --stone-86: #d3d1c7; --stone-87: #d9d5c6; --stone-89: #dddbd1; --stone-92: #e6e4da; --stone-96: #f4f2ea;
   --stone-99: #fffaf4;
 
-  /* The lit studio: warm grey paper under a big soft box. */
-  --studio-1: #d6d2c9; --studio-2: #b4afa4; --studio-3: #918c81; --ink-soft: #2a2923;
+  /* The studio: one lamp behind the letter, one pool of light on the floor, and dark. */
+  --studio-1: #57524a; --studio-2: #2b2925; --studio-3: #171614; --studio-floor: #8a7f6c;
 
   /* Bare copper, from the bottom of a cut to its lit edge. */
   --copper-18: #1c0d06; --copper-23: #2e1409; --copper-26: #3d1606;
@@ -50,13 +50,14 @@
   --fs-button-large: 1.25rem;
   --fs-key: 24px;
 
-  --fs-role-tall: 28px;
+  --fs-role-tall: min(32px, 8.3vw);
 
   --fs-plate-tall: 34px;
 
-  --fs-masthead: min(10.72vw, 24svh);
-  --fs-pitch: clamp(1rem, min(1.25vw, 2.2svh), 1.25rem);
-  --fs-role: clamp(26px, min(2.7vw, 4.4svh), 46px);
+  /* The opening: name, role, sentence are 1 to .39 to .18, so that the second and third are read too. */
+  --fs-masthead: min(8.5vw, 17.4svh);
+  --fs-pitch: clamp(1.125rem, min(1.55vw, 2.8svh), 1.75rem);
+  --fs-role: clamp(30px, min(3.3vw, 6svh), 72px);
   --fs-section: clamp(44px, min(5.6vw, 10.4svh), 104px);
   --fs-invite-line: clamp(38px, min(4.5vw, 8.4svh), 84px);
   --fs-plate: clamp(26px, 2.35vw, 44px);
@@ -102,7 +103,13 @@
 }
 
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  :root { --fs-masthead: min(17vw, 11.5svh); }
+  :root { --fs-masthead: min(16.2vw, 10.4svh); }
+}
+
+/* Every page opens and closes in this room. */
+:root { --studio: radial-gradient(60vw 16svh at var(--lit-x, 72%) 95%, color-mix(in srgb, var(--studio-floor) 60%, transparent), transparent 74%), radial-gradient(46vw 66svh at var(--lit-x, 72%) 42%, var(--studio-1), var(--studio-2) 56%, transparent), var(--studio-3); }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  :root { --studio: radial-gradient(120vw 9svh at 55% var(--lit-floor, 66%), color-mix(in srgb, var(--studio-floor) 58%, transparent), transparent 74%), radial-gradient(110vw 40svh at 60% 44%, var(--studio-1), var(--studio-2) 60%, transparent), var(--studio-3); }
 }
 
 /* Brushed plate: the grain is a rendered picture (scripts/render-stills.ts), the light on it is the letter's, a bright band that falls off. */

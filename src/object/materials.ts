@@ -63,6 +63,9 @@ export const LOOKS = {
   /** B: a dark workshop with one lamp. */
   workshop: { tone: ACESFilmicToneMapping, room: .012, wall: .02, ground: .045, key: 210, keyColor: 0xffe2bd, rim: .5, rimColor: 0xff9a62, fill: .04, panels: [
     [7, 3.4, [-2, 8, 2], WARM, 8], [1.1, 11, [-8.2, .6, 3], WARM, 17], [2.6, 9, [6.2, 1.2, 7.4], DAY, 1.6], [1.2, 9, [8.4, 1, -3], EMBER, 7]] },
+  /** The site's light since V3.2: B's one lamp, with a cool window opposite so that blued steel stays blue, and a warm strip behind for the copper's edge. */
+  lamp: { tone: ACESFilmicToneMapping, room: .012, wall: .026, ground: .07, key: 215, keyColor: 0xffe6c8, rim: .6, rimColor: 0xffa06c, fill: .2, panels: [
+    [7.5, 3.8, [-2, 8, 2], WARM, 7], [1.2, 11, [-8.2, .6, 3], WARM, 16], [2.8, 8, [7, 2, 7], DAY, 2.3], [2.6, 5, [2.6, 4.2, 9.2], DAY, .42], [1.2, 9, [8.4, 1, -3], EMBER, 6.5]] },
   /** C: a light sweep with black flags, so that faces fall off and edges still catch a line. */
   studio: { tone: ACESFilmicToneMapping, room: .03, wall: .075, ground: .3, key: 165, keyColor: 0xfff0dc, rim: .3, rimColor: 0xffb285, fill: .05, panels: [
     [9, 4.4, [-1, 8, 1.5], WARM, 5.6], [1.4, 11, [-8.2, .6, 3], WARM, 14], [5, 7, [6.6, 3.4, 7.6], DAY, 2.7], [3.6, 6, [-4.2, 3, 9.4], WARM, 1.9], [1.2, 9, [8.4, 1, -3], EMBER, 5]] },
@@ -155,7 +158,7 @@ export async function materials(phone: boolean) {
     // Warm aluminium, blasted and then brushed once: the face everybody sees.
     enamel: work(new MeshPhysicalMaterial({ color: 0xdfd7ca, metalness: 1, roughness: .74, roughnessMap: tBrushed, bumpMap: tBrushed, bumpScale: .1, anisotropy: phone ? .3 : .55 }), 'face', { edge: .16, side: .34 }),
     copper: work(new MeshPhysicalMaterial({ color: 0xd98259, metalness: 1, roughness: .62, roughnessMap: tBrushed, bumpMap: tBrushed, bumpScale: .16, anisotropy: phone ? .4 : .7 }), 'copper', { edge: .14, side: .3, cutEdge: 1.2 }),
-    steel: work(new MeshPhysicalMaterial({ color: 0x4b586c, metalness: 1, roughness: .5, roughnessMap: tBrushed, bumpMap: tBrushed, bumpScale: .12, anisotropy: phone ? .3 : .5 }), 'steel', { edge: .12, side: .28, cutEdge: 2.2 }),
+    steel: work(new MeshPhysicalMaterial({ color: 0x52647f, metalness: 1, roughness: .5, roughnessMap: tBrushed, bumpMap: tBrushed, bumpScale: .12, anisotropy: phone ? .3 : .5 }), 'steel', { edge: .12, side: .28, cutEdge: 2.2 }),
     graphite: work(new MeshStandardMaterial({ color: 0x5a5957, metalness: .9, roughness: .95, roughnessMap: tBlasted, bumpMap: tBlasted, bumpScale: .5 }), 'graphite', { edge: .3, side: .5, cutEdge: 1.5 }),
     polished: work(new MeshPhysicalMaterial({ color: 0xcfcac0, metalness: 1, roughness: .42, roughnessMap: tSmudge }), 'polished', { edge: .1, side: .2 }),
     // The lining behind each plate. It takes no light, so the gap between two plates is a line of shadow and not a glow.

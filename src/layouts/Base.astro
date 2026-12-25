@@ -15,7 +15,7 @@ interface Props { title: string; description: string; /** Picture shown when the
 const { title, description, image = card, facts } = Astro.props;
 const TYPE = ['clash-display@500,600', 'general-sans@400,500,600'].map((family) => `https://api.fontshare.com/v2/css?f[]=${family}&display=swap`);
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const shared = await getImage({ src: image, width: 1200, height: 630, fit: 'contain', background: image === card ? '#bbb6aa' : '#141412', format: 'jpg' });
+const shared = await getImage({ src: image, width: 1200, height: 630, fit: 'contain', background: image === card ? '#24221f' : '#141412', format: 'jpg' });
 ---
 <!doctype html>
 <html lang="en" class="nojs still flat">

@@ -8,6 +8,7 @@ const LINES = [['Paracetamol 500 mg 1-0-1', 'Paracetmol 500 mg 1-0-1'], ['Cetiri
 const lines = LINES.map(([written, read]) => { const found = findClosestMedicine(read), { dosage, frequency } = extractDosageDetails(read); return { written, read, ...found, alike: Math.round(found.similarityScore * 100), details: [dosage, frequency].filter(Boolean).join(', ') }; });
 ---
 <div class="reader">
+  <svg class="trace" aria-hidden="true"><path /></svg>
   <div class="sheet" data-screen="medread">
     {/* The same sheet twice: as it lies there, and as the glass shows it. */}
     {['paper', 'glass'].map((kind) => <div class={kind} {...(kind === 'paper' ? { role: 'img', 'aria-label': 'A handwritten prescription, made up for this page: three medicines from Dr Example at Sample Clinic.' } : { 'aria-hidden': 'true' })}><div class="ink">

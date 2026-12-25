@@ -21,7 +21,7 @@ const { project: { id, data: p }, next, previous } = Astro.props;
 const has = (key: string): key is keyof typeof PAGES => key in PAGES;
 if (!has(id) || !has(next.id)) throw new Error(`${id} or ${next.id} needs an entry in PAGES and a component in src/components/cases`);
 const upright = next.data.cover.src.width < next.data.cover.src.height;
-const facts = { '@context': 'https://schema.org', '@type': p.source ? 'SoftwareSourceCode' : 'CreativeWork', name: p.name, description: p.pitch, author: { '@type': PERSON['@type'], name: NAME }, ...(p.source && { codeRepository: p.source }), ...(p.live && { url: p.live }) };
+const facts = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: p.pitch, author: { '@type': PERSON['@type'], name: NAME } };
 ---
 <Base title={`${p.name}, by ${NAME}`} description={p.pitch} image={p.cover.src} facts={facts}>
   <article class="case" data-project={id} aria-labelledby="case-h">

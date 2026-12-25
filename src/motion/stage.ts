@@ -10,7 +10,7 @@ import { SCREEN } from '~/object/state';
 import { SplitText } from 'gsap/SplitText';
 import { board } from './board';
 import { all, canDraw, lerp, one } from './dom';
-import { type Box, closingPose, awake, editable, named, poseAt, present, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
+import { type Box, closingPose, awake, editable, lampUp, named, poseAt, present, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
 import { chapter as whereabouts } from './place';
 import { jump, placeOf, stopTravel, topOf, travel, travelTo } from './scroll';
 import type { Scene } from './setup';
@@ -68,12 +68,11 @@ function entrance() {
   const name = SplitText.create('.hero h1', { type: 'words,chars', mask: 'words', aria: 'auto' });
   gsap.from(name.chars, { yPercent: 108, duration: TIME.heading, stagger: .022, ease: EASE.arrive, onComplete: () => { name.revert(); } });
   gsap.from('.who > *', { y: 26, clipPath: 'inset(0 0 100% 0)', duration: TIME.reveal, stagger: .09, delay: .45, ease: EASE.arrive, clearProps: 'clipPath,transform' });
-  gsap.from('.hint', { clipPath: 'inset(0 100% 0 0)', duration: TIME.reveal, delay: 1.1, ease: EASE.wipe, clearProps: 'clipPath' });
 }
 let entered = false;
 
 export const stage: Scene = ({ mode, signal }) => {
-  const chapter = one('#stage'), pin = one('.pin', chapter), set = one('.set', pin), canvas = one<HTMLCanvasElement>('.set canvas'), under = one('.behind', chapter), page = one('.page', under), dusk = one('.dusk', pin);
+  const chapter = one('#stage'), pin = one('.pin', chapter), set = one('.set', pin), canvas = one<HTMLCanvasElement>('.set canvas'), under = one('.behind', chapter), page = one('.page', under), dusk = one('.dusk', pin), dawn = one('.dawn', pin);
   const shape = mode.tall ? 'tall' : 'wide', scenes = all('[data-scene]', chapter).map((node) => ({ node, scene: Number(node.dataset['scene']) })), hero = one('.hero', pin), names = all('.layers li', chapter);
   const slot = { letter: one('.slot-letter', pin), apart: one('.slot-apart', pin), screen: one('.slot-screen', pin), together: one('.slot-together', pin) };
   const entry = one('.entry', chapter), entryHome = one('.page', chapter), why = one('.why', chapter);
@@ -158,7 +157,7 @@ export const stage: Scene = ({ mode, signal }) => {
     // The form stays while there is something to change: from the product to its data.
     entry.classList.toggle('gone', !editable(s));
     const light = studioLight(s);
-    dusk.style.opacity = (1 - light).toFixed(3); root.classList.toggle('dim', light < .5 && scrollY < top + chapter.offsetHeight - 60);
+    dawn.style.opacity = lampUp(s).toFixed(3); dusk.style.opacity = (1 - light).toFixed(3); root.classList.toggle('dim', light < .5 && scrollY < top + chapter.offsetHeight - 60);
   }
   const pose = () => {
     if (!object) return;
@@ -291,7 +290,7 @@ export const stage: Scene = ({ mode, signal }) => {
     if (inChapter()) kept = target;
     set.append(canvas); // it may be in the footer
     gsap.ticker.remove(tick); ScrollTrigger.removeEventListener('refresh', start); root.classList.remove('dim', 'gl');
-    under.style.cssText = ''; page.style.clipPath = ''; dusk.style.opacity = '';
+    under.style.cssText = ''; page.style.clipPath = ''; dusk.style.opacity = dawn.style.opacity = '';
     for (const node of [hero, entry, ...names, ...scenes.map((x) => x.node)]) { node.classList.remove('gone'); node.style.transform = ''; }
     aim.pull = 0; touch.pull = 0;
   }, { once: true });
