@@ -152,7 +152,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 /* The smallest phones, and an iPhone SE with its bars showing. What the board shows and its answer come first. */
 @media (max-width: 599px) and (max-height: 659px) and (max-aspect-ratio: 1/1) {
   .js:not(.flat) :is(.layers li p, .p-product .lead) { display: none; }
-  .js:not(.flat) .pin { --sh: min(98vw, 39svh); }
+  .js:not(.flat) .pin { --sh: min(98vw, 39svh, 100svh - 347px); }
   .js:not(.flat) .panel .sum small { display: none; } /* the board shows both numbers */
   .js:not(.flat) .slot-apart { top: 63svh; height: min(52svh, 84vw); }
   .js:not(.flat) .p-product h2 { margin-bottom: 9px; }

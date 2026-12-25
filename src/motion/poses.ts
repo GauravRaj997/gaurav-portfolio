@@ -92,7 +92,7 @@ export const studioLight = (s: number): number => 1 - ease(s, 1.14, 1.72) * (1 -
  * itself takes its own short time (`--on` in stage.css). So wherever somebody stops, no word is left half drawn. Each stretch lies where
  * nothing that moves can touch the words: `tests/e2e/path.e2e.ts` measures that all along the way.
  */
-const STAY: Record<number, readonly [from: number, to: number]> = { 0: [-1, .24], 1: [.8, 1.08], 2: [1.66, 2.14], 3: [2.55, 3.12], 4: [3.5, 4.06], 5: [4.8, 9] };
+const STAY: Record<number, readonly [from: number, to: number]> = { 0: [-1, .24], 1: [.86, 1.03], 2: [1.66, 2.14], 3: [2.55, 3.12], 4: [3.5, 4.06], 5: [4.8, 9] };
 export const present = (s: number, scene: number): boolean => { const [from, to] = STAY[scene] ?? [0, 0]; return s > from && s < to; };
 /** The form belongs to the product, its logic and its data. */
 export const editable = (s: number): boolean => s > 1.72 && s < 4.05;
