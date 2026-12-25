@@ -1,14 +1,19 @@
 /* GateGard's instrument: a yard in metal, the rules it meets, and what they say. */
 .gate-tool { position: relative; display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(300px, 1fr); grid-template-rows: auto auto auto; gap: 0 clamp(24px, 3.4vw, 64px); padding: 0 var(--pad) 9svh; color: var(--ivory); }
 /* The model: first its picture, then the thing itself in the same place. */
-.gate-tool:not(.drawn) .camera { width: auto; margin: 0 0 0 calc(var(--pad) * -1); clip-path: none; aspect-ratio: 1.74; max-height: 80svh; touch-action: pan-y; }
+.gate-tool:not(.drawn) .camera { width: auto; margin: 0 0 0 calc(var(--pad) * -1); clip-path: none; aspect-ratio: 1.47; max-height: 88svh; touch-action: pan-y; }
 .yard, .yard-still, .yard-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* Its shadow must not end at the edge of a picture. */
+.yard, .yard-still { -webkit-mask: linear-gradient(90deg, var(--black) 90%, transparent); mask: linear-gradient(90deg, var(--black) 90%, transparent); }
 .yard { opacity: 0; } .live .yard { opacity: 1; } .live .yard-still { visibility: hidden; }
 .yard.over { cursor: grab; } .yard.hand { cursor: grabbing; }
 .drawn :is(.yard, .yard-still, .outcome), .gate-tool:not(.drawn) :is(.camera svg, .gateway) { display: none; }
-.say .outcome { font: 600 clamp(56px, 7.2vw, 132px)/.9 var(--display); letter-spacing: -.02em; margin: 0 0 14px -.04em; white-space: nowrap; }
+.say .outcome { font: 600 clamp(56px, 8.2vw, 158px)/.9 var(--display); letter-spacing: -.02em; margin: 0 0 14px -.04em; white-space: nowrap; }
 .gate-tool:not(.drawn) .reason { min-height: 4.6em; padding: 0 0 18px; }
 .gate-tool:not(.drawn) .camera figcaption { left: auto; right: 0; bottom: 6px; background: none; padding: 0; color: var(--steel-77); width: 17em; line-height: 1.4; }
+/* The answer has the colour of its lamp in the model. */
+[data-outcome=DENIED] .outcome { color: var(--ember-71); } [data-outcome=MONITOR] .outcome { color: var(--copper-85); } :is([data-outcome=UNKNOWN], [data-outcome=LOW_CONFIDENCE]) .outcome { color: var(--steel-80); }
+[data-outcome=ALLOWED] .rules .wins { background: linear-gradient(100deg, var(--white), var(--stone-89)); }
 /* While something is on its way the last answer is over and the next is not there yet. */
 .waiting .seen, .waiting .outcome { opacity: 0; } .waiting .reason { opacity: .2; } .outcome, .reason { transition: opacity var(--t-response); }
 .waiting .rules li { transform: none; background: linear-gradient(90deg, var(--steel-28), var(--steel-26)); color: var(--steel-77); }

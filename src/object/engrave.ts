@@ -48,7 +48,7 @@ const GLYPHS: Record<string, readonly Path[]> = {
   R: [[[0, 0], [0, 6], [3, 6], [4, 5], [4, 3.9], [3, 2.9], [0, 2.9]], [[2, 2.9], [4, 0]]], V: [[[0, 6], [2, 0], [4, 6]]], J: [[[4, 6], [4, 1], [3, 0], [1, 0], [0, 1]]],
 };
 /** Lettering cut with one pass of a fine tool. h is the height of a letter; returns nothing for a space but its width. */
-const letter = (b: Board, text: string, [x, y]: Point, h: number) => { [...text].forEach((ch, i) => { for (const s of GLYPHS[ch] ?? []) line(b, s.map(([gx, gy]): Point => [x + (i * 5.7 + gx) * h / 6, y + gy * h / 6]), h * .13, .95); }); };
+const letter = (b: Board, text: string, [x, y]: Point, h: number, weight: number) => { [...text].forEach((ch, i) => { for (const s of GLYPHS[ch] ?? []) line(b, s.map(([gx, gy]): Point => [x + (i * 5.7 + gx) * h / 6, y + gy * h / 6]), h * weight, 1); }); };
 
 const LOG: Path = [[1.14, .68], [1.14, .935], [.835, 1.24], [-.835, 1.24], [-1.14, .935], [-1.14, -.935], [-.835, -1.24], [.835, -1.24], [1.14, -.935], [1.14, .14]];
 const corner = (i: number): Point => [.55 + .2 * Math.sin(i * Math.PI / 3), -.1 + .2 * Math.cos(i * Math.PI / 3)];
@@ -64,10 +64,8 @@ const interfacePlate: Plate = { // The leaderboard itself, in outline: its title
     line(b, [[.1, .13], [1.06, .13], [1.06, -.47], [.9, -.47]]);
     line(b, [[.08, 0], [1.1, 0]], FINE); line(b, [[.3, -.28], [1.1, -.28]], FINE); // the same rows, across the tongue
     for (const [y, from] of [[-.14, .28], [-.42, .44]] as const) { rect(b, [from + .06, y, .13, .085], .55); rect(b, [.72, y, .13, .085], .55); }
-    rect(b, [-.55, -1, .2, .14], .85);
-    for (const [x, w] of [[-.265, .29], [.02, .2], [.27, .22]] as const) line(b, box(x, -1, w, .14), FINE);
-    // His name, at the size an engraver signs: found at the end of the page.
-    letter(b, 'GAURAV RAJ', [.685, -.592], .04); letter(b, 'GURJAR', [.685, -.662], .04);
+    // His name, where a maker cuts it. The page ends beside it.
+    letter(b, 'GAURAV RAJ GURJAR', [-.655, -1.04], .08, .185);
     port(b, PORT.save); port(b, PORT.back);
   },
   light: [[[.1, .13], [1.06, .13], [1.06, -.47], PORT.save], [PORT.back, [.57, .87], [-.44, .87], [-.68, .63], [-.68, .42], [-.74, .42]]],

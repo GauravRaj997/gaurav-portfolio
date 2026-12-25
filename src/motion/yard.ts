@@ -76,4 +76,4 @@ export const zoneAt = (x: number, z: number): Zone | null => (z > 1.38 || Math.a
 /** The end of every movement at once: without motion, and in tests. */
 export function settle(w: World): void { for (let i = 0; i < 400 && busy(w); i++) step(w, .05); }
 /** How the model is looked at. On a phone it is nearer, and the view goes along to the place in question. */
-export const VIEW = { wide: { az: -.5, el: .46, span: 4.24, y: .47, at: () => [.02, .16] as const }, tall: { az: -.44, el: .47, span: 4.35, y: .5, at: (z: Zone) => [{ walkway: -1.12, lane: .12, service: 1.16 }[z], .42] as const } };
+export const VIEW = { wide: { az: -.5, el: .46, span: 5.02, y: .455, at: () => [.02, .16] as const }, tall: { az: -.44, el: .47, span: 4.35, y: .5, at: (z: Zone) => [{ walkway: -1.12, lane: .12, service: 1.16 }[z], .42] as const } };

@@ -1,7 +1,6 @@
 ---
 import '~/styles/winter-arc.css';
 import { Image } from 'astro:assets';
-import workout from '../../assets/shots/winter-arc/focus-set-logger.webp';
 import today from '../../assets/shots/winter-arc/today-dashboard.webp';
 import Btn from './Btn.astro';
 import Dial from './Dial.astro';
@@ -19,11 +18,10 @@ const { pitch } = Astro.props;
   <Dial>
     <div class="arc-side">
       <p class="turn">You set four times and the rest of the day follows. Turn one.</p>
-      <div class="pair-of-phones">
-        <div class="phone"><Image src={today} widths={[300, 600]} sizes="(max-width: 899px) 44vw, 17vw" loading="lazy" alt="Winter Arc's today screen: day 38 of 90, lunch next in 18 minutes, and four progress rings." /></div>
-        <div class="phone"><Image src={workout} widths={[300, 600]} sizes="(max-width: 899px) 44vw, 17vw" loading="lazy" alt="Winter Arc's workout screen: backpack row, set 2 of 3, 10 reps, with last time and a suggestion below." /></div>
+      <div class="app">
+        <div class="phone"><Image src={today} widths={[360, 720]} sizes="(max-width: 899px) 90vw, 24vw" loading="lazy" alt="Winter Arc's today screen: day 38 of 90, lunch next in 18 minutes, and four progress rings." /></div>
       </div>
-      <p class="built">React Native, Expo, TypeScript. The dial and the list run the app's own schedule rule on a sample day. The two screens are from the app, with demo data.</p>
+      <p class="built">React Native, Expo, TypeScript. The dial and the list run the app's own schedule rule on a sample day. The screen is from the app, with demo data.</p>
     </div>
   </Dial>
 </article>

@@ -2,7 +2,7 @@
 // plates with two roller gates, the camera that watches, and five pieces that can stand before it. src/motion/yard.ts says where things are;
 // this file only draws them. It is a drawing of the idea: the program has rules and a camera, and no gate.
 import {
-  type BufferGeometry, Color, CylinderGeometry, DirectionalLight, Group, InstancedMesh, LatheGeometry, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  type BufferGeometry, Color, CylinderGeometry, DirectionalLight, Group, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, SphereGeometry, SpotLight, TorusGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { PIECES, type Piece, PLACE, WALL, type World, type Zone, ZONES } from '~/motion/yard';
@@ -111,8 +111,10 @@ export async function mountYard(canvas: HTMLCanvasElement, { phone = false }: { 
   const { person, dog, bicycle, backpack, truck } = pieces, dark = new MeshStandardMaterial({ color: 0x0d1116, roughness: .16, metalness: .1 }), rubber = new MeshStandardMaterial({ color: 0x17181a, roughness: .8 }); used.push(dark, rubber);
   const turned = new MeshStandardMaterial({ color: 0xd98259, metalness: 1, roughness: .3 }); used.push(turned);
   foot(person, .2);
-  put(person, new LatheGeometry(([[0, .07], [.105, .07], [.108, .1], [.085, .2], [.092, .36], [.13, .5], [.142, .545], [.13, .575], [.075, .6], [.046, .615], [.044, .64], [0, .64]] as const).map(([x, y]) => new Vector2(x, y)), 48), turned);
-  put(person, new SphereGeometry(.088, 36, 24), turned, 0, .715, 0);
+  // Cut from the same plate as the dog: legs, coat, arms and a head.
+  const side = [[.014, .07], [.098, .07], [.104, .34], [.112, .47], [.142, .335], [.188, .345], [.18, .55], [.138, .622], [.048, .642]] as const;
+  put(person, slab(shapeOf([...side, ...[...side].reverse().map(([x, y]) => [-x, y] as const)]), .13, .024, seg + 1), m.copper, 0, 0, -.065);
+  put(person, new SphereGeometry(.086, 36, 24), turned, 0, .735, 0);
   foot(dog, .34, .15);
   put(dog, slab(shapeOf([[-.33, .37], [-.28, .33], [-.2, .335], [.1, .345], [.14, .39], [.15, .47], [.19, .435], [.27, .42], [.315, .375], [.3, .335], [.23, .325], [.2, .27], [.19, .07], [.13, .07], [.12, .2], [-.13, .2], [-.15, .07], [-.21, .07], [-.215, .2], [-.24, .27], [-.3, .31]]), .12, .022, seg + 1), m.copper, 0, 0, -.06);
   foot(bicycle, .42, .13);
@@ -164,7 +166,7 @@ export async function mountYard(canvas: HTMLCanvasElement, { phone = false }: { 
     render(w) { apply(w); renderer.render(scene, camera); },
     frame(p) {
       const [sx, sy, sz] = SIZE[p]; let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
-      for (const x of [-sx, sx]) for (const y of [0, sy]) for (const z of [-sz, sz]) { v.set(x, y, z).applyMatrix4(pieces[p].matrixWorld).project(camera); const px = (v.x + 1) / 2 * width, py = (1 - v.y) / 2 * height; l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py); }
+      for (const x of [-sx, sx]) for (const y of [0, pieces[p].position.z < -.3 ? Math.min(sy, HIGH - .06) : sy]) for (const z of [-sz, sz]) { v.set(x, y, z).applyMatrix4(pieces[p].matrixWorld).project(camera); const px = (v.x + 1) / 2 * width, py = (1 - v.y) / 2 * height; l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py); }
       return [l, t, r - l, b - t];
     },
     pick(x, y) {

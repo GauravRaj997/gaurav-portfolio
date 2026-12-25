@@ -1,12 +1,18 @@
+/* Brushed plate: the grain is a rendered picture (scripts/render-stills.ts), the light on it is the letter's, a bright band that falls off. */
+:root {
+  --grain: url('../assets/stills/grain.webp') 0 0 / 1400px 700px;
+  --metal-copper: var(--grain), linear-gradient(104deg, var(--copper-61) 0 10%, var(--copper-75) 34%, var(--copper-67) 50%, var(--copper-61) 80%, var(--copper-57));
+  --metal-steel: var(--grain), linear-gradient(104deg, var(--steel-29) 0 10%, var(--steel-42) 34%, var(--steel-33) 50%, var(--steel-28) 80%, var(--steel-26));
+}
 /* A project's own page. Every section is a plate of the project's materials, cut at one corner and laid over the one before. */
-.ground { --cut: 72px; --bg: linear-gradient(var(--stone-24), var(--carbon)); --fg: var(--ivory); --soft: var(--stone-86); --quiet: var(--ash); --line: var(--stone-41); --mark: var(--copper); position: relative; background: var(--bg); color: var(--fg); overflow: clip; }
+.ground { --cut: 72px; --bg: linear-gradient(var(--stone-24), var(--carbon)); --fg: var(--ivory); --soft: var(--stone-86); --quiet: var(--ash); --line: var(--stone-41); --mark: var(--copper); position: relative; background: var(--bg); background-blend-mode: soft-light; color: var(--fg); overflow: clip; }
 .ground.paper { --bg: linear-gradient(170deg, var(--white), var(--stone-96)); }
 .ground.ivory { --bg: linear-gradient(var(--stone-96), var(--stone-89)); }
 .ground.light { --fg: var(--ink); --soft: var(--stone-33); --quiet: var(--ink-2); --line: var(--ink); --mark: var(--copper-52); }
 .ground.night { --bg: linear-gradient(transparent 60%, var(--steel-19)), radial-gradient(80vw 70svh at 72% 30%, var(--steel-29), var(--steel-22) 55%, var(--steel-19)); --soft: var(--steel-96); --quiet: var(--steel-80); --line: var(--steel-46); }
 .ground.table { --bg: linear-gradient(transparent 60%, var(--steel-96)), radial-gradient(60vw 70svh at 26% 30%, var(--white), var(--steel-96) 62%, color-mix(in srgb, var(--steel-80) 20%, var(--steel-96))); }
-.ground.steel { --bg: repeating-linear-gradient(90deg, color-mix(in srgb, var(--white) 2%, transparent) 0 1px, transparent 1px 3px, color-mix(in srgb, var(--black) 14%, transparent) 3px 4px, transparent 4px 7px), linear-gradient(112deg, var(--steel-33), var(--steel-39) 30%, var(--steel-33) 60%, var(--steel-29)); --fg: var(--steel-96); --soft: var(--steel-96); --quiet: var(--steel-80); --line: var(--steel-59); --mark: var(--copper-78); }
-.ground.copper { --bg: repeating-linear-gradient(90deg, color-mix(in srgb, var(--white) 4%, transparent) 0 1px, transparent 1px 3px, color-mix(in srgb, var(--copper-33) 5%, transparent) 3px 4px, transparent 4px 7px), linear-gradient(112deg, var(--copper-65), var(--copper-71) 26%, var(--copper-65) 55%, var(--copper-70)); --fg: var(--copper-18); --soft: var(--copper-18); --quiet: var(--copper-18); --line: var(--copper-33); --mark: var(--copper-18); }
+.ground.steel { --bg: var(--metal-steel); --fg: var(--steel-96); --soft: var(--steel-96); --quiet: var(--steel-80); --line: var(--steel-59); --mark: var(--copper-78); }
+.ground.copper { --bg: var(--metal-copper); --fg: var(--copper-18); --soft: var(--copper-18); --quiet: var(--copper-18); --line: var(--copper-33); --mark: var(--copper-18); }
 /* A page's sections overlap by their cut corner. */
 .case > section, .onward { margin-top: calc(var(--cut) * -1); padding: calc(var(--cut) + 11svh) var(--pad) calc(var(--cut) + 11svh); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
 .case > section:nth-of-type(even) { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
@@ -93,13 +99,15 @@
 [data-project=igri] h1 { font-size: min(6vw, 12svh); line-height: .9; letter-spacing: -.02em; white-space: nowrap; margin-left: -.03em; }
 /* Two plates that come out from behind the board. */
 .slab { position: relative; margin-left: calc(-5.4vw - 60px); padding: 7svh clamp(24px, 3vw, 54px) 7svh calc(5.4vw + 60px); display: grid; gap: 18px; align-content: center; min-height: 58svh; clip-path: polygon(0 0, calc(100% - 44px) 0, 100% 44px, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%); }
+/* A cut edge that has been broken: light along the top, dark along the bottom. */
+.slab::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(165deg, var(--hi), color-mix(in srgb, var(--hi) 20%, transparent) 30% 62%, var(--lo)); clip-path: polygon(evenodd, 0 0, calc(100% - 44px) 0, 100% 44px, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%, 0 0, 0 3px, calc(100% - 45.2px) 3px, calc(100% - 3px) 45.2px, calc(100% - 3px) calc(100% - 45.2px), calc(100% - 45.2px) calc(100% - 3px), 0 calc(100% - 3px), 0 3px); }
 .slab + .slab { margin-top: 5svh; }
 .slab h2 { font-size: var(--fs-plate); }
-.slab.p-logic { --ring: var(--ink); color: var(--copper-18); --quiet: var(--copper-18); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--white) 4%, transparent) 0 1px, transparent 1px 3px, color-mix(in srgb, var(--copper-33) 5%, transparent) 3px 4px, transparent 4px 7px), linear-gradient(112deg, var(--copper-65), var(--copper-71) 26%, var(--copper-65) 55%, var(--copper-70)); }
+.slab.p-logic { --ring: var(--ink); color: var(--copper-18); --quiet: var(--copper-18); background: var(--metal-copper); background-blend-mode: soft-light; --hi: var(--copper-85); --lo: var(--copper-52); }
 .slab.p-logic .sum div.new dd { color: inherit; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .slab.p-logic .sum .total { border-color: var(--copper-18); }
 .slab.p-logic .why { min-height: 3.1em; font-weight: 500; }
-.slab.p-data { color: var(--steel-96); --quiet: var(--steel-80); background: linear-gradient(112deg, var(--steel-33), var(--steel-39) 30%, var(--steel-33) 60%, var(--steel-29)); }
+.slab.p-data { color: var(--steel-96); --quiet: var(--steel-80); background: var(--metal-steel); background-blend-mode: soft-light; --hi: var(--steel-77); --lo: var(--steel-26); }
 .slab .rows { margin: 0; } .slab .rows caption { color: var(--steel-80); } .slab .rows :is(th, td) { border-color: var(--steel-59); }
 [data-project=igri] .entry-host:empty { display: none; }
 [data-project=igri] .op-text { grid-column: 2; }

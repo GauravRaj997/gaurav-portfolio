@@ -45,18 +45,18 @@ for (const [name, device] of [['desktop', DESKTOP], ['phone', PHONE]] as const) 
     await page.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); }); await expect(page.locator('.foot-set canvas')).toBeAttached(); await page.waitForTimeout(2600);
     await expect(page.locator('.foot').getByRole('link', { name: 'Write to Gaurav' })).toBeInViewport();
     /** The canvas is transparent where there is no letter: light pixels under a word would be metal. */
-    const box = await page.locator('.foot-ask').evaluate((e) => { 
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('.foot-ask, .foot-links a, .foot nav a')].map((e) => {
       // The lines are blocks as wide as the column; only the letters themselves count.
       const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), all: DOMRect[] = []; while (walk.nextNode()) { const r = document.createRange(); r.selectNodeContents(walk.currentNode); all.push(...r.getClientRects()); }
-      const x = Math.min(...all.map((r) => r.left)), y = Math.min(...all.map((r) => r.top)); return { x, y, width: Math.max(...all.map((r) => r.right)) - x, height: Math.max(...all.map((r) => r.bottom)) - y };
-    });
+      const x = Math.min(...all.map((r) => r.left)), y = Math.min(...all.map((r) => r.top)); return { word: e.textContent, box: { x, y, width: Math.max(...all.map((r) => r.right)) - x, height: Math.max(...all.map((r) => r.bottom)) - y } };
+    }));
     await page.evaluate(() => { for (const e of document.querySelectorAll<HTMLElement>('.foot-say, .foot-links, .foot nav')) e.style.visibility = 'hidden'; });
     const light = async (clip: { x: number; y: number; width: number; height: number }) => page.evaluate(async (data) => {
       const image = new Image(); image.src = `data:image/png;base64,${data}`; await image.decode(); const c = document.createElement('canvas'); c.width = image.width; c.height = image.height; const x = c.getContext('2d'); if (!x) return 255;
       x.drawImage(image, 0, 0); const p = x.getImageData(0, 0, c.width, c.height).data; let most = 0; for (let i = 0; i < p.length; i += 4) most = Math.max(most, p[i] ?? 0); return most;
     }, (await page.screenshot({ clip })).toString('base64'));
     const { width = 0, height = 0 } = page.viewportSize() ?? {};
-    expect(await light({ ...box, width: Math.min(box.width, width - box.x) })).toBeLessThan(90);
+    for (const { word, box } of boxes) expect(await light(box), word).toBeLessThan(90);
     expect(await light({ x: width * .5, y: height * .55, width: width * .45, height: height * .25 })).toBeGreaterThan(150); // and the letter is really there
   });
   test('a score that is not saved shows both numbers, and says what it is', async ({ page }) => {

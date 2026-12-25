@@ -50,7 +50,7 @@ try {
   for (const [name, width, height, out, phone, scene, h] of STILLS) await draw(name, width, height, out, phone, scene, h);
   for (const part of SINGLE) await draw(`plate-${NAMES[part]}`, 1000, 640, 1800, false, 0, .6, part);
   // GateGard's yard, before its model has loaded: the same frame the model starts with, for a wide window and for a phone.
-  for (const [name, width, height, out, phone] of [['yard', 1100, 632, 1700, false], ['yard-tall', 390, 415, 860, true]] as const) {
+  for (const [name, width, height, out, phone] of [['yard', 1100, 748, 1700, false], ['yard-tall', 390, 415, 860, true]] as const) {
     if (!name.includes(only)) continue;
     const tab = await browser.newPage({ viewport: { width, height } }); await tab.goto('http://localhost:4399/bench');
     await tab.addStyleTag({ url: 'https://api.fontshare.com/v2/css?f[]=general-sans@500&display=block' }).catch(() => undefined);
@@ -63,6 +63,11 @@ try {
       return canvas.toDataURL('image/png');
     }, { width, height, phone });
     await sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize(out).webp({ quality: 80, alphaQuality: 80 }).toFile(`src/assets/stills/${name}.webp`); await tab.close();
+  }
+  // Brushed metal for the plates on the case studies: long streaks of two lengths, in grey. The page gives it its colour and its light.
+  if ('grain'.includes(only)) {
+    const streaks = (long: number, sigma: number) => sharp({ create: { width: long, height: 700, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma } } }).resize(1400, 700, { fit: 'fill', kernel: 'cubic' }).png().toBuffer();
+    await sharp(await streaks(9, 30)).composite([{ input: await streaks(70, 46), blend: 'soft-light' }]).greyscale().webp({ quality: 58 }).toFile('src/assets/stills/grain.webp');
   }
   // The stations of the two project diagrams, from scripts/parts.ts. A picture is 4.8 units square; case.css counts in those units.
   for (const name of PARTS) {

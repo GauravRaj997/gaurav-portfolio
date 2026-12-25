@@ -7,8 +7,8 @@ export const SCENE = { letter: 0, apart: 1, product: 2, logic: 3, data: 4, toget
 
 /** Windows scrolled, and the scene that is reached there. Level stretches are rests: nothing moves while something is to be read or used. */
 export const TRACK: Record<'wide' | 'tall', readonly (readonly [windows: number, s: number])[]> = {
-  wide: [[0, 0], [.8, 1], [1.14, 1], [1.98, 2], [2.36, 2], [2.74, 3], [3.08, 3], [3.42, 4], [3.76, 4], [4.32, 5], [4.5, 5]],
-  tall: [[0, 0], [.76, 1], [1.08, 1], [1.88, 2], [2.26, 2], [2.62, 3], [2.94, 3], [3.28, 4], [3.6, 4], [4.14, 5], [4.3, 5]],
+  wide: [[0, 0], [.8, 1], [1.08, 1], [1.9, 1.97], [2.2, 2.05], [2.6, 2.97], [2.88, 3.04], [3.24, 3.97], [3.52, 4.03], [4.06, 5], [4.22, 5]],
+  tall: [[0, 0], [.76, 1], [1.02, 1], [1.8, 1.97], [2.1, 2.05], [2.48, 2.97], [2.76, 3.04], [3.1, 3.97], [3.38, 4.03], [3.9, 5], [4.04, 5]],
 };
 const between = (x: number, track: readonly (readonly [number, number])[], from: 0 | 1, to: 0 | 1): number => {
   const n = track.findIndex((k) => k[from] >= x), b = track[n < 0 ? track.length - 1 : n], a = track[n - 1];
@@ -17,7 +17,7 @@ const between = (x: number, track: readonly (readonly [number, number])[], from:
 };
 export const sceneAt = (windows: number, shape: 'wide' | 'tall'): number => between(windows, TRACK[shape], 0, 1);
 /** Where to scroll to for a scene, in windows: a little into its rest. */
-export const windowsFor = (s: number, shape: 'wide' | 'tall'): number => { const w = between(s, TRACK[shape], 1, 0); return s > 0 ? w + .04 : 0; };
+export const windowsFor = (s: number, shape: 'wide' | 'tall'): number => { const w = between(s, TRACK[shape], 1, 0), in_ = w + .04; return sceneAt(in_, shape) === s ? in_ : w; };
 
 /** A box on the page for the object to stand in, as shares of the window. h is the height of the letter (or of the screen). */
 export interface Box { x: number; y: number; h: number }
@@ -78,7 +78,7 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
     span: lerp(lerp(lerp(span(slots.letter, LETTER), span(slots.apart, apart.units), wideOpen), span(slots.screen, SCREEN_H), turn), span(slots.together, LETTER), home) * (1 + .22 * touch.pull * (1 - wideOpen)),
     x: at('x'), y: at('y'), focus: [0, 0], last: 0, gain: 1, pivot: .5 * (1 - onStage),
     lay: tall ? ease(s, .1, .95) * (1 - ease(s, 1.02, 1.6)) : 0,
-    light: lerp(lerp(lerp(.42 - touch.glance, -.8, wideOpen), .1, turn), .15, home) + touch.tiltX * .1 * free,
+    light: lerp(lerp(lerp(.42 - touch.glance, -.8, wideOpen), .1 + .55 * (s - 3) * onStage, turn), .15, home) + touch.tiltX * .1 * free,
     bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1.08, 1.6), ease(s, 4.55, 5)),
     sleep: lerp(lerp(.87, .8, wideOpen), .87, home),
     wake: awake(s) ? 1 : 0,
@@ -92,7 +92,7 @@ export const studioLight = (s: number): number => 1 - ease(s, 1.14, 1.72) * (1 -
  * itself takes its own short time (`--on` in stage.css). So wherever somebody stops, no word is left half drawn. Each stretch lies where
  * nothing that moves can touch the words: `tests/e2e/path.e2e.ts` measures that all along the way.
  */
-const STAY: Record<number, readonly [from: number, to: number]> = { 0: [-1, .2], 1: [.86, 1.05], 2: [1.7, 2.12], 3: [2.6, 3.1], 4: [3.56, 4.05], 5: [4.86, 9] };
+const STAY: Record<number, readonly [from: number, to: number]> = { 0: [-1, .24], 1: [.8, 1.08], 2: [1.66, 2.14], 3: [2.55, 3.12], 4: [3.5, 4.06], 5: [4.8, 9] };
 export const present = (s: number, scene: number): boolean => { const [from, to] = STAY[scene] ?? [0, 0]; return s > from && s < to; };
 /** The form belongs to the product, its logic and its data. */
 export const editable = (s: number): boolean => s > 1.72 && s < 4.05;
@@ -100,8 +100,8 @@ export const editable = (s: number): boolean => s > 1.72 && s < 4.05;
 export const awake = (s: number): boolean => s > 1.66 && s < 4.05;
 
 /**
- * The end of the page, and of the day. The plates go back one by one while the view comes close, to the corner of the front plate where his
- * name is cut, from the other side than the page began. `seat` is the last bolt, which takes its own time once everything else is home.
+ * The end of the page, and of the day. The plates go back one by one while the view comes round to the side the page did not begin on.
+ * A phone comes closer still, to the edge of the front plate where his name is cut. `seat` is the last bolt, which takes its own time once everything else is home.
  */
 export function closingPose(progress: number, box: Box, touch: Touch, shape: 'wide' | 'tall', seat = 1): Pose {
   const parts = { ...CLOSED }, near = ease(progress, .08, .98), tall = shape === 'tall';
@@ -110,7 +110,7 @@ export function closingPose(progress: number, box: Box, touch: Touch, shape: 'wi
   const turned = seat < .8 ? 1 - ease(seat, 0, .8) : -.035 * Math.sin((seat - .8) / .2 * Math.PI);
   return {
     parts, az: lerp(tall ? .95 : 1.15, tall ? .34 : .5, near) + touch.tiltX * .1, el: lerp(.34, .07, near) + touch.tiltY * .04,
-    span: LETTER / box.h * lerp(tall ? 1.5 : 1.9, 1, near), x: box.x, y: box.y, focus: [lerp(0, tall ? .34 : .5, near), lerp(0, tall ? -.5 : -.42, near)], last: progress > .9 || seat < 1 ? turned : 0, pivot: .5,
+    span: LETTER / box.h * lerp(tall ? 1.5 : 1.9, 1, near), x: box.x, y: box.y, focus: tall ? [lerp(0, .1, near), lerp(0, -.5, near)] : [0, 0], last: progress > .9 || seat < 1 ? turned : 0, pivot: .5,
     // The room is dark. One lamp crosses the edges as the bolt comes home.
     lay: 0, light: lerp(-.75, .55, seat) + touch.tiltX * .12, gain: lerp(.62, .86, seat), bench: .6 * ease(progress, .4, 1), sleep: .9, wake: 0,
   };

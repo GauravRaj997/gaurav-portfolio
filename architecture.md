@@ -48,11 +48,12 @@ src/
   lib/send-contact.ts     the endpoint's steps, with fetch and settings passed in so tests never send anything
   lib/homography.ts       four corners to a CSS matrix3d
   mechanisms/             rules ported from the projects, each naming its source file and commit
-  object/                 the machined letter: outline, engraving, geometry, materials, light. Exports mount; knows nothing of scrolling
+  object/                 the machined letter: outline, engraving, geometry, materials, light. yard.ts builds GateGard's model from the same metals. Both know nothing of scrolling
   motion/poses.ts         where everything stands at every moment of the opening chapter. Pure, tested
   motion/stage.ts         connects scroll, poses, object and page
+  motion/yard.ts          how things move in GateGard's yard: nothing passes a gate that is not open. Pure, tested
   motion/board.ts         IGRI's leaderboard: one state for the board, the sum and the rows
-  motion/instruments/     one module per thing that can be used: dial, gate, loupe, and on the case studies scoreboard, swap, midnight, checks
+  motion/instruments/     one module per thing that can be used: dial, gate (the choice and the words) with yard (the model under the hand), loupe, and on the case studies scoreboard, swap, midnight, checks
   motion/scenes/          entrances and the contact form
   motion/                 setup (GSAP, modes), one entry per page (home, case, about, contact, lost)
   components/             one per section or control. Board, Dial, Gate and Loupe serve the homepage and their case study
@@ -66,7 +67,7 @@ scripts/capture.ts        scrolls a page and photographs it
 tests/
 ```
 
-`lib/`, `mechanisms/` and `motion/poses.ts` never touch the DOM.
+`lib/`, `mechanisms/`, `motion/poses.ts` and `motion/yard.ts` never touch the DOM.
 
 ## Motion architecture
 
@@ -81,7 +82,19 @@ tests/
 - Every frame, the four corners of the glass are projected and become a `matrix3d` on the element. At rest that is a whole-pixel translation, so its text is as sharp as any other. It is never swapped, so focus and screen readers notice nothing.
 - One number, `s`, says where the story is. Scrolling sets it, `poseAt(s)` gives the frame, so it plays backwards exactly.
 - It is drawn only when something changed and it is on screen. Pixel ratio is capped at 1.6 on wide screens and 2 on phones.
-- One canvas serves the page. It moves to the footer for the last scene.
+- One canvas serves the letter. It moves to the footer for the last scene.
+- A word is present or not, never in between: `present(s, scene)` toggles a class, and the change takes its own short time in CSS (`--on`, a registered property).
+- The materials are three's own, with a few lines added to their shaders (`onBeforeCompile` in `object/materials.ts`): grain, polished edges, the reflection of the plates in each other. An upgrade of three has to be looked at, not only compiled.
+
+### The yard
+
+- A second canvas, on the homepage and on GateGard's page. Fetched only when somebody comes within a window of it, drawn only when something in it moves and it is in view.
+- `gate.ts` owns the choice and the words; the answer is worked out by the ported rules in both versions. The model decides only *when* it may be said: when the piece stands there.
+- No graphics card, a lost context or an error: the model is disposed of and the drawing takes over, with the same controls and answers.
+
+### Saving
+
+`saved` changes at once; the light and the moving rows only tell it. Each save has a number, so a reset, a later save or another layout makes the earlier one's ending void instead of leaving it open.
 - Engraving and materials are drawn in slices of 7 ms (`turns()` in `engrave.ts`), so the page answers while the object is being made.
 - No WebGL, a lost context or a failed download: `nogl` and `flat` are set, the page is laid out again, and the reader stays at the section they were in. After 4 s without scripts `early.js` does the same.
 
@@ -120,7 +133,7 @@ A product keeps its own typeface, also in a plate. These are files from npm, cop
 | Longest task while scrolling | 100 ms |
 | Draw calls, shadows included | 90 |
 
-What was measured, with commit and machine, is in `docs/v3-quality.md`. No real phone has been tested yet.
+What was measured, with commit and machine, is in `docs/v3.1-quality.md`. No real phone has been tested yet.
 
 ## Contact endpoint
 

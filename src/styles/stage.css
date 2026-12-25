@@ -1,6 +1,6 @@
 /* The opening chapter. One pinned window, long enough to scroll through six scenes; src/motion/poses.ts has the distances.
    Layers from the back: the studio, the product's page, the canvas, the words. */
-.stage { position: relative; height: 550vh; height: 550svh; background: var(--studio-3); color: var(--ink); --ring: var(--ink); }
+.stage { position: relative; height: 522vh; height: 522svh; background: var(--studio-3); color: var(--ink); --ring: var(--ink); }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; isolation: isolate; --edge: clamp(20px, 4vw, 72px); }
 .stage .studio { inset: 0 0 auto; height: 100vh; height: 100lvh; }
 .set { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
@@ -67,7 +67,8 @@
 .p-product .acts + .built { margin-top: 18px; }
 .p-logic .why { margin: 20px 0 14px; min-height: 3.1em; color: var(--stone-92); }
 .p-logic .why.no { color: var(--copper-83); }
-summary { cursor: pointer; width: fit-content; padding: 11px 0; font-size: var(--fs-small); color: var(--ash); text-decoration: underline; text-underline-offset: 5px; }
+summary { list-style: none; cursor: pointer; width: fit-content; padding: 11px 0; font-size: var(--fs-small); color: var(--ash); text-decoration: underline; text-underline-offset: 5px; }
+summary::-webkit-details-marker { display: none; } summary::before { content: '+' / ''; display: inline-block; width: 1em; } [open] > summary::before { content: '\2212' / ''; }
 summary:hover { color: var(--ivory); }
 details p { font-size: var(--fs-small); color: var(--stone-86); }
 .p-data p { font-size: var(--fs-note); line-height: 1.45; color: var(--stone-86); }
@@ -97,7 +98,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 
 /* Upright: phones and tablets. The same scenes in one column; the plates rise from a letter that lies on its back. */
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .stage { height: 530vh; height: 530svh; }
+  .stage { height: 504vh; height: 504svh; }
   .pin { min-height: 0; --edge: 20px; --lx: 50vw; --lh: min(40svh, 82vw, 100svh - 76px - var(--fs-masthead) * 1.74 - 24px - 192px - 3.4svh); --ly: calc(76px + var(--fs-masthead) * 1.74 + 24px + var(--lh) / 2); --sh: min(98vw, max(36svh, (100svh - 372px) / 1.19)); --sw: calc(var(--sh) * .918); }
   .hero h1 { top: 76px; line-height: .87; }
   .hero h1 span { display: block; }
