@@ -4,6 +4,8 @@ export type Place = readonly [x: number, y: number, z: number, rx: number, ry: n
 /** The front of each part when the monogram is bolted together, front to back. The glass sits deep in the letter. */
 export const PARTS = ['face', 'logic', 'data', 'base', 'glass', 'bolts'] as const;
 export type Part = (typeof PARTS)[number];
+/** Bolts as high as this are put away and not drawn. */
+export const HIDDEN = 5.3;
 export const CLOSED: Record<Part, Place> = { face: [0, 0, 0, 0, 0, 0], logic: [0, 0, -.2, 0, 0, 0], data: [0, 0, -.53, 0, 0, 0], base: [0, 0, -.72, 0, 0, 0], glass: [0, 0, -.3, 0, 0, 0], bolts: [0, 0, 0, 0, 0, 0] };
 /** The finished screen on the front plate, in the same units. The page's own element is laid over exactly this. */
 export const SCREEN = { width: 2.24, height: 2.44 } as const;

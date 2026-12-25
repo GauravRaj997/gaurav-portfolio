@@ -19,9 +19,8 @@ export const test = base.extend<{ clean: undefined }>({
 });
 export { expect };
 
-/** The page with its scripts running and the entrance over. */
+/** The page with its scripts running. */
 export async function open(page: Page, path = '/') {
-  await page.addInitScript(() => { sessionStorage.setItem('entered', '1'); });
   await page.goto(path);
   await expect(page.locator('html')).toHaveClass(/\brun\b/);
 }

@@ -13,10 +13,13 @@ export const opening: Scene = ({ mode: { still, tall } }) => {
   entered = true;
   const rim = maybe('.rim'), arrive = maybe('.arrive'), phone = maybe('.opening .plan-phone'), t = gsap.timeline({ defaults: { ease: EASE.arrive, duration: TIME.heading } });
   // The gate carries the name. It opens on the page.
-  if (arrive) t.set(arrive, { autoAlpha: 1 }).to('.arrive .half', { xPercent: (i: number) => (i ? 101 : -101), duration: TIME.travel, ease: EASE.drop }, .55).set(arrive, { autoAlpha: 0 });
+  if (arrive) t.set(arrive, { autoAlpha: 1 }).to('.arrive .half', { xPercent: (i: number) => (i ? 101 : -101), duration: TIME.heading, ease: EASE.drop }, .2).set(arrive, { autoAlpha: 0 });
   else {
     t.from('.opening h1', { clipPath: 'inset(-10% 100% -20% 0%)' }, 0);
-    if (rim) t.from(rim, { y: () => innerHeight * .16, rotationX: 22, transformPerspective: 1600, transformOrigin: '50% 100%' }, .05).from('.slab', { xPercent: tall ? 0 : -34, stagger: .12 }, .5);
+    if (rim) {
+      gsap.set(rim, { transformPerspective: 1600, transformOrigin: '50% 100%' }); // set, not tweened: a perspective on its way to nothing throws the board across the page
+      t.from(rim, { y: () => innerHeight * .16, rotationX: 22 }, .05).from('.slab', { xPercent: tall ? 0 : -34, stagger: .12 }, .5);
+    }
     if (phone) t.from(phone, { yPercent: 24, rotation: 5 }, .1);
   }
   if (skip) t.progress(1);

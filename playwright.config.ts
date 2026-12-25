@@ -15,6 +15,7 @@ export default defineConfig({
   // One after the other in one command: two builds at once would write the same cache.
   webServer: {
     command: `npm run build:local && PUBLIC_TURNSTILE_SITE_KEY=${TEST_KEY} npm run build:local -- --outDir ${FORM} && (${serve('dist', PORT)} & ${serve(FORM, FORM_PORT)})`,
-    url: `http://127.0.0.1:${FORM_PORT}/contact`, reuseExistingServer: true, timeout: 240_000,
+    url: `http://127.0.0.1:${FORM_PORT}/contact`, // A server that is already running may hold an older build. For a release: FRESH=1, with both ports free.
+    reuseExistingServer: !process.env['FRESH'], timeout: 240_000,
   },
 });

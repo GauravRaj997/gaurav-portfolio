@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { facing, matrixFor, type Quad } from '~/lib/homography';
 import { closingPose, poseAt, presence, SCENE, sceneAt, type Slots, studioLight, TRACK, windowsFor } from '~/motion/poses';
-import { CLOSED, type Part } from '~/object/state';
+import { CLOSED, HIDDEN, type Part } from '~/object/state';
 
 const slots: Slots = { letter: { x: .63, y: .6, h: .58 }, apart: { x: .57, y: .57, h: .54 }, screen: { x: .26, y: .51, h: .75 }, together: { x: .7, y: .53, h: .52 } };
 const rest = { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, SHAPES = ['wide', 'tall'] as const;
@@ -13,10 +13,15 @@ describe.each(SHAPES)('the opening chapter, %s', (shape) => {
     for (const s of [0, 5]) for (const [part, place] of Object.entries(poseAt(s, slots, rest, shape).parts)) place.forEach((v, i) => { expect(v, `${part} at ${String(s)}`).toBeCloseTo(CLOSED[part as Part][i] ?? 0, 5); });
   });
   it('never jumps: a small scroll is a small movement, everywhere', () => {
+    // The bolts are put away while the product is shown; what is not drawn cannot jump.
+    const away = (s: number) => poseAt(s, slots, rest, shape).parts.bolts[1] >= HIDDEN, order = Object.keys(CLOSED).indexOf('bolts') * 6;
     let before = numbers(0, shape);
     for (let s = .005; s <= 5; s += .005) {
       const now = numbers(s, shape);
-      now.forEach((v, i) => { expect(Number.isFinite(v)).toBe(true); expect(Math.abs(v - (before[i] ?? 0)), `value ${String(i)} at ${s.toFixed(3)}`).toBeLessThan(.16); });
+      now.forEach((v, i) => {
+        if (i >= order && i < order + 6 && (away(s) || away(s - .005))) return;
+        expect(Number.isFinite(v)).toBe(true); expect(Math.abs(v - (before[i] ?? 0)), `value ${String(i)} at ${s.toFixed(3)}`).toBeLessThan(.16);
+      });
       before = now;
     }
   });

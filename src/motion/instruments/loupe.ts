@@ -1,10 +1,11 @@
 // The reading glass. Scrolling moves it down the page until the visitor takes it; from then on it is theirs.
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { gate } from '~/mechanisms/medread';
 import { all, clamp, lerp, maybe, one, pick } from '../dom';
 import { drive } from '../reveal';
 import type { Scene } from '../setup';
-import { TIME } from '../tokens';
+import { EASE, TIME } from '../tokens';
 
 /** Kept while the visitor stays, also when a turned tablet starts the scene again. */
 const seen = { sure: 82, taken: false };
@@ -32,8 +33,10 @@ export const loupe: Scene = ({ mode, signal }) => {
     const nearest = written.reduce((best, _, i) => (Math.abs(middle(i) - at.y) < Math.abs(middle(best) - at.y) ? i : best), 0);
     if (at.y > middle(0) - .06) show(nearest);
   };
-  const aim = (x: number, y: number) => { to.x = clamp(x, .08, .92); to.y = clamp(y, .08, .94); };
+  const aim = (x: number, y: number) => { to.x = clamp(x, .08, .84); to.y = clamp(y, .08, .94); };
   const take = () => { seen.taken = true; };
+  // Taking the glass is not a condition for reading the copy: it fills in as soon as it is on screen.
+  if (!still) rows.forEach((row) => { ScrollTrigger.create({ trigger: row, start: 'top 82%', once: true, onEnter: () => { row.classList.add('read'); } }); });
 
   /* The glass has weight: it follows the hand and settles. */
   const tick = (_t: number, ms: number) => {
@@ -48,7 +51,8 @@ export const loupe: Scene = ({ mode, signal }) => {
   // A mouse carries the glass; a finger has to pick it up, because a finger on the page scrolls it.
   sheet.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || still) return; take(); aim(...spot(e)); }, { signal });
   let grabbed = false;
-  handle.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; grabbed = true; take(); handle.setPointerCapture(e.pointerId); }, { signal });
+  // Only the grip: the ring is as wide as a thumb's whole way up the page, and a swipe that starts there has to scroll.
+  one('.grip', handle).addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; grabbed = true; take(); handle.setPointerCapture(e.pointerId); }, { signal });
   // Held a little above the finger, or the hand would cover what it magnifies.
   handle.addEventListener('pointermove', (e) => { if (!grabbed) return; const [x, y] = spot(e); aim(x, y - 28 / size.h); if (still) { Object.assign(at, to); draw(); } }, { signal });
   for (const type of ['pointerup', 'pointercancel'] as const) handle.addEventListener(type, () => { grabbed = false; }, { signal });
@@ -64,22 +68,23 @@ export const loupe: Scene = ({ mode, signal }) => {
   const judge = () => {
     seen.sure = Number(conf.value);
     const clear = gate(text, seen.sure / 100).stop === null, state = clear ? 'clear' : 'held';
-    out.textContent = `${seen.sure}%`; one('.badge', copy).textContent = `${seen.sure}% confidence`;
+    out.textContent = `${seen.sure}%`; one('.badge', copy).textContent = `${seen.sure}% page confidence`;
     sheet.style.setProperty('--blur', `${(Math.max(0, 88 - seen.sure) * .052).toFixed(2)}px`);
     if (copy.dataset['state'] === state && said.textContent) return;
     copy.dataset['state'] = state;
     one('.verdict b', copy).textContent = clear ? 'Clear enough.' : 'Not clear enough.';
-    one('.verdict span', copy).textContent = clear ? 'The typed copy is released.' : 'Under 75%, a person looks first and there is no download.';
+    one('.verdict span', copy).textContent = clear ? 'The typed copy is released. One name found no match, so it stands as it was read.' : 'Under 75%, a person looks first and there is no download.';
     said.textContent = one('.verdict', copy).textContent;
   };
   conf.value = String(seen.sure);
   form.addEventListener('input', judge, { signal }); form.addEventListener('submit', (e) => { e.preventDefault(); }, { signal });
   measure(); judge();
 
+  const resized = new ResizeObserver(() => { measure(); if (still) { aim(.46, middle(Math.max(0, line))); Object.assign(at, to); } draw(); });
+  resized.observe(sheet); signal.addEventListener('abort', () => { resized.disconnect(); }, { once: true });
   if (still) { rows.forEach((r) => { r.classList.add('read'); }); aim(.46, middle(0)); Object.assign(at, to); draw(); return; }
   const watch = new IntersectionObserver(([e]) => { near = Boolean(e?.isIntersecting); });
   watch.observe(sheet);
-  new ResizeObserver(() => { measure(); draw(); }).observe(sheet);
   gsap.ticker.add(tick);
   signal.addEventListener('abort', () => { watch.disconnect(); gsap.ticker.remove(tick); }, { once: true });
   // Down the three lines while the sheet goes by.
@@ -88,6 +93,6 @@ export const loupe: Scene = ({ mode, signal }) => {
     if (seen.taken) return;
     aim(lerp(.34, .62, (pass.t * 3) % 1), lerp(middle(0) - .02, middle(2), Math.min(1, pass.t * 1.12)));
   } });
-  gsap.from(sheet, { rotation: tall ? 2 : 5, y: () => innerHeight * .16, duration: TIME.heading, ease: 'expo.out', scrollTrigger: { trigger: reader, start: 'top 82%' } });
+  gsap.from(sheet, { rotation: tall ? 2 : 5, y: () => innerHeight * .16, duration: TIME.heading, ease: EASE.arrive, scrollTrigger: { trigger: reader, start: 'top 82%' } });
   aim(.34, middle(0) - .02); Object.assign(at, to); draw();
 };

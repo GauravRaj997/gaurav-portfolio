@@ -16,6 +16,8 @@
 .brand span { text-shadow: 0 -1px var(--black); }
 .rail { position: relative; display: flex; height: 46px; padding: 0 8px; --nx: 40px; transition: --nx var(--t-reveal) var(--out); }
 /* The notch is a real cut in the plate's lower edge. It slides to the section you are in. */
+/* No section being read: no notch. */
+.rail:not(.lit) .rail-plate { clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
 .rail-plate { clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, calc(var(--nx) + 15px) 100%, calc(var(--nx) + 8px) calc(100% - 7px), calc(var(--nx) - 8px) calc(100% - 7px), calc(var(--nx) - 15px) 100%, 0 100%, 0 9px); }
 .rail::after { content: ''; position: absolute; left: 0; bottom: 5px; width: 16px; height: 2px; background: var(--copper); transform: translateX(calc(var(--nx) - 8px)); opacity: 0; transition: opacity var(--t-response); }
 .rail.lit::after { opacity: 1; }

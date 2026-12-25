@@ -4,10 +4,10 @@ import hook from '../../assets/shots/gitflare/buzzword-warning.webp';
 import blank from '../assets/stills/part-blank.webp';
 import Btn from './Btn.astro';
 // The picture under the video stands in for its poster, which browsers load at once however far down the page it is.
-/** One habit, four times. The visitor has just met each of them. */
-const HABIT = [
-  ['/work/igri', 'IGRI Season 2', 'refuses a result it cannot trust.'], ['/work/gategard', 'GateGard', 'keeps the gate shut when it is not sure.'],
-  ['/work/medread', 'MedRead', 'asks a person to look.'], ['/work/winter-arc', 'Winter Arc', 'suggests the next step and leaves the choice to you.'],
+/** What he made in each: `contribution` in src/content/work, shortened. */
+const MADE = [
+  ['/work/igri', 'IGRI Season 2', "the public site, the organiser's panel, the scoring and the database."], ['/work/winter-arc', 'Winter Arc', 'the plan and its rules, the screens and the storage on the phone.'],
+  ['/work/gategard', 'GateGard', 'the camera pipeline, the rules, the event log and the screens, around existing detection models.'], ['/work/medread', 'MedRead', "the public site, the reviewer's app, the worker that reads and the database."],
 ] as const;
 ---
 <section class="building" id="building" data-nav="work" aria-labelledby="building-h">
@@ -35,11 +35,11 @@ const HABIT = [
 </section>
 
 <section class="ivory background" id="background" data-nav="about" aria-labelledby="bg-h">
-  <h2 id="bg-h" class="bg-line">When my software is not sure, it says so.</h2>
-  <ul class="habit-list">{HABIT.map(([href, name, does]) => <li><a href={href}><b>{name}</b> <span>{does}</span></a></li>)}</ul>
+  <h2 id="bg-h" class="bg-line">From the first screen to the last database rule.</h2>
+  <ul class="habit-list">{MADE.map(([href, name, does]) => <li><a href={href}><b>{name}</b> <span>{does}</span></a></li>)}</ul>
   <div class="bg-text">
-    <p class="lead">I am Gaurav, a full-stack software engineer. I take a product from its first screen to the database rule that protects it, and I did all of it myself in each of these projects.</p>
-    <p>MCA from Indira Gandhi National Open University, Delhi. My code has been on GitHub since 2023.</p>
+    <p class="lead">I am Gaurav, a full-stack software engineer. I made each of these on my own: the screens, the rules and the data behind them.</p>
+    <p>My code has been on GitHub since 2023. My MCA is with Indira Gandhi National Open University, Delhi.</p>
     <p class="acts"><Btn href="/about">More about how I work</Btn></p>
   </div>
 </section>

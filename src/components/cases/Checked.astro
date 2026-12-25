@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 /** Only what was run, and what came out. */
-interface Props { p: CollectionEntry<'work'>['data'] }
-const { p } = Astro.props;
+interface Props { p: CollectionEntry<'work'>['data']; title?: string }
+const { p, title = 'What I checked' } = Astro.props;
 ---
-<div class="checked"><h2>What I checked</h2><ul>{p.outcome.map(({ text, note, partial }) => <li class={partial ? 'partly' : undefined}>{partial && <span class="vh">Partly: </span>}{text}{note && <small>{note}</small>}</li>)}</ul></div>
+<div class="checked"><h2>{title}</h2><ul>{p.outcome.map(({ text, note, partial }) => <li class={partial ? 'partly' : undefined}>{partial && <span class="vh">Partly: </span>}{text}{note && <small>{note}</small>}</li>)}</ul></div>

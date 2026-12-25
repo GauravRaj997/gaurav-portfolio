@@ -30,6 +30,8 @@ test.describe('the menu', () => {
   test('shows the focus on each link and on Close', async ({ page }) => {
     await open(page);
     await page.getByRole('button', { name: 'Menu' }).tap();
-    for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); if (await page.evaluate(() => document.activeElement?.closest('.menu a, .menu-close'))) expect((await ring(page)).share).toBeGreaterThan(.2); }
+    let stops = 0;
+    for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); if (await page.evaluate(() => document.activeElement?.closest('.menu a, .menu-close'))) { stops++; expect((await ring(page)).share).toBeGreaterThan(.2); } }
+    expect(stops).toBeGreaterThanOrEqual(5);
   });
 });

@@ -23,6 +23,5 @@ export const pick = <T>(list: readonly T[], index: number): T => {
 
 export const clamp = (v: number, min = 0, max = 1): number => Math.min(max, Math.max(min, v));
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-export const smooth = (t: number): number => t * t * (3 - 2 * t);
 /** The label inside a milled button. */
 export const relabel = (button: Element, text: string): void => { one('.face', button).textContent = text; };

@@ -10,9 +10,9 @@ const WORDS: Record<Outcome, string> = { ALLOWED: 'Allowed', DENIED: 'Denied', M
 /** The program's own sentence says why. These say what follows from it. */
 const THEN: Record<Outcome, string> = { ALLOWED: 'The gate opens.', DENIED: 'The gate stays shut.', MONITOR: 'It is flagged, and the gate stays shut.', UNKNOWN: 'The gate stays shut, and the log shows which rule is missing.', LOW_CONFIDENCE: 'The rules are not even read. The gate stays shut.' };
 const THINGS: Record<string, { target: string; zone: string; box: readonly [x: number, y: number, w: number, h: number] }> = {
-  'bicycle-walkway': { target: 'bicycle', zone: 'walkway', box: [162, 344, 160, 104] }, 'bicycle-lane': { target: 'bicycle', zone: 'lane', box: [536, 392, 156, 104] },
-  person: { target: 'person', zone: 'walkway', box: [76, 144, 100, 308] }, dog: { target: 'dog', zone: 'walkway', box: [16, 388, 160, 122] },
-  truck: { target: 'truck', zone: 'lane', box: [358, 178, 256, 266] }, backpack: { target: 'backpack', zone: 'service', box: [774, 366, 108, 140] },
+  'bicycle-walkway': { target: 'bicycle', zone: 'walkway', box: [203, 322, 128, 92] }, 'bicycle-lane': { target: 'bicycle', zone: 'lane', box: [584, 400, 128, 92] },
+  person: { target: 'person', zone: 'walkway', box: [124, 234, 76, 196] }, dog: { target: 'dog', zone: 'walkway', box: [42, 412, 118, 92] },
+  truck: { target: 'truck', zone: 'lane', box: [408, 162, 224, 240] }, backpack: { target: 'backpack', zone: 'service', box: [790, 410, 68, 90] },
 };
 const W = 960, H = 540;
 
@@ -30,12 +30,12 @@ export const gate: Scene = ({ mode, signal }) => {
     const open = outcome === 'ALLOWED', was = last === 'ALLOWED', quick = still || by === 'page';
     last = outcome;
     moving?.kill(); moving = gsap.timeline({ defaults: { overwrite: 'auto' } });
-    const word = () => { way.dataset['outcome'] = outcome; if (!open) for (const s of stamps) s.textContent = WORDS[outcome]; };
+    const word = () => { way.dataset['outcome'] = outcome; if (!open) for (const s of stamps) s.textContent = WORDS[outcome]; gsap.set(stamps, { opacity: 1 }); };
     if (quick) { word(); gsap.set(leaves, { xPercent: (i: number) => (open ? (i ? 86 : -86) : 0) }); gsap.set('.lock', { scaleX: open ? 0 : 1 }); return; }
     if (open) moving.call(word).to('.lock', { scaleX: 0, duration: TIME.response, ease: EASE.close, stagger: .07 }).to(leaves, { xPercent: (i: number) => (i ? 86 : -86), duration: TIME.heading, ease: EASE.drop }, '>-.05');
     else {
       // A gate that was open closes first; only then does it say why.
-      if (was) moving.to(leaves, { xPercent: 0, duration: TIME.settle, ease: EASE.close });
+      if (was) moving.set(stamps, { opacity: 0 }).to(leaves, { xPercent: 0, duration: TIME.settle, ease: EASE.close });
       moving.call(word).to('.lock', { scaleX: 1, duration: TIME.response, ease: EASE.settle, stagger: .07 }, was ? '>' : 0)
         .fromTo(leaves, { x: (i: number) => (i ? 7 : -7) }, { x: 0, duration: TIME.settle, ease: EASE.held }, was ? '<' : 0);
     }
@@ -50,7 +50,7 @@ export const gate: Scene = ({ mode, signal }) => {
     for (const z of all('[data-zone]', view)) z.classList.toggle('on', z.dataset['zone'] === thing.zone);
     const [x, y, w, h] = thing.box;
     Object.entries({ left: x / W, top: y / H, width: w / W, height: h / H }).forEach(([k, v]) => { tag.style.setProperty(k, `${(v * 100).toFixed(2)}%`); });
-    tag.dataset['outcome'] = outcome; one('b', tag).textContent = `${thing.target === 'truck' ? 'truck' : thing.target} ${seen.sure}%`;
+    tag.dataset['outcome'] = outcome; one('b', tag).textContent = `${thing.target} ${seen.sure}%`;
     for (const row of rows) { const id = row.dataset['rule'] ?? ''; row.classList.toggle('applies', found.includes(id)); row.classList.toggle('wins', id === rule); row.classList.toggle('unread', unread); }
     const text = `${why}. ${THEN[outcome]}`;
     if (reason.textContent !== text) reason.textContent = text;

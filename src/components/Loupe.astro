@@ -14,26 +14,27 @@ const lines = LINES.map(([written, read]) => { const found = findClosestMedicine
       <p class="letterhead"><b>Sample Clinic</b>Dr Example, Reg. No. 0000</p>
       <p class="written who-for">A. Sample <span>Date 1/1/26</span></p>
       <p class="rx">Rx</p>
-      {lines.map(({ written }) => <p class="written line">{written}</p>)}
+      {lines.map(({ written, match }) => { const [name, ...rest] = written.split(' '); return <p class="written line"><span class:list={[!match && 'smeared']}>{name}</span> {rest.join(' ')}</p>; })}
       <p class="written sign">Example</p>
       <p class="made-up">Made up for this page. Not a prescription.</p>
     </div></div>)}
     <div class="loupe needs-js" role="slider" tabindex="0" aria-label="Reading glass" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext={`Line 1. ${lines[0]?.written ?? ''}`}><i class="ring"></i><i class="grip"></i><i class="beam"></i></div>
   </div>
 
+  <slot />
   <div class="copy" data-state="clear">
-    <div class="copy-top"><p class="copy-title">Prescription summary</p><p class="badge">82% confidence</p></div>
+    <div class="copy-top"><p class="copy-title">Prescription summary</p><p class="badge">82% page confidence</p></div>
     <ol>{lines.map((l, i) => <li data-line={i}>
       <p class="name">{l.match ?? l.read}</p>
       <p class="more">{l.details}</p>
-      <p class="how">{l.match ? `Read as “${l.read.split(' ')[0]}”. ${l.alike}% like ${l.nearest}.` : `Only ${l.alike}% like ${l.nearest}. Under 60%, so it shows what was read.`}</p>
+      <p class="how">{l.match ? `Read as “${l.read.split(' ')[0]}”. ${l.alike}% like ${l.nearest}.` : `No match: ${l.alike}% like ${l.nearest}, and it takes 60%. Shown as it was read.`}</p>
     </li>)}</ol>
-    <p class="verdict"><b>Clear enough.</b> <span>The typed copy is released.</span></p>
+    <p class="verdict"><b>Clear enough.</b> <span>The typed copy is released. One name found no match, so it stands as it was read.</span></p>
     <div class="hold" aria-hidden="true"><p>A person looks first.</p></div>
   </div>
 
   <form class="certain needs-js" aria-label="How sure the reader is">
-    <label for="conf">How sure the reader is</label><output for="conf">82%</output>
+    <label for="conf">How sure the reader is of the page</label><output for="conf">82%</output>
     <input id="conf" type="range" min="50" max="99" value="82" />
     <p class="vh" role="status"></p>
   </form>

@@ -62,7 +62,7 @@ Sentence case everywhere except the name, which is a wordmark. No label above a 
 
 ## The opening chapter
 
-One pinned window, 545 window heights on wide screens and 520 on upright ones. Six resting places: letter, apart, product, logic, data, together. Texts
+One pinned window, five and a half window heights on wide screens and a little less on upright ones. Six resting places: letter, apart, product, logic, data, together. Texts
 never share the page: one leaves before the next arrives (`presence` in `src/motion/poses.ts`, tested).
 
 - **A change** made on the board goes to the logic plate, which shows the sum. **Save** runs a light from the row through the copper; a refused result stops there, an accepted one goes on to the steel plate's rows.

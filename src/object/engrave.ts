@@ -161,40 +161,53 @@ const texture = (data: Uint8Array, size: number) => {
   return t;
 };
 
+/** Long loops ask this now and then. It gives the page a turn whenever more than a few milliseconds have gone, so a slow phone keeps scrolling. */
+export const turns = () => { let since = performance.now(); return async () => { if (performance.now() - since < 7) return; await new Promise<void>((next) => { setTimeout(next); }); since = performance.now(); }; };
+
 export interface EngravingOptions { size: number; weight: number; grain: HTMLCanvasElement | null; depth: number }
 
 /**
  * Two maps for one plate. relief: the normal of the cut surface, with the depth of the cut in alpha.
  * route: how far along its path the light is at each point (red), and how near that channel is (green).
  */
-export function engraving({ draw, light }: Plate, { size, weight, grain, depth }: EngravingOptions) {
+export async function engraving({ draw, light }: Plate, { size, weight, grain, depth }: EngravingOptions) {
+  const rest = turns();
   const b = board(size, weight);
   draw(b);
+  await rest();
   const px = b.c.getImageData(0, 0, size, size).data;
   const gw = grain?.width ?? 1, g = grain?.getContext('2d')?.getImageData(0, 0, gw, grain.height).data;
   const v = (i: number) => px[i] ?? 0;
   // Heights, softened by one pixel each way so that the walls of a cut have a slope to catch the light.
   const h = new Float32Array(size * size), out = new Uint8Array(size * size * 4), k = depth * size / 1536, r = size * 4;
-  for (let y = 1; y < size - 1; y++) for (let x = 1; x < size - 1; x++) {
-    const i = y * size + x, a = i * 4;
-    h[i] = (v(a) * 2 + v(a - 4) + v(a + 4) + v(a - r) + v(a + r)) / 1530 + (g ? ((g[(Math.floor(y * gw / size) * gw + Math.floor(x * gw / size)) * 4] ?? 0) - 140) * .0005 : 0);
+  for (let y = 1; y < size - 1; y++) {
+    if (y % 16 === 0) await rest();
+    for (let x = 1; x < size - 1; x++) {
+      const i = y * size + x, a = i * 4;
+      h[i] = (v(a) * 2 + v(a - 4) + v(a + 4) + v(a - r) + v(a + r)) / 1530 + (g ? ((g[(Math.floor(y * gw / size) * gw + Math.floor(x * gw / size)) * 4] ?? 0) - 140) * .0005 : 0);
+    }
   }
   const height = (i: number) => h[i] ?? 0;
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const i = y * size + x, edge = !x || !y || x > size - 2 || y > size - 2;
-    const nx = edge ? 0 : (height(i - 1) - height(i + 1)) * k, ny = edge ? 0 : (height(i - size) - height(i + size)) * k, l = 127.5 / Math.sqrt(nx * nx + ny * ny + 1);
-    out[i * 4] = nx * l + 127.5; out[i * 4 + 1] = ny * l + 127.5; out[i * 4 + 2] = l + 127.5; out[i * 4 + 3] = 255 - v(i * 4);
+  for (let y = 0; y < size; y++) {
+    if (y % 16 === 0) await rest();
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x, edge = !x || !y || x > size - 2 || y > size - 2;
+      const nx = edge ? 0 : (height(i - 1) - height(i + 1)) * k, ny = edge ? 0 : (height(i - size) - height(i + size)) * k, l = 127.5 / Math.sqrt(nx * nx + ny * ny + 1);
+      out[i * 4] = nx * l + 127.5; out[i * 4 + 1] = ny * l + 127.5; out[i * 4 + 2] = l + 127.5; out[i * 4 + 3] = 255 - v(i * 4);
+    }
   }
 
   const s = 512, far = board(s, 1).c, near = board(s, 1).c;
   near.fillStyle = tone(1); near.fillRect(-2, -2, 4, 4); near.lineCap = 'round';
-  light.forEach((path, n) => {
+  for (const [n, path] of light.entries()) {
+    await rest();
     const len = along(path, 9), tint = (d: number) => { const c = Math.round(12 + 238 * (n + .92 * d / len) / light.length); far.fillStyle = far.strokeStyle = `rgb(${c},${c},${c})`; };
     along(path, .02, ([x, y], _, d) => { tint(d); far.beginPath(); far.arc(x, y, .09, 0, 7); far.fill(); });
     far.lineWidth = .2;
     along(path, .01, ([x, y], [ux, uy], d) => { tint(d); far.beginPath(); far.moveTo(x - ux * .008, y - uy * .008); far.lineTo(x + ux * .008, y + uy * .008); far.stroke(); });
     for (const [w, a] of [[.19, .06], [.15, .08], [.11, .12], [.085, .3], [.06, 1]] as const) { near.strokeStyle = `rgba(255,255,255,${a})`; near.lineWidth = w; trace(near, path); near.stroke(); }
-  });
+  }
+  await rest();
   const f = far.getImageData(0, 0, s, s).data, m = near.getImageData(0, 0, s, s).data, route = new Uint8Array(s * s * 4);
   for (let i = 0; i < route.length; i += 4) { route[i] = f[i] ?? 0; route[i + 1] = m[i] ?? 0; route[i + 3] = 255; }
   return { relief: texture(out, size), route: texture(route, s) };

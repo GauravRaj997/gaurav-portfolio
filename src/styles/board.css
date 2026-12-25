@@ -77,10 +77,12 @@
   .entry { top: 78.4cqh; gap: 4px 10px; }
 }
 .entry-host .entry { position: absolute; z-index: 3; left: 0; right: 0; top: auto; bottom: 0; padding: 12px var(--pad) max(14px, env(safe-area-inset-bottom)); grid-template-columns: 1fr 1fr auto; gap: 6px 10px; background: var(--stone-24); color: var(--ivory); --i-paper: #ffffff; --i-bg: transparent; --i-muted: var(--ash); --i-ink: var(--ivory); --i-red-ink: #b92f28; font-family: 'Inter Board', system-ui, sans-serif; font-size: 15px; opacity: var(--on, 1); transform: translateY(calc((1 - var(--on, 1)) * 102%)); }
-.entry-host .entry-who { grid-column: 1 / 3; grid-row: 1; }
+.entry-host .why { grid-column: 1 / 4; min-height: 2.7em; font: 400 var(--fs-small)/1.35 var(--text); color: var(--stone-92); }
+.entry-host .why.no { color: var(--copper-83); }
+.entry-host .entry-who { grid-column: 1 / 3; grid-row: 2; }
 .entry-host .step { box-shadow: none; grid-template-columns: 44px 1fr 44px; background: var(--stone-33); }
 .entry-host .step[data-field=placement] { grid-column: 2; }
-.entry-host :is(.step, .save) { grid-row: 2; }
+.entry-host :is(.step, .save) { grid-row: 3; }
 .entry-host .step-name { background: var(--stone-24); padding-bottom: 4px; }
 .entry-host .step button { width: 44px; height: 48px; }
 .entry-host .step.new output { color: var(--copper-78); }
@@ -88,7 +90,7 @@
 .entry-host .step.no output { color: var(--copper-83); }
 .entry-host .save { height: 48px; padding: 0 20px; background: var(--stone-42); --i-paper: var(--ivory); }
 .entry-host .save.ready { background: var(--i-red-ink); }
-.entry-host .reset { grid-column: 3; grid-row: 1; height: 30px; align-self: start; }
+.entry-host .reset { grid-column: 3; grid-row: 2; height: 30px; align-self: start; }
 /* The narrowest phones: every target keeps its 44 pixels, so the space between them gives way. */
 @media (max-width: 359px) {
   .entry-host .entry { padding-inline: 14px; gap: 6px; }

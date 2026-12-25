@@ -13,6 +13,7 @@ import { NAME } from '~/site';
 
 interface Props { title: string; description: string; /** Picture shown when the page is shared. */ image?: ImageMetadata; /** Structured data. */ facts?: object }
 const { title, description, image = card, facts } = Astro.props;
+const TYPE = ['clash-display@500,600', 'general-sans@400,500,600'].map((family) => `https://api.fontshare.com/v2/css?f[]=${family}&display=swap`);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const shared = await getImage({ src: image, width: 1200, height: 630, fit: 'contain', background: image === card ? '#bbb6aa' : '#141412', format: 'jpg' });
 ---
@@ -35,12 +36,13 @@ const shared = await getImage({ src: image, width: 1200, height: 630, fit: 'cont
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#141412" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <script is:inline src="/early.js"></script>
   <link rel="preconnect" href="https://api.fontshare.com" />
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
   <!-- One request per family: asked for two at once, Fontshare has answered with only the first. -->
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&display=swap" />
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" />
+  <!-- Fetched at once, applied by early.js when they arrive: as ordinary stylesheets they would hold back the first paint for as long as Fontshare takes. -->
+  {TYPE.map((href) => <link rel="preload" as="style" href={href} data-type />)}
+  <noscript>{TYPE.map((href) => <link rel="stylesheet" href={href} />)}</noscript>
+  <script is:inline src="/early.js"></script>
   {facts && <script type="application/ld+json" set:html={JSON.stringify(facts).replaceAll('<', '\\u003c')} />}
   <slot name="head" />
 </head>

@@ -25,7 +25,9 @@ export const swap: Scene = ({ mode: { still }, signal }) => {
     moving = gsap.timeline();
     const by = alpha.offsetTop - bravo.offsetTop || step;
     if (way === 'single') moving.set(alpha, { zIndex: 2 }).to(alpha, { y: -by * .56, duration: TIME.settle, ease: EASE.close }).call(done).to(bravo, { x: 10, duration: TIME.response / 2, ease: EASE.settle }, '>').to(alpha, { y: 0, duration: TIME.rows, ease: EASE.held }, '<').to(bravo, { x: 0, duration: TIME.rows, ease: EASE.held }, '<.1');
-    else moving.to([bravo, alpha], { x: (i: number) => (i ? 46 : -46), scale: 1.03, duration: TIME.settle, ease: EASE.drop }).to(bravo, { y: by, duration: TIME.rows, ease: EASE.drop }).to(alpha, { y: -by, duration: TIME.rows, ease: EASE.drop }, '<').to([bravo, alpha], { x: 0, scale: 1, duration: TIME.settle, ease: EASE.drop }).call(done, undefined, '>-.15');
+    else moving.to([bravo, alpha], { x: (i: number) => (i ? 46 : -46), scale: 1.03, duration: TIME.settle, ease: EASE.drop }).to(bravo, { y: by, duration: TIME.rows, ease: EASE.drop }).to(alpha, { y: -by, duration: TIME.rows, ease: EASE.drop }, '<').to([bravo, alpha], { x: 0, scale: 1, duration: TIME.settle, ease: EASE.drop }).call(done, undefined, '>-.15')
+      // Their new bays are where they now belong, at any width.
+      .call(() => { gsap.set([bravo, alpha], { clearProps: 'transform' }); place(bravo, 1); place(alpha, 0); });
   }, { signal });
   signal.addEventListener('abort', () => { moving?.kill(); }, { once: true });
 };

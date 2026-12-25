@@ -82,7 +82,7 @@ tests/
 - One number, `s`, says where the story is. Scrolling sets it, `poseAt(s)` gives the frame, so it plays backwards exactly.
 - It is drawn only when something changed and it is on screen. Pixel ratio is capped at 1.6 on wide screens and 2 on phones.
 - One canvas serves the page. It moves to the footer for the last scene.
-- No WebGL, a lost context or a failed download: `nogl` and `flat` are set, the page is laid out again, and the reader stays at the section they were in. After 7 s without scripts `early.js` does the same.
+- No WebGL, a lost context or a failed download: `nogl` and `flat` are set, the page is laid out again, and the reader stays at the section they were in. After 4 s without scripts `early.js` does the same.
 
 ## Fonts
 

@@ -65,6 +65,8 @@ test.describe('desktop', () => {
     const x = g.x + g.width * .3, y = g.y + g.height * .5;
     await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 60, y, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(900);
     expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.mouse.click(x, y, { button: 'right' }); await page.waitForTimeout(500); expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.keyboard.press('Escape');
     await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 340, y, { steps: 10 }); await page.mouse.up();
     await expect(page.locator('.behind')).toHaveClass(/ready/, { timeout: 8000 });
   });
@@ -93,6 +95,12 @@ test.describe('desktop', () => {
     await page.evaluate(() => { document.querySelector('#medread')?.scrollIntoView(); }); await page.waitForTimeout(1200);
     const before = await count(); await page.mouse.move(300, 300); await page.mouse.move(900, 500, { steps: 10 }); await page.waitForTimeout(600);
     expect(await count()).toBe(before);
+  });
+
+  test('nothing is drawn for a visitor who arrived further down', async ({ page }) => {
+    await live(page, '/?probe#medread'); await page.waitForTimeout(1200);
+    const drawn = await page.evaluate(async () => { const o = (window as unknown as { probe: { object: { render(): void } } }).probe.object, real = o.render.bind(o); let n = 0; o.render = () => { n++; real(); }; for (let i = 0; i < 30; i++) { dispatchEvent(new PointerEvent('pointermove', { clientX: i * 40, clientY: 300 })); await new Promise(requestAnimationFrame); } return n; });
+    expect(drawn).toBe(0);
   });
 
   test('losing the graphics card leaves the finished page, at the place it was', async ({ page }) => {
@@ -137,9 +145,10 @@ test.describe('desktop', () => {
   });
 
   test('the page ends with the letter closed, on the same canvas', async ({ page }) => {
-    await live(page);
+    await live(page, '/?probe');
     await page.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); });
-    await expect(page.locator('.foot-set canvas')).toBeVisible(); await page.waitForTimeout(1500);
+    await expect(page.locator('.foot-set canvas')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => { const { parts } = (window as unknown as { probe: { object: { state: { parts: Record<string, number[]> } } } }).probe.object.state; return Math.abs(parts['face']?.[2] ?? 9) + Math.abs(parts['bolts']?.[2] ?? 9); })).toBeLessThan(.02);
     await expect(page.getByRole('heading', { name: 'Tell me what you need built.' })).toBeInViewport();
     await page.evaluate(() => { scrollTo(0, 0); });
     await expect(page.locator('.stage .set canvas')).toBeAttached();

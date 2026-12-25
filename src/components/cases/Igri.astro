@@ -42,8 +42,8 @@ const { p } = Astro.props, [level, swap, race] = p.challenges;
   <article><Shot shot={p.shots[1]} /><h2>{race?.title}</h2><p>{race?.body}</p></article>
 </section>
 
-<section class="ground copper chose" aria-labelledby="chose-h"><h2 id="chose-h">What I chose</h2><Choices of={p.decisions} /></section>
+<section class="ground copper chose" aria-labelledby="chose-h"><h2 id="chose-h">Four choices, and what each one costs</h2><Choices of={p.decisions} /></section>
 
 <section class="ground carbon" aria-labelledby="built-h"><h2 id="built-h">How it is built</h2><Plates texts={p.layers} /></section>
 
-<section class="ground paper light proof" aria-label="Results and limits"><Checked p={p} /><Shot shot={p.shots[4]} /><Shot shot={p.shots[2]} /><Limits of={p.limits} /></section>
+<section class="ground paper light proof" aria-label="Results and limits"><Checked p={p} title="Live, and checked" /><Shot shot={p.shots[4]} /><Shot shot={p.shots[2]} /><Limits of={p.limits} /></section>

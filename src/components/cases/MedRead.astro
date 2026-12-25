@@ -10,13 +10,13 @@ import Choices from './Choices.astro';
 import Facts from './Facts.astro';
 import Limits from './Limits.astro';
 import Problem from './Problem.astro';
-// A light table. What the tool cannot do is said before what was checked: it reads medicines.
+// A light table. It reads medicines, so what it is not for is said at the top, and everything it does not do at the end.
 interface Props { p: CollectionEntry<'work'>['data'] }
 const { p } = Astro.props, [slow, deleting, readers] = p.challenges;
 ---
 <header class="opening ground table light">
   <h1 id="case-h">{p.name}</h1>
-  <div class="op-text"><p class="lead">{p.pitch}</p><p class="note">The sheet is made up and nothing is being read here. The name matching and the 75% rule are MedRead's own.</p></div>
+  <div class="op-text"><p class="lead">{p.pitch}</p><p class="note">The sheet is made up and nothing is being read here. The name matching and the 75% rule are MedRead's own. It is not for clinical use.</p></div>
   <Loupe />
 </header>
 
@@ -39,8 +39,6 @@ const { p } = Astro.props, [slow, deleting, readers] = p.challenges;
   {[deleting, slow, readers].map((c) => <article class="loud"><h2>{c?.title}</h2><p>{c?.body}</p></article>)}
 </section>
 
-<section class="ground copper" aria-label="Limits"><Limits of={p.limits} /></section>
+<section class="ground copper chose" aria-labelledby="chose-h"><h2 id="chose-h">Where it holds back</h2><Choices of={p.decisions} look="quarters" /></section>
 
-<section class="ground carbon chose" aria-labelledby="chose-h"><h2 id="chose-h">What I chose</h2><Choices of={p.decisions} look="quarters" /></section>
-
-<section class="ground carbon joined proof" aria-label="Results"><Checked p={p} /><Shot shot={p.shots[0]} /><Shot shot={p.shots[1]} /></section>
+<section class="ground carbon proof" aria-label="Results and limits"><Checked p={p} /><Shot shot={p.shots[0]} /><Shot shot={p.shots[1]} /><Limits of={p.limits} /></section>

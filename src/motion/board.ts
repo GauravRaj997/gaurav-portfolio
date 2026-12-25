@@ -26,7 +26,7 @@ export interface BoardEvents {
 
 export function board({ still, signal }: { still: boolean; signal: AbortSignal }, events: BoardEvents): void {
   const form = one<HTMLFormElement>('.entry'), body = one('.bd tbody'), rows = new Map(all('tr', body).map((tr) => [tr.dataset['team'] ?? '', tr]));
-  const save = one<HTMLButtonElement>('.save', form), reset = one<HTMLButtonElement>('.reset', form), sum = one('.p-logic .sum'), why = one('.p-logic .why'), stored = one('.p-data tbody');
+  const save = one<HTMLButtonElement>('.save', form), reset = one<HTMLButtonElement>('.reset', form), sum = one('.p-logic .sum'), why = one('.why'), stored = one('.p-data tbody');
   const row = (t: string) => { const r = rows.get(t); if (!r) throw new Error(`No row for ${t}`); return r; };
   const dirty = () => !same(draft, saved), untouched = () => same(saved, sample());
   let table = rank(saved);

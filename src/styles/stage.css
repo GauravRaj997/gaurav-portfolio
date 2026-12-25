@@ -1,14 +1,14 @@
 /* The opening chapter. One pinned window, long enough to scroll through six scenes; src/motion/poses.ts has the distances.
    Layers from the back: the studio, the product's page, the canvas, the words. */
-.stage { position: relative; height: 545vh; height: 545svh; background: var(--studio-3); color: var(--ink); --ring: var(--ink); }
+.stage { position: relative; height: 550vh; height: 550svh; background: var(--studio-3); color: var(--ink); --ring: var(--ink); }
 .pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; isolation: isolate; --edge: clamp(20px, 4vw, 72px); }
 .stage .studio { inset: 0 0 auto; height: 100vh; height: 100lvh; }
 .set { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.set canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.set canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--t-response); }
 .gl .set canvas { opacity: 1; }
 /* The still is the live object's first frame: 4 to 3, the letter .6 of its height, both in the middle. A straight cut from one to the other. */
 .still.letter { position: absolute; max-width: none; height: calc(var(--lh) / .6); width: auto; aspect-ratio: 4 / 3; left: var(--lx); top: var(--ly); transform: translate(-50%, -50%); }
-.gl .still.letter { visibility: hidden; }
+.gl .still.letter { visibility: hidden; transition: visibility 0s var(--t-response); }
 
 /* Where the object stands in each scene. The script reads these boxes and works out the camera. */
 .pin { --lx: 63.5vw; --ly: 60svh; --lh: min(58svh, 48vw); --sw: min(42vw, 79svh * .918); --sh: calc(var(--sw) / .918); }
@@ -29,7 +29,7 @@
 .who { position: absolute; left: var(--edge); bottom: max(7svh, env(safe-area-inset-bottom)); width: min(33vw, 440px); }
 .role { font: 500 var(--fs-role)/1.02 var(--display); letter-spacing: -.005em; }
 .pitch { margin: .65em 0 1.25em; font-size: var(--fs-pitch); line-height: 1.45; color: var(--ink-soft); max-width: 25em; }
-.hint { position: absolute; left: calc(var(--lx) + var(--lh) * .58); top: calc(var(--ly) - var(--lh) * .12); font-size: var(--fs-small); line-height: 1.4; font-weight: 500; }
+.hint { position: absolute; text-wrap: balance; left: calc(var(--lx) + var(--lh) * .58); top: calc(var(--ly) - var(--lh) * .12); font-size: var(--fs-small); line-height: 1.4; font-weight: 500; }
 .hint::before { content: ''; position: absolute; right: calc(100% + 12px); top: .7em; width: calc(var(--lh) * .16); height: 1px; background: currentcolor; transform-origin: 100% 50%; }
 .nogl .hint { display: none; }
 .grab { position: absolute; z-index: 3; left: calc(var(--lx) - var(--lh) * .48); top: calc(var(--ly) - var(--lh) / 2); width: calc(var(--lh) * .96); height: var(--lh); cursor: grab; touch-action: pan-y; }
@@ -73,7 +73,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 .p-together { left: var(--edge); right: auto; top: 50svh; max-width: min(46vw, 760px); color: var(--ink); --ring: var(--ink); }
 .p-together h2 { font-size: var(--fs-section); }
 .p-together .lead { color: var(--ink-soft); }
-.landing { position: absolute; left: 0; top: 179svh; }
+.landing { position: absolute; left: 0; top: 206svh; bottom: 0; }
 
 @media (max-width: 1180px) {
   .pin { --lx: 59vw; }
@@ -82,8 +82,8 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 
 /* Upright: phones and tablets. The same scenes in one column; the plates rise from a letter that lies on its back. */
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .stage { height: 520vh; height: 520svh; }
-  .pin { min-height: 0; --edge: 20px; --lx: 50vw; --lh: min(40svh, 82vw); --ly: calc(66px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); --sw: min(90vw, 42svh * .918); }
+  .stage { height: 530vh; height: 530svh; }
+  .pin { min-height: 0; --edge: 20px; --lx: 50vw; --lh: min(40svh, 82vw); --ly: calc(66px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); --sh: min(98vw, max(36svh, (100svh - 372px) / 1.19)); --sw: calc(var(--sh) * .918); }
   .hero h1 { top: 66px; line-height: .87; }
   .hero h1 span { display: block; }
   .hero h1 span + span { margin-left: 0; }
@@ -91,7 +91,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .role { font-size: var(--fs-role-tall); }
   .pitch { margin: 7px 0 14px; font-size: var(--fs-note); line-height: 1.4; }
   .hint { display: none; }
-  .slot-apart { left: 71vw; top: 59svh; height: min(66svh, 118vw); }
+  .slot-apart { left: 65.5vw; top: 59svh; height: min(62svh, 97vw); }
   .slot-screen { left: 50vw; top: calc(58px + var(--sh) / 2); }
   .slot-together { left: 50vw; top: 60svh; height: min(38svh, 72vw); }
   .layers h2 { top: 70px; font-size: var(--fs-section-tall); max-width: none; }
@@ -104,28 +104,37 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .panel h3 { font-size: var(--fs-role-tall); margin-bottom: 4px; }
   .panel .lead { font-size: var(--fs-note); margin: 8px 0 12px; }
   .panel .try, .p-product .built { display: none; }
-  .p-logic, .p-data { top: calc(58px + var(--sh) + 9.4svh); }
-  .sum { font-size: var(--fs-large); }
-  .sum div { padding: 3px 0; }
-  .sum .total { margin-top: 3px; padding-top: 6px; }
-  .p-logic .why { margin: 8px 0 0; font-size: var(--fs-small); line-height: 1.4; }
+  /* Both links on one line: under them is the form. */
+  .p-product .acts { flex-wrap: nowrap; gap: 8px; }
+  .p-product .lead { line-height: 1.36; margin: 6px 0 9px !important; }
+  .p-product .btn .face { padding: 12px 14px 13px; font-size: var(--fs-small); white-space: nowrap; }
+  /* Under the plate that has come out, and above the form. The sum is read across, the rows close together. */
+  .p-logic, .p-data { top: calc(58px + var(--sh) * 1.19 + 12px); }
+  .panel .sum { grid-template-columns: repeat(3, auto) 1fr; gap: 0 5vw; font-size: var(--fs-key); }
+  .panel .sum div { flex-direction: column-reverse; justify-content: flex-end; gap: 1px; padding: 6px 0 0; }
+  .panel .sum dt { font: 400 var(--fs-small)/1.3 var(--text); color: var(--stone-86); }
+  .panel .sum .total { margin: 0; text-align: right; }
   .p-logic details, .p-data p:not(.built), .rows caption { display: none; }
   .p-data .built { margin: 0; line-height: 1.35; }
-  .rows { margin-bottom: 4px; font-size: var(--fs-small); }
-  .rows :is(th, td) { padding: 4px 0; }
+  .p-data h3 { position: absolute; font-size: var(--fs-large); line-height: 24px; margin: 0; }
+  .p-data thead th:first-child { color: transparent; }
+  .p-data .rows { margin-bottom: 4px; font-size: var(--fs-small); }
+  .p-data .rows :is(th, td) { padding: 0; height: 25px; }
   .p-together { top: calc(5svh + 60px); max-width: none; }
   .p-together h2 { font-size: var(--fs-section-tall); max-width: 8em; }
-  .landing { top: 169svh; }
+  .landing { top: 196svh; }
 }
+
+@media (max-width: 599px) and (max-height: 859px) and (max-aspect-ratio: 1/1) { .p-data .built { display: none; } }
 
 @media (min-width: 600px) and (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .slot-apart { left: 64vw; top: 58svh; height: min(58svh, 92vw); }
-  .pin { --edge: var(--pad); --sw: min(74vw, 53svh * .918); --ly: calc(84px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); }
+  .pin { --edge: var(--pad); --sh: min(80vw, 53svh); --sw: calc(var(--sh) * .918); --ly: calc(84px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); }
   .hero h1 { top: 84px; }
 }
 
 /* The finished page: reduced motion, no scripts, no graphics card, and windows too low to pin anything in. */
-.flat .stage { height: auto; background: linear-gradient(var(--studio-2), var(--studio-2) 160svh, var(--carbon) 0); background: none; }
+.flat .stage { height: auto; background: none; }
 .flat .pin { position: static; height: auto; min-height: 0; overflow: visible; }
 .flat .stage .studio { height: auto; bottom: 0; background: var(--studio-2); }
 .flat .hero { position: relative; height: 100svh; min-height: 560px; }
@@ -140,7 +149,9 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 .flat .layers li::before { display: none; }
 .flat .layers li > * { position: static; height: auto; transform: none; white-space: normal; }
 .flat .igri { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); padding: 80px var(--edge); background: var(--carbon); position: relative; z-index: 1; }
-.flat .behind { position: sticky; top: 40px; grid-row: 1 / 4; width: 100%; height: auto; aspect-ratio: 2.24 / 2.44; align-self: start; visibility: visible; }
+.flat .igri > :not(.behind) { grid-column: 2; }
+.flat .entry-host:empty { display: none; }
+.flat .behind { position: sticky; top: 40px; grid-area: 1 / 1 / 4 / 2; width: 100%; height: auto; aspect-ratio: 2.24 / 2.44; align-self: start; visibility: visible; }
 .flat .panel { position: static; transform: none; max-width: none; clip-path: none; opacity: 1; }
 .flat .p-together { padding: 80px var(--edge); background: var(--studio-2); }
 .flat .landing { top: auto; }

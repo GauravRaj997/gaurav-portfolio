@@ -30,6 +30,13 @@ test.describe('form', () => {
     await expect(page.locator('script[src*=cloudflare]')).toHaveCount(1);
   });
 
+  test('a long message cut at an emoji still gets its answer', async ({ page }) => {
+    await start(page, { status: 502, body: JSON.stringify({ error: 'send_failed' }) }); await write(page);
+    await page.getByLabel('What you need').fill(`${'a'.repeat(1499)}\u{1F600} and more`);
+    await send(page);
+    await expect(page.locator('.failed')).toContainText('nothing was sent'); await expect(page.locator('.by-email')).toHaveAttribute('href', /%F0%9F%98%80$/);
+  });
+
   test('an empty form names each problem, moves to the first and clears each as it is put right', async ({ page }) => {
     const asked: unknown[] = [];
     await start(page, { status: 200 }, asked);

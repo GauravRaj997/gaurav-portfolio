@@ -33,6 +33,7 @@ export const checks: Scene = ({ mode: { still, tall }, signal }) => {
   };
   form.addEventListener('change', () => { go('visitor'); }, { signal });
   form.addEventListener('submit', (e) => { e.preventDefault(); }, { signal });
-  new ResizeObserver(() => { if (!moving?.isActive()) go('page'); }).observe(run);
-  signal.addEventListener('abort', () => { moving?.kill(); }, { once: true });
+  const resized = new ResizeObserver(() => { if (!moving?.isActive()) go('page'); });
+  resized.observe(run);
+  signal.addEventListener('abort', () => { moving?.kill(); resized.disconnect(); }, { once: true });
 };

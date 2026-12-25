@@ -2,6 +2,9 @@
 html { background: var(--carbon); color: var(--ivory); -webkit-text-size-adjust: 100%; }
 html.still { scroll-behavior: auto; }
 html.held { overflow: hidden; }
+/* What stands in until the two families have arrived: Arial, stretched to their widths and heights, so that nothing moves when they do. */
+@font-face { font-family: 'Clash stand-in'; font-weight: 500 600; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'); size-adjust: 102.3%; ascent-override: 87%; descent-override: 24.4%; line-gap-override: 8.8%; }
+@font-face { font-family: 'General stand-in'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust: 100.2%; ascent-override: 100.8%; descent-override: 24%; line-gap-override: 10%; }
 body { font: 400 var(--fs-body)/1.55 var(--text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 /* Film grain. One small tile, never repainted. It also hides banding in the light falloff. */
 body::after {
@@ -28,9 +31,9 @@ button, input { font: inherit; color: inherit; }
 .acts { display: flex; flex-wrap: wrap; gap: 12px; }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: none; cursor: grab; margin: 0; display: block; }
 input[type=range]::-webkit-slider-runnable-track { height: 10px; background: repeating-linear-gradient(90deg, var(--stone-53) 0 1px, transparent 1px 12px) 0 100% / 100% 5px no-repeat, linear-gradient(var(--stone-15), var(--stone-15)) 0 0 / 100% 3px no-repeat; }
-input[type=range]::-moz-range-track { height: 3px; background: var(--stone-15); }
+input[type=range]::-moz-range-track { height: 10px; background: repeating-linear-gradient(90deg, var(--stone-53) 0 1px, transparent 1px 12px) 0 100% / 100% 5px no-repeat, linear-gradient(var(--stone-15), var(--stone-15)) 0 0 / 100% 3px no-repeat; }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 30px; margin-top: -14px; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent 9px, var(--ink) 9px 11px, transparent 11px), linear-gradient(var(--white), var(--stone-78)); clip-path: polygon(5px 0, 100% 0, 100% 24px, 15px 100%, 0 100%, 0 5px); transition: transform var(--t-response) var(--out); }
-input[type=range]::-moz-range-thumb { width: 20px; height: 30px; border: 0; border-radius: 0; background: var(--ivory); }
+input[type=range]::-moz-range-thumb { width: 20px; height: 30px; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent 9px, var(--ink) 9px 11px, transparent 11px), linear-gradient(var(--white), var(--stone-78)); clip-path: polygon(5px 0, 100% 0, 100% 24px, 15px 100%, 0 100%, 0 5px); }
 input[type=range]:active::-webkit-slider-thumb { transform: translateY(1px) scale(.94); }
 .glint { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: linear-gradient(var(--copper-91), var(--copper) 30%, var(--copper) 70%, var(--copper-91)); will-change: transform; opacity: 0; }
 /* Finished arrangements, nothing pinned: reduced motion, ?still, no scripts, and screens too short to pin on. */
@@ -40,3 +43,6 @@ input[type=range]:active::-webkit-slider-thumb { transform: translateY(1px) scal
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   :root { --ch: 11px; }
 }
+/* A phone, seen from the front. */
+.phone { padding: 8px; border-radius: 34px; background: linear-gradient(115deg, var(--stone-44), var(--stone-23) 30%, var(--stone-15) 70%, var(--stone-41)); box-shadow: 0 34px 54px -26px color-mix(in srgb, var(--black) 70%, transparent); }
+.phone .shot { border-radius: 26px; background: var(--stone-15); }

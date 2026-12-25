@@ -1,32 +1,37 @@
 /* GateGard's instrument: a camera, the rules it meets, and a gate as wide as the page. */
 .gate-tool { position: relative; display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 0 clamp(28px, 4.4vw, 80px); padding: 0 var(--pad); color: var(--ivory); }
-.camera { position: relative; margin: 0; background: linear-gradient(160deg, var(--steel-28), var(--steel-22)); clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); width: min(100%, 86svh); }
-.camera svg { width: 100%; height: auto; }
-.camera path { fill: none; stroke: var(--steel-52); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.camera .built-in { opacity: .8; }
-.zones path { stroke: var(--steel-46); stroke-dasharray: 7 7; fill: color-mix(in srgb, var(--steel-46) 12%, transparent); transition: fill var(--t-response), stroke var(--t-response); }
-.zones path.on { stroke: var(--steel-80); fill: color-mix(in srgb, var(--steel-59) 26%, transparent); }
-.zones text { font: 500 17px var(--text); fill: var(--steel-77); }
-.things path { fill: var(--steel-22); stroke: var(--steel-59); transition: stroke var(--t-response); }
-.things g { cursor: pointer; transition: opacity var(--t-response); }
-.things [data-thing^=bicycle] path { fill: transparent; stroke-width: 3; }
-.things [data-thing^=bicycle]:not(.on) { opacity: .4; }
-@media (hover: hover) { .things g:hover path { stroke: var(--steel-80); } }
-.things .on path { stroke: var(--steel-96); stroke-width: 3; }
+.camera { position: relative; margin: 0; clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); width: min(100%, 86svh); }
+.camera svg { display: block; width: 100%; height: auto; }
+/* The picture is the project's own, so its colours are too. */
+.camera { --g-sky: #7f949b; --g-wall: #aea591; --g-plank: #93906f; --g-roof: #7d745f; --g-yard: #686864; --g-post: #3f4b43; --g-shutter: #76897e; --g-slat: #4d5f55; --g-bay: #3c4452; --g-bay-in: #545b69; --g-wood: #57412f; --g-lit: #d3d2b6; --g-lane: #515964; --g-mark: #c9cdca;
+  --g-van: #c5ced0; --g-van-low: #a7aca9; --g-pane: #2c4257; --g-tyre: #1c2f31; --g-lamp: #dfe6e4; --g-bumper: #7d8580; --g-coat: #28607f; --g-legs: #1d3f40; --g-skin: #cf9c76; --g-fur: #4b4128; --g-frame: #a9432d; --g-bag: #a1702a; --g-pocket: #7c541d; --g-green: #18b887; --g-blue: #4b8ff5; --g-amber: #eaa21c; }
+.camera path, .camera circle { stroke: none; }
+.camera .sky { fill: var(--g-sky); } .camera .wall { fill: var(--g-wall); } .camera .roof { fill: var(--g-roof); } .camera .yard { fill: var(--g-yard); } .camera .post { fill: var(--g-post); } .camera .shutter { fill: var(--g-shutter); } .camera .bay { fill: var(--g-bay); } .camera .bay-in { fill: var(--g-bay-in); } .camera .post-brown { fill: var(--g-wood); } .camera .lit { fill: var(--g-lit); } .camera .lane { fill: var(--g-lane); }
+.camera .planks { stroke: var(--g-plank); stroke-width: 1.5; opacity: .6; } .camera .slats { stroke: var(--g-slat); stroke-width: 2; } .camera .dashes { stroke: var(--g-mark); stroke-width: 9; }
+.camera .van { fill: var(--g-van); } .camera .van-low { fill: var(--g-van-low); } .camera .pane { fill: var(--g-pane); } .camera .tyre-block, .camera .grille { fill: var(--g-tyre); } .camera .beam-lamp { fill: var(--g-lamp); } .camera .bumper { fill: var(--g-bumper); } .camera .coat { fill: var(--g-coat); } .camera .legs { fill: var(--g-legs); } .camera .skin { fill: var(--g-skin); } .camera .fur { fill: var(--g-fur); } .camera .bag { fill: var(--g-bag); } .camera .pocket { fill: var(--g-pocket); }
+.camera .tyre { fill: none; stroke: var(--g-tyre); stroke-width: 5; } .camera .frame { fill: none; stroke: var(--g-frame); stroke-width: 6; stroke-linejoin: round; } .camera .strap { fill: none; stroke: var(--g-pocket); stroke-width: 6; }
+.camera .zones path { --z: var(--g-green); stroke: var(--z); stroke-width: 2; stroke-dasharray: 7 6; vector-effect: non-scaling-stroke; fill: color-mix(in srgb, var(--z) 10%, transparent); transition: fill var(--t-response); }
+.zones [data-zone=lane] { --z: var(--g-blue) !important; } .zones [data-zone=service] { --z: var(--g-amber) !important; }
+.camera .zones path.on { fill: color-mix(in srgb, var(--z) 34%, transparent); }
+.tags path { fill: color-mix(in srgb, var(--black) 78%, transparent); } .tags text { font: 500 17px var(--text); fill: var(--white); }
+.things g { cursor: pointer; transition: opacity var(--t-response), filter var(--t-response); }
+/* It is not in the project's picture: it comes in when it is chosen. */
+.things [data-thing=bicycle-lane]:not(.on) { opacity: .32; }
+@media (hover: hover) { .things g:hover { filter: brightness(1.22); opacity: 1 !important; } }
 /* The detector's own box: a frame and what it thinks it sees. */
 .seen { --c: var(--steel-77); position: absolute; pointer-events: none; border: 2.5px solid var(--c); transition: left var(--t-move) var(--out), top var(--t-move) var(--out), width var(--t-move) var(--out), height var(--t-move) var(--out), border-color var(--t-response); }
 .camera { display: block; } .camera > .seen { margin: 0; }
 .seen b { position: absolute; left: -2.5px; bottom: 100%; padding: 2px 9px 3px; background: var(--c); color: var(--steel-19); font-weight: 600; font-size: var(--fs-small); line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .seen[data-outcome=DENIED] { --c: var(--ember-71); }
 .seen[data-outcome=ALLOWED] { --c: var(--ivory); }
-.camera figcaption { position: absolute; right: 26px; top: 12px; font-size: var(--fs-small); color: var(--steel-77); }
+.camera figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 14px 4px; background: color-mix(in srgb, var(--black) 78%, transparent); font-size: var(--fs-small); color: var(--steel-96); }
 
 .ask { grid-column: 1; display: grid; grid-template-columns: 1fr; gap: 12px; padding: 18px 0 22px; width: min(100%, 86svh); }
 .ask fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .ask fieldset label { position: relative; cursor: pointer; }
 .ask input[type=radio] { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
 .ask fieldset span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; font-size: var(--fs-small); font-weight: 500; color: var(--steel-96); background: var(--steel-28); clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); transition: background var(--t-response), color var(--t-response), transform var(--t-response) var(--out); }
-@media (hover: hover) { .ask fieldset label:hover span { background: var(--steel-39); } }
+@media (hover: hover) { .ask fieldset label:not(:has(:checked)):hover span { background: var(--steel-39); } }
 .ask input:checked + span { background: var(--ivory); color: var(--ink); }
 .ask input:active + span { transform: translateY(2px); transition-duration: var(--t-press); }
 .ask input:focus-visible + span { box-shadow: inset 0 0 0 3px var(--copper-61); }
@@ -37,6 +42,8 @@
 .rules-title { font: 500 var(--fs-small)/1.4 var(--text); letter-spacing: 0; color: var(--steel-77); padding-bottom: 8px; }
 .rules li { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: clamp(38px, 5svh, 48px); padding: 0 16px; margin-bottom: 3px; background: linear-gradient(90deg, var(--steel-28), var(--steel-26)); color: var(--steel-77); font-size: var(--fs-note); font-weight: 500; line-height: 1.25; transition: transform var(--t-move) var(--out), background var(--t-response), color var(--t-response), opacity var(--t-response); }
 .rules b { font-weight: 500; }
+.rules i { flex: none; width: 1.9em; font-style: normal; font-variant-numeric: tabular-nums; opacity: .75; }
+.rules li > span { flex: 1; }
 /* A rule that fits is pulled out of the rack. The one that decides is lit. */
 .rules .applies { transform: translateX(-20px); background: var(--steel-42); color: var(--white); }
 .rules .wins { transform: translateX(-34px); background: linear-gradient(100deg, var(--copper-78), var(--copper-65)); color: var(--ink); }
@@ -69,8 +76,10 @@
   .gate-tool { grid-template-columns: minmax(0, 1fr); }
   .camera, .ask { width: auto; }
   .camera { margin: 0 calc(var(--pad) * -1); clip-path: none; }
-  .camera figcaption { right: 14px; top: 8px; }
-  .zones text { font-size: 30px; }
+  .tags { display: none; }
+  .camera { overflow: visible; }
+  .camera figcaption { top: 100%; bottom: auto; padding: 8px var(--pad) 0; background: none; color: var(--steel-77); }
+  .ask { padding-top: 44px !important; }
   /* Six choices in one row that slides under the thumb. */
   .ask { padding: 14px 0 16px; }
   .ask fieldset { gap: 6px; }

@@ -2,8 +2,8 @@
 import '~/styles/gate.css';
 import { SAMPLE_RULES } from '~/mechanisms/gategard';
 // GateGard's decision as something you can stand in front of: what the camera sees, the rules it meets, and the gate. The rules are the
-// program's own; the scene is drawn and the gate is only on this page. src/motion/instruments/gate.ts decides.
-/** What can turn up. `box` is where it stands in the drawing: left, top, width, height in percent. */
+// program's own; the scene is redrawn from the test picture it was shown (assets/shots/gategard/live-view.webp), and the gate is only on this page. src/motion/instruments/gate.ts decides.
+/** What can turn up. */
 const THINGS = [
   ['bicycle-walkway', 'Bicycle on the walkway'], ['bicycle-lane', 'Bicycle in the lane'], ['person', 'Person'], ['dog', 'Dog'], ['truck', 'Van'], ['backpack', 'Bag'],
 ] as const;
@@ -12,27 +12,24 @@ const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
 ---
 <div class="gate-tool">
   <figure class="camera" data-screen="gategard">
-    <svg viewBox="0 0 960 540" role="img" aria-label="A drawn gate seen by a camera, with three marked zones: a walkway, a vehicle lane and a service door.">
-      <g class="built-in">
-        <path d="M0 316H960M0 60H960M0 74H960" /><path d="M52 316V118H268V316M66 316V132H254V316M94 132V316M122 132V316M150 132V316M178 132V316M206 132V316M234 132V316" />
-        <path d="M322 316V96H650V316M340 316V114H632V316M340 134H632M340 154H632M340 174H632" /><path d="M742 316V124H878V316M754 316V136H866V316M848 226V240" />
-        <path d="M486 344V372M486 402V438M486 472V520" class="wide" />
-      </g>
-      <g class="zones">
-        <path data-zone="walkway" d="M30 322H292L262 528H6Z" /><path data-zone="lane" d="M330 322H642L700 528H286Z" /><path data-zone="service" d="M724 322H900L950 528H732Z" />
-        <text x="22" y="514">Walkway</text><text x="304" y="514">Vehicle lane</text><text x="748" y="514">Service door</text>
-      </g>
+    <svg viewBox="0 0 960 540" role="img" aria-label="GateGard's test scene, drawn: a yard with three marked zones. A walkway, a vehicle lane and a service door.">
+      <path class="sky" d="M0 0H960V52H0Z" /><path class="wall" d="M0 52H960V312H0Z" /><path class="planks" d="M80 64V312M161 64V312M240 64V312M320 64V312M400 64V312M480 64V312M560 64V312M640 64V312M720 64V312M800 64V312M880 64V312" /><path class="roof" d="M0 52H960V64H0Z" /><path class="yard" d="M0 312H960V540H0Z" />
+      <path class="post" d="M70 120H300V312H70Z" /><path class="shutter" d="M82 132H288V312H82Z" /><path class="slats" d="M100 132V312M126 132V312M152 132V312M178 132V312M204 132V312M230 132V312M256 132V312" />
+      <path class="bay" d="M368 96H694V312H368Z" /><path class="bay-in" d="M380 108H682V312H380Z" /><path class="post-brown" d="M770 120H920V312H770Z" /><path class="lit" d="M782 132H908V312H782Z" />
+      <path class="lane" d="M352 312H708L726 540H334Z" /><path class="dashes" d="M530 340V372M530 402V440M530 472V506" />
+      <g class="zones"><path data-zone="walkway" d="M24 299H338L327 508H24Z" /><path data-zone="lane" d="M352 140H708L726 508H334Z" /><path data-zone="service" d="M738 149H940V508H738Z" /></g>
       <g class="things">
-        <g data-thing="truck"><path d="M370 408V214Q370 190 394 190H578Q602 190 602 214V408ZM392 210H580V282H392ZM370 312H602M384 330H424V350H384ZM548 330H588V350H548ZM440 332H532M440 344H532M370 372H602M386 408V432H420V408M552 408V432H586V408" /></g>
-        <g data-thing="person"><path d="M150 176A24 24 0 1 1 102 176A24 24 0 1 1 150 176M96 222Q126 206 156 222L166 320H152L148 262V442H130V340H122V442H104V262L100 320H86Z" /></g>
-        <g data-thing="dog"><path d="M34 440Q22 424 28 410Q40 424 54 424H118L130 398L136 410H152L166 424L160 434H140L132 458V500H120V466H70V500H58V462L46 448Z" /></g>
-        <g data-thing="bicycle-walkway" transform="translate(166 336)"><path d="M56 78A26 26 0 1 1 4 78A26 26 0 1 1 56 78M148 78A26 26 0 1 1 96 78A26 26 0 1 1 148 78M30 78L57 38H101L122 78M57 38L74 78H30M74 78L101 38L96 22H114M47 27H67M57 38L54 27" /></g>
-        <g data-thing="bicycle-lane" transform="translate(540 386) scale(.96)"><path d="M56 78A26 26 0 1 1 4 78A26 26 0 1 1 56 78M148 78A26 26 0 1 1 96 78A26 26 0 1 1 148 78M30 78L57 38H101L122 78M57 38L74 78H30M74 78L101 38L96 22H114M47 27H67M57 38L54 27" /></g>
-        <g data-thing="backpack"><path d="M794 486V424Q794 398 818 398H838Q862 398 862 424V486Q862 494 854 494H802Q794 494 794 486ZM814 398V386Q814 378 828 378T842 386V398M806 446H850V480H806ZM806 460H850M794 430Q784 434 784 448V470M862 430Q872 434 872 448V470" /></g>
+        <g data-thing="truck"><path class="tyre-block" d="M430 360H470V396H430ZM570 360H610V396H570Z" /><path class="van" d="M420 178Q420 170 428 170H612Q620 170 620 178V340H420Z" /><path class="van-low" d="M420 300H620V342H420Z" /><path class="pane" d="M441 185H599Q604 185 604 190V257Q604 262 599 262H441Q436 262 436 257V190Q436 185 441 185Z" /><path class="beam-lamp" d="M432 308H462V328H432ZM578 308H608V328H578Z" /><path class="grille" d="M482 308H558V332H482Z" /><path class="bumper" d="M416 340H624V372H416Z" /></g>
+        <g data-thing="person"><path class="legs" d="M145 335H160V425H145ZM163 335H178V425H163Z" /><path class="coat" d="M130 282Q130 276 136 276H142Q144 272 150 272H174Q180 272 182 276H187Q193 276 193 282V340H130Z" /><circle class="skin" cx="161" cy="255" r="15" /></g>
+        <g data-thing="dog"><path class="fur" d="M49 434L56 432L68 446Q70 444 78 444H112L113 418L124 428Q144 424 148 440Q154 446 150 452H126Q122 470 122 498H115V474H108V498H101V474H90V498H83V474H76V498H69V466Q62 460 62 452Z" /></g>
+        <g data-thing="bicycle-walkway" transform="translate(205 330)"><circle class="tyre" cx="31" cy="55" r="25" /><circle class="tyre" cx="92" cy="55" r="25" /><path class="frame" d="M31 55L52 17H86L62 55H31M62 55L46 9M86 17L98 55" /><path class="tyre" d="M37 6H56M80 -2L86 17M78 -4H93" /></g>
+        <g data-thing="bicycle-lane" transform="translate(586 408)"><circle class="tyre" cx="31" cy="55" r="25" /><circle class="tyre" cx="92" cy="55" r="25" /><path class="frame" d="M31 55L52 17H86L62 55H31M62 55L46 9M86 17L98 55" /><path class="tyre" d="M37 6H56M80 -2L86 17M78 -4H93" /></g>
+        <g data-thing="backpack"><path class="strap" d="M813 434V428Q813 418 824 418T835 428V434" /><path class="bag" d="M798 446Q798 430 814 430H834Q850 430 850 446V484Q850 494 840 494H808Q798 494 798 484Z" /><path class="pocket" d="M806 462Q806 456 812 456H836Q842 456 842 462V480Q842 487 836 487H812Q806 487 806 480Z" /></g>
       </g>
+      <g class="tags"><path d="M28 303H118V329H28ZM356 144H476V170H356ZM742 153H864V179H742Z" /><text x="36" y="322">Walkway</text><text x="364" y="163">Vehicle lane</text><text x="750" y="172">Service door</text></g>
     </svg>
     <p class="seen" aria-hidden="true"><b></b></p>
-    <figcaption>A drawn scene. No camera is running.</figcaption>
+    <figcaption>GateGard's test scene, drawn. No camera.</figcaption>
   </figure>
 
   <form class="ask needs-js" aria-label="What turns up at the gate">
@@ -41,8 +38,8 @@ const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
   </form>
 
   <div class="rules">
-    <p class="rules-title">Rules, highest priority first</p>
-    <ol>{rules.map((r) => <li data-rule={r.id}><span>{r.name}</span><b>{EFFECT[r.effect]}</b></li>)}</ol>
+    <p class="rules-title">Rules, highest priority first. On a tie, deny wins.</p>
+    <ol>{rules.map((r) => <li data-rule={r.id}><i><span class="vh">Priority </span>{r.priority}</i><span>{r.name}</span><b>{EFFECT[r.effect]}</b></li>)}</ol>
     <p class="reason" role="status"></p>
   </div>
 

@@ -3,10 +3,16 @@
 .med header { display: grid; grid-template-columns: 1fr minmax(0, 30em); gap: 30px 5vw; align-items: end; padding-bottom: 7svh; }
 .med h2 { font-size: var(--fs-project-wide); line-height: .86; letter-spacing: -.02em; margin-left: -.04em; }
 .med footer { display: grid; grid-template-columns: 1fr auto; gap: 20px 5vw; align-items: end; padding-top: 7svh; }
+/* The site it belongs to, standing behind the copy it makes, up to the edge of the window. */
+.med .site { grid-column: 2; grid-row: 1; align-self: start; margin-right: calc(var(--pad) * -1); clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px); background: var(--white); aspect-ratio: 1.62; overflow: hidden; }
+.med .site img { display: block; width: 100%; height: auto; }
+.med .reader > .copy { grid-column: 2; grid-row: 1; margin: clamp(170px, 17vw, 300px) 0 0 -4vw; z-index: 1; }
 .med .built { color: var(--ink-2); max-width: 42em; }
 .med .lead { color: var(--ink); }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .med { padding: 11svh var(--pad) 10svh; }
   .med header, .med footer { grid-template-columns: 1fr; padding-bottom: 30px; }
+  .med .site { grid-column: 1; grid-row: auto; margin: 0 calc(var(--pad) * -1); clip-path: none; }
+  .med .reader > .copy { grid-column: 1; grid-row: auto; margin: -20px 0 0; }
   .med h2 { font-size: var(--fs-project-full-tall); }
 }

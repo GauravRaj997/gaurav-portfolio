@@ -14,7 +14,7 @@
 
   /* Enamel, graphite and the unlit bench. The number is lightness. */
   --stone-15: #0c0c0b; --stone-20: #171614; --stone-23: #1f1e1b; --stone-24: #201f1b; --stone-26: #262521;
-  --stone-29: #2c2b27; --stone-33: #37362f; --stone-35: #3b3b35; --stone-38: #45433a; --stone-41: #4b4a44;
+  --stone-29: #2c2b27; --stone-33: #37362f; --stone-38: #45433a; --stone-41: #4b4a44;
   --stone-42: #4f4d46; --stone-44: #55534c; --stone-48: #5f5e55; --stone-53: #6d6b62; --stone-58: #7d7b71;
   --stone-59: #807e75; --stone-63: #8f8a7c; --stone-64: #8d8c82; --stone-78: #b9b7ac; --stone-83: #c9c7bd;
   --stone-86: #d3d1c7; --stone-87: #d9d5c6; --stone-89: #dddbd1; --stone-92: #e6e4da; --stone-96: #f4f2ea;
@@ -24,15 +24,15 @@
   --studio-1: #d2cec3; --studio-2: #bbb6aa; --studio-3: #a19c90; --ink-soft: #37362f;
 
   /* Bare copper, from the bottom of a cut to its lit edge. */
-  --copper-15: #120a06; --copper-18: #1c0d06; --copper-23: #2e1409; --copper-26: #3d1606; --copper-30: #4d1d0a;
-  --copper-33: #5a240e; --copper-34: #5b2610; --copper-42: #7a3617; --copper-45: #8c3617; --copper-47: #8f431f;
-  --copper-52: #a84420; --copper-54: #a5552f; --copper-57: #b45a31; --copper-61: #cf5826; --copper-62: #c26c41;
+  --copper-18: #1c0d06; --copper-23: #2e1409; --copper-26: #3d1606;
+  --copper-33: #5a240e; --copper-34: #5b2610; --copper-42: #7a3617; --copper-47: #8f431f;
+  --copper-52: #a84420; --copper-54: #a5552f; --copper-57: #b45a31; --copper-61: #cf5826;
   --copper-65: #cf744a; --copper-67: #cf7c54; --copper-70: #d88659; --copper-71: #e08a5e; --copper-75: #e79a72;
   --copper-78: #ff9a68; --copper-83: #ffb27a; --copper-85: #f6c3a5; --copper-86: #ffc3a0; --copper-91: #ffd9c4;
-  --copper-93: #ffe3d3; --copper-96: #fff0d8; --copper-96b: #fff0e6;
+  --copper-96: #fff0d8; --copper-96b: #fff0e6;
 
   /* Copper that is hot. */
-  --ember-71: #ef7d4b; --ember-73: #ff7d40; --ember-78: #ff9a4a;
+  --ember-71: #ef7d4b; --ember-73: #ff7d40;
 
   /* Blued steel. */
   --steel-19: #0b1521; --steel-22: #101c29; --steel-26: #1a2430; --steel-28: #1b2b3b; --steel-29: #1d2d3e;
@@ -40,20 +40,20 @@
   --steel-59: #64809e; --steel-67: #7e98b5; --steel-77: #9fb8d2; --steel-80: #a9c2dc; --steel-96: #eef3f8;
 
   /* Type */
-  --display: 'Clash Display', 'Arial Narrow', sans-serif;
-  --text: 'General Sans', system-ui, sans-serif;
-  --fs-plate-min: 13px;
+  --display: 'Clash Display', 'Clash stand-in', sans-serif;
+  --text: 'General Sans', 'General stand-in', system-ui, sans-serif;
+
   --fs-small: 15px;
   --fs-note: 16px;
   --fs-body: 17px;
   --fs-large: 18px;
   --fs-button-large: 20px;
   --fs-key: 24px;
-  --fs-readout: 26px;
+
   --fs-role-tall: 28px;
-  --fs-plate-short: 30px;
+
   --fs-plate-tall: 34px;
-  --fs-section-short: 47px;
+
   --fs-masthead: min(10.95vw, 24svh);
   --fs-pitch: clamp(16px, min(1.25vw, 2.2svh), 20px);
   --fs-role: clamp(26px, min(2.7vw, 4.4svh), 46px);
@@ -67,18 +67,17 @@
   --fs-tool: clamp(24px, 2.2vw, 38px);
   --fs-milled: clamp(34px, 11.35vw, 236px);
   --fs-close: clamp(48px, min(7.4vw, 13.5svh), 156px);
-  --fs-invite: clamp(48px, 11.2vw, 230px);
+
   --fs-section-tall: clamp(28px, 9.1vw, 72px);
   --fs-project-tall: clamp(52px, 17.6vw, 150px);
   --fs-project-full-tall: clamp(44px, 16vw, 150px);
   --fs-project-wide-tall: clamp(50px, 15.4vw, 130px);
   --fs-invite-tall: clamp(50px, 15vw, 120px);
-  --fs-signature-tall: clamp(40px, 11.6vw, 80px);
-  --fs-signature: clamp(38px, 4.6vw, 88px);
+
   --fs-sub: clamp(30px, 2.8vw, 52px);
   --fs-menu: clamp(40px, 12.5vw, 64px);
   --fs-caption: clamp(16px, 1.35vw, 22px);
-  --fs-figure: clamp(18px, 1.55vw, 26px);
+
   --fs-verdict: clamp(20px, 1.7vw, 28px);
   --fs-statement: clamp(28px, 3.6vw, 68px);
   --fs-problem: clamp(25px, 3.1vw, 58px);

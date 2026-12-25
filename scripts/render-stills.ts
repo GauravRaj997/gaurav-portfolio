@@ -7,6 +7,7 @@ import { createServer } from 'vite';
 /** name, CSS width and height (drawn at 2x), width of the file, phone model, scene, height of the letter in the picture. Poses come from src/motion/poses.ts, so a still is the live object's own frame. */
 const STILLS = [
   ['letter', 1200, 900, 2000, false, 0, .6],
+  ['letter-clear', 1200, 900, 2000, false, 0, .6], // the same with clear glass, for a product to stand behind it
   ['apart', 1500, 820, 2400, false, 1, .5],
   ['apart-tall', 420, 560, 840, true, 1, .46],
 ] as const;
@@ -30,16 +31,16 @@ try {
     if (!name.includes(only)) return;
     const tab = await browser.newPage({ viewport: { width, height } });
     await tab.goto('http://localhost:4399/bench');
-    const url = await tab.evaluate(async ({ width, height, phone, scene, h, single }) => {
+    const url = await tab.evaluate(async ({ width, height, phone, scene, h, single, clear }) => {
       const at = '/src/object/index.ts', from = '/src/motion/poses.ts', { mount, CLOSED } = await import(/* @vite-ignore */ at), { poseAt } = await import(/* @vite-ignore */ from), canvas = document.querySelector('canvas');
       if (!canvas) throw new Error('No canvas');
       const object = await mount(canvas, { phone }), box = { x: .5, y: .5, h };
       object.resize(width, height, 2);
-      Object.assign(object.state, poseAt(scene, { letter: box, apart: box, screen: box, together: box }, { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, phone ? 'tall' : 'wide'), { sleep: 1 });
+      Object.assign(object.state, poseAt(scene, { letter: box, apart: box, screen: box, together: box }, { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, phone ? 'tall' : 'wide'), { sleep: clear ? .1 : 1 });
       if (single) Object.assign(object.state, { az: .62, el: .5, span: 3.1, light: .25, lay: 1, bench: 0, parts: Object.fromEntries(Object.entries(CLOSED).map(([part, place]) => [part, part === single ? place : [0, 0, -300, 0, 0, 0]])) });
       await object.ready(); object.render(); object.render();
       return canvas.toDataURL('image/png');
-    }, { width, height, phone, scene, h, single });
+    }, { width, height, phone, scene, h, single, clear: name.endsWith('-clear') });
     const picture = sharp(await sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize(out).toBuffer());
     if (single) picture.extract(PLATE_BOX);
     await picture.webp({ quality: 82, alphaQuality: 80 }).toFile(`src/assets/stills/${name}.webp`);

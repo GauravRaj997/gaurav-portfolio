@@ -7,8 +7,8 @@ export const SCENE = { letter: 0, apart: 1, product: 2, logic: 3, data: 4, toget
 
 /** Windows scrolled, and the scene that is reached there. Level stretches are rests: nothing moves while something is to be read or used. */
 export const TRACK: Record<'wide' | 'tall', readonly (readonly [windows: number, s: number])[]> = {
-  wide: [[0, 0], [.85, 1], [1, 1], [1.75, 2], [2.3, 2], [2.7, 3], [3, 3], [3.35, 4], [3.65, 4], [4.25, 5], [4.45, 5]],
-  tall: [[0, 0], [.8, 1], [.97, 1], [1.65, 2], [2.15, 2], [2.5, 3], [2.8, 3], [3.15, 4], [3.45, 4], [4, 5], [4.2, 5]],
+  wide: [[0, 0], [.78, 1], [1.06, 1], [2.02, 2], [2.36, 2], [2.74, 3], [3.06, 3], [3.42, 4], [3.74, 4], [4.32, 5], [4.5, 5]],
+  tall: [[0, 0], [.74, 1], [1, 1], [1.92, 2], [2.26, 2], [2.62, 3], [2.94, 3], [3.28, 4], [3.6, 4], [4.14, 5], [4.3, 5]],
 };
 const between = (x: number, track: readonly (readonly [number, number])[], from: 0 | 1, to: 0 | 1): number => {
   const n = track.findIndex((k) => k[from] >= x), b = track[n < 0 ? track.length - 1 : n], a = track[n - 1];
@@ -27,6 +27,8 @@ export interface Touch { pull: number; tiltX: number; tiltY: number; loose: numb
 
 /** Smooth from a to b with no jerk at either end: a heavy thing that is moved and set down. */
 export const ease = (s: number, a: number, b: number): number => { const t = clamp((s - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
+/** Nearly even in the middle: for something that should be followed with the eye. */
+const smooth = (s: number, a: number, b: number): number => { const t = clamp((s - a) / (b - a)); return lerp(t, t * t * (3 - 2 * t), .5); };
 const mix = (a: Place, b: Place, t: number): Place => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t), lerp(a[4], b[4], t), lerp(a[5], b[5], t)];
 const shift = (p: Place, x: number, y: number, z: number, ry = 0, rx = 0): Place => [p[0] + x, p[1] + y, p[2] + z, p[3] + rx, p[4] + ry, p[5]];
 
@@ -41,6 +43,8 @@ const CAMERA = {
 } as const;
 /** Height of the letter and of the screen in object units: how a box on the page becomes a distance. */
 const LETTER = 2.62, SCREEN_H = 2.44;
+/** Where the bolts are put away: above the picture. The object does not draw them from HIDDEN on. */
+const AWAY = 5.4;
 
 export type Pose = Omit<ObjectState, 'trip' | 'rest' | 'gain' | 'key' | 'paint'>;
 
@@ -48,20 +52,22 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
   const tall = shape === 'tall', apart = CAMERA.apart[shape];
   /** How far each part has left (bolts first, base last) and come back (base first, bolts last). */
   const gone = (i: number) => ease(s + touch.pull * .62, .06 + i * .055, .72 + i * .055) , back = (i: number) => ease(s, 4.12 + (5 - i) * .06, 4.66 + (5 - i) * .06);
-  const turn = ease(s, 1.04, 1.74), home = ease(s, 4.08, 4.92), onStage = turn * (1 - home);
+  const turn = ease(s, 1.02, 1.62), home = ease(s, 4.08, 4.92), onStage = turn * (1 - home);
   const parts = { ...CLOSED };
   ORDER.forEach((part, i) => {
     // Upright there is a heading above the bolts, so they are not drawn as far.
     const far = tall && part === 'bolts' ? 2.85 : APART[part], closed = shift(CLOSED[part], 0, 0, touch.loose * APART[part] * .06), spread = shift(closed, 0, 0, far - CLOSED[part][2]);
     let p = mix(closed, spread, gone(i));
     if (part === 'face' || part === 'glass') p = mix(p, CLOSED.face, turn);
-    else if (part === 'bolts') p = mix(p, [0, 0, 9, 0, 0, 0], ease(s, 1, 1.5));
+    // Drawn out, then lifted away; never towards the camera. Laid on its back, the letter's own axis already points up.
+    else if (part === 'bolts') p = mix(p, tall ? [0, AWAY, 7, 0, 0, 0] : shift(p, 0, AWAY, 0), ease(s, 1, tall ? 1.34 : 1.4));
     else {
       const out = part === 'logic' ? ease(s, 2.08, 2.96) * (1 - ease(s, 3.06, 3.8)) : part === 'data' ? ease(s, 3.1, 3.94) * (1 - ease(s, 4.02, 4.4)) : 0;
       p = mix(p, mix(FILED[part], OUT[shape], out), turn);
     }
     // Coming home: everything returns along the axis it left by. The glass sinks back into the letter.
-    parts[part] = s > 4 ? mix(p, closed, back(i)) : p;
+    // The bolts are lowered in front of their holes, then go in.
+    parts[part] = s <= 4 ? p : part === 'bolts' ? mix(shift(closed, 0, AWAY * (1 - ease(s, 4.3, 4.66)), 1.5), closed, ease(s, 4.62, 4.96)) : mix(p, closed, back(i));
   });
 
   const wideOpen = ease(s, .02, .98), from = CAMERA.letter, to = CAMERA.together;
@@ -73,21 +79,23 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
     az: az + touch.tiltX * .13 * free - .2 * touch.pull * (1 - wideOpen), el: el + touch.tiltY * .05 * free,
     span: lerp(lerp(lerp(span(slots.letter, LETTER), span(slots.apart, apart.units), wideOpen), span(slots.screen, SCREEN_H), turn), span(slots.together, LETTER), home) * (1 + .22 * touch.pull * (1 - wideOpen)),
     x: at('x'), y: at('y'), pivot: .5 * (1 - onStage),
-    lay: tall ? ease(s, .1, .95) * (1 - ease(s, 1.04, 1.66)) : 0,
+    lay: tall ? ease(s, .1, .95) * (1 - ease(s, 1.02, 1.6)) : 0,
     light: lerp(lerp(lerp(.42 - touch.glance, -.8, wideOpen), .1, turn), .15, home) + touch.tiltX * .1 * free,
-    bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1, 1.4), ease(s, 4.55, 5)),
+    bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1.08, 1.6), ease(s, 4.55, 5)),
     sleep: lerp(lerp(.87, .8, wideOpen), .87, home),
-    wake: ease(s, 1.56, 2) * (1 - ease(s, 4.02, 4.34)),
+    // The light takes its time across the plate: this is the moment the letter becomes a product.
+    wake: smooth(s, 1.46, 1.98) * (1 - ease(s, 4.02, 4.34)),
   };
 }
 
 /** The studio's lights: 1 lit, 0 only the screen. */
-export const studioLight = (s: number): number => 1 - ease(s, 1.18, 1.86) * (1 - ease(s, 4.16, 4.86));
+export const studioLight = (s: number): number => 1 - ease(s, 1.14, 1.72) * (1 - ease(s, 4.16, 4.86));
 /** How much of a scene's text is there. It clears before the next arrives, so two never share the same place. */
 export const presence = (s: number, scene: number): number => {
   if (scene === SCENE.letter) return 1 - clamp((s - .06) / .26);
   if (scene === SCENE.together) return clamp((s - 4.72) / .22);
-  return clamp((s - scene + .2) / .18) * (1 - clamp((s - scene - .05) / .2));
+  // The words about a plate come out with it. The product's wait until the letter has moved aside.
+  return clamp((s - scene + (scene > SCENE.product ? .7 : .46)) / .22) * (1 - clamp((s - scene - .05) / .2));
 };
 
 /** The end of the page: the four plates come back together as the last words are read, and the light settles on them. */
@@ -96,6 +104,7 @@ export function closingPose(progress: number, box: Box, touch: Touch, shape: 'wi
   ORDER.forEach((part, i) => { const late = ease(progress, .02 + (5 - i) * .06, .62 + (5 - i) * .068); parts[part] = shift(CLOSED[part], 0, 0, (APART[part] - CLOSED[part][2]) * .62 * (1 - late)); });
   return {
     parts, az: lerp(shape === 'tall' ? -.7 : -.95, -.4, t) + touch.tiltX * .13, el: lerp(.3, .1, t) + touch.tiltY * .05, span: LETTER / box.h * lerp(1.22, 1, t), x: box.x, y: box.y, pivot: .5,
-    lay: 0, light: lerp(-.9, .42, t) + touch.tiltX * .1, bench: ease(progress, .5, 1), sleep: 1, wake: 0,
+    // The light only crosses once the front plate covers the copper, which would answer it with one white flash.
+    lay: 0, light: lerp(-.9, .42, ease(progress, .62, 1)) + touch.tiltX * .1, bench: ease(progress, .5, 1), sleep: .84, wake: 0, // smoked glass: with nothing behind it, black would be a hole
   };
 }

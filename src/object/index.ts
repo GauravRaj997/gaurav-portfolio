@@ -6,8 +6,8 @@ import {
 } from 'three';
 import { at, PLATES, PORT, type Point } from './engrave';
 import { BLOCK, BOLTS, circle, CORE, G, hole, inset, pathOf, shapeOf, slab } from './geometry';
-import { cut, glass, materials, painted, studio } from './materials';
-import { CLOSED, type ObjectState, type Part, PARTS } from './state';
+import { cut, glass, materials, painted, soften, studio } from './materials';
+import { CLOSED, HIDDEN, type ObjectState, type Part, PARTS } from './state';
 export { CLOSED };
 
 const FLOOR = -1.385, DISTANCE = 11.5;
@@ -48,7 +48,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
   const camera = new PerspectiveCamera(22, 1, .1, 90), root = new Group();
   scene.add(root);
 
-  const seg = phone ? 2 : 4, { grains, enamel, copper, steel, graphite, polished, gasket } = materials(phone);
+  const seg = phone ? 2 : 4, { grains, enamel, copper, steel, graphite, polished, gasket } = await materials(phone);
   /** Depths are given from the front of the part backwards, so a part's own zero is the face you see. */
   const add = (parent: Group, geometry: BufferGeometry, material: Material | Material[], front: number, thick: number, x = 0, y = 0) => {
     const m = new Mesh(geometry, material); m.position.set(x, y, front - thick); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
@@ -57,13 +57,13 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
   const lining = (parent: Group, front: number) => { add(parent, slab(shapeOf(inset(G, .05), drill(.06)), .028, .002, 1), gasket, front, .028); };
   const [facePlate, logicPlate, dataPlate, deliveryPlate] = PLATES;
   await breathe();
-  const faceCut = cut(enamel, facePlate, phone, { depth: 5, ink: 0x2b2118, dark: .82 });
+  const faceCut = await cut(enamel, facePlate, phone, { depth: 5, ink: 0x2b2118, dark: .82 });
   await breathe();
-  const logicCut = cut(copper, logicPlate, phone, { grain: grains.brushed, depth: 9, ink: 0x1c0803, dark: .9, look: { color: 0xe98e63, metalness: .9, roughness: .5 } });
+  const logicCut = await cut(copper, logicPlate, phone, { grain: grains.brushed, depth: 9, ink: 0x1c0803, dark: .9, look: { color: 0xf0a47c, metalness: .82, roughness: .46, envMapIntensity: .8 } });
   await breathe();
-  const dataCut = cut(steel, dataPlate, phone, { grain: grains.brushed, depth: 8, ink: 0xc4d6e6, dark: .62, look: { metalness: .8, roughness: .5 } });
+  const dataCut = await cut(steel, dataPlate, phone, { grain: grains.brushed, depth: 8, ink: 0xc4d6e6, dark: .62, look: { metalness: .8, roughness: .5, envMapIntensity: .7 } });
   await breathe();
-  const baseCut = cut(graphite, deliveryPlate, phone, { grain: grains.blasted, depth: 9, ink: 0x080808, dark: .75 });
+  const baseCut = await cut(graphite, deliveryPlate, phone, { grain: grains.blasted, depth: 9, ink: 0x080808, dark: .75, look: { envMapIntensity: .36 } });
   const cuts = [faceCut, logicCut, dataCut, baseCut] as const;
   await breathe();
 
@@ -118,7 +118,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
   // The studio's floor is the page's own ground; the object only brings its shadow.
   const floor = new ShadowMaterial({ color: 0x14120e, transparent: true, depthWrite: false }), bench = new Mesh(new PlaneGeometry(16, 12), floor);
   bench.rotation.x = -Math.PI / 2; bench.position.y = FLOOR; bench.receiveShadow = true; bench.renderOrder = -2; root.add(bench);
-  const contact = painted(256, 128, (x) => { x.filter = 'blur(13px)'; x.fillStyle = '#000'; x.fillRect(36, 44, 184, 40); });
+  const contact = painted(256, 128, (x) => { x.fillStyle = '#000'; soften(x, 13)(36, 44, 184, 40); });
   const touch = PLATE_PART.map((part, i) => {
     const material = new MeshBasicMaterial({ map: contact, transparent: true, depthWrite: false, opacity: .85 }), m = new Mesh(new PlaneGeometry(3.3, [.62, 1.1, .75, 1.1][i] ?? 1), material);
     m.rotation.x = -Math.PI / 2; m.renderOrder = -1; root.add(m);
@@ -167,12 +167,13 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false } = {}): 
   function apply() {
     const s = state;
     for (const part of PARTS) { const [x, y, z, rx, ry, rz] = s.parts[part], g = groups[part]; g.position.set(x, y, z + s.pivot); g.rotation.set(rx, ry, rz); }
+    groups.bolts.visible = s.parts.bolts[1] < HIDDEN;
     root.rotation.x = -Math.PI / 2 * s.lay;
     root.updateMatrixWorld();
     light();
     asleep.sleep.value = s.sleep; awake.wake.value = s.wake; pane.visible = s.wake > 0;
     for (const { m, material, part } of touch) { const [x, y, z] = s.parts[part]; m.position.set(x, FLOOR + .004, z + s.pivot - .1); material.opacity = .85 * s.bench * (1 - Math.min(1, Math.abs(y) * 2.5)); m.visible = material.opacity > .01; }
-    floor.opacity = .42 * s.bench; bench.visible = s.bench > .01;
+    floor.opacity = .36 * s.bench; bench.visible = s.bench > .01;
     // The camera keeps its distance and zooms. So the letter has the same perspective at every size, and one still fits them all.
     camera.fov = 2 * Math.atan(s.span / 2 / DISTANCE) * 180 / Math.PI; camera.updateProjectionMatrix();
     // The turning point is the middle of the front plate when seen from the front, so that a face-on screen has no parallax to correct.

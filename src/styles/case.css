@@ -41,9 +41,6 @@
 .picture .shot { position: relative; overflow: hidden; }
 .picture .frame:not(.phone) .shot { clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
 .picture img { width: 100%; height: auto; }
-/* A phone, seen from the front. */
-.phone { padding: 8px; border-radius: 34px; background: linear-gradient(115deg, var(--stone-44), var(--stone-23) 30%, var(--stone-15) 70%, var(--stone-41)); box-shadow: 0 34px 54px -26px color-mix(in srgb, var(--black) 70%, transparent); }
-.phone .shot { border-radius: 26px; background: var(--stone-15); }
 /* Without a picture beside it, the text takes both columns. */
 .the-problem:not(:has(.picture, .facts)) .made { grid-column: 1 / 3; grid-template-columns: 1.4fr 1fr; gap: 16px 6vw; }
 .the-problem:not(:has(.picture, .facts)) .made h2 { grid-column: 1 / 3; }
@@ -142,7 +139,7 @@
 .midnight label, .checks label { position: relative; cursor: pointer; }
 .midnight input, .checks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .midnight label span { display: flex; align-items: center; min-height: 48px; padding: 0 20px; font-weight: 500; background: var(--steel-28); clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); transition: background var(--t-response), color var(--t-response); }
-@media (hover: hover) { .midnight label:hover span { background: var(--steel-39); } }
+@media (hover: hover) { .midnight label:not(:has(:checked)):hover span { background: var(--steel-39); } }
 .midnight input:checked + span { background: var(--ivory); color: var(--ink); }
 .midnight input:focus-visible + span, .checks input:focus-visible ~ span:last-child { box-shadow: inset 0 0 0 3px var(--copper-61); }
 .midnight ol { position: relative; }
@@ -153,6 +150,12 @@
 .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 6svh 7vw; padding-top: 8svh !important; }
 .twin article { display: grid; gap: 18px; align-content: start; padding-top: 20px; border-top: 1px solid var(--line); }
 .twin h2 { font-size: var(--fs-sub); }
+/* The app's own map, as large as the page allows, leaving it on the left. */
+.ninety { display: grid; grid-template-columns: 1.15fr 1fr; gap: 6svh 6vw; align-items: center; }
+.ninety .picture { margin-left: calc(var(--pad) * -1 - 26px); }
+.ninety .picture img { border-radius: 26px; box-shadow: 0 34px 70px -24px color-mix(in srgb, var(--black) 80%, transparent); }
+.ninety figcaption { padding-left: calc(var(--pad) + 26px); }
+.ninety .in-layers { grid-template-columns: 1fr 1fr; margin-top: 5svh; }
 [data-project=winter-arc] .proof { grid-template-columns: 1fr 1fr; }
 [data-project=winter-arc] .proof .limits { grid-column: 2; display: block; }
 [data-project=winter-arc] .proof .limits ul { columns: 1; margin-top: 5svh; }
@@ -200,7 +203,7 @@
 .checks legend { float: left; width: 100%; padding: 0 0 12px; color: var(--ash); font-size: var(--fs-small); }
 .checks fieldset { gap: 10px; }
 .checks label { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 22px 10px 14px; background: var(--stone-26); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); font-weight: 500; transition: background var(--t-response), color var(--t-response); }
-@media (hover: hover) { .checks label:hover { background: var(--stone-38); } }
+@media (hover: hover) { .checks label:not(:has(:checked)):hover { background: var(--stone-38); } }
 .checks label:has(:checked) { background: var(--ivory); color: var(--ink); }
 .checks label span:last-child { position: relative; padding: 6px 8px; margin: -6px -8px; }
 /* Four small sheets, told apart by what is on them. */
@@ -222,8 +225,6 @@
 .token { position: absolute; left: 0; top: 24px; width: 0; }
 .token .mini { margin-left: -19px; }
 .checks .said { min-height: 2.8em; font: 500 var(--fs-verdict)/1.35 var(--display); max-width: 34em; }
-.copper .limits li { color: inherit; font-weight: 500; }
-.case .copper .limits h2 { font-size: var(--fs-section); }
 [data-project=medread] .proof .picture + .picture { margin: 0 0 0 calc(var(--pad) * -1); grid-column: 1; grid-row: 2; }
 [data-project=medread] .proof .picture + .picture figcaption { padding-left: var(--pad); }
 [data-project=medread] .proof .picture:nth-of-type(1) { grid-row: 1 / 3; }
@@ -264,7 +265,8 @@
 
 @media (min-width: 900px) {
   /* The top station of the row is the door, 2.2 units high, with its text above it. */
-  .way { height: calc(var(--u) * 4.9 + 250px); margin-top: calc(var(--fs-section) * -1); } /* the heading keeps the corner that is empty */
+  .way { height: calc(var(--u) * 4.9 + 250px); margin-top: calc(var(--fs-section) * -1); } /* the heading keeps the corner that is empty: */
+  .case section:has(.way) > h2 { max-width: 9.4em; }
   .way ol, .way-track { position: absolute; left: calc(var(--u) * 1.6); top: calc(var(--u) * 2.55 + 118px); }
   .way-track { margin: calc(var(--u) * -1.6) 0 0 calc(var(--u) * -1.6); width: calc(var(--u) * 14.4); height: calc(var(--u) * 4.8); }
   .way li { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: 0; }
@@ -333,7 +335,7 @@
   .onward { padding-bottom: 0; }
   .case h2 { font-size: var(--fs-section-tall); }
   .case h2.small { font-size: var(--fs-fact); }
-  .the-problem, .swapping, .pair, .proof, .twin, .midnight-tell, .screens, .checking, .across, .across.back, .loud, .limits, .ledger li, .quarters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .the-problem, .swapping, .ninety, .pair, .proof, .twin, .midnight-tell, .screens, .checking, .across, .across.back, .loud, .limits, .ledger li, .quarters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .case :is(.the-problem, .checking, .proof) > * { grid-column: 1; }
   .case[data-project] .proof > :nth-child(n) { grid-row: auto; grid-column: 1; }
   .the-problem > h2 { margin: 0 0 -18px; }
@@ -384,6 +386,7 @@
   [data-project=winter-arc] .op-text > .facts { order: 4; width: 100%; margin-top: 26px; }
   /* Four phones in a row that is swiped, with the edge of the next one showing. */
   .phones { display: flex; gap: 18px; margin: 28px calc(var(--pad) * -1) 0; padding: 0 var(--pad) 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .ninety .picture { margin: 0; } .ninety figcaption { padding-left: 0; } .ninety .in-layers { grid-template-columns: minmax(0, 1fr); }
   .phones .picture:nth-child(n) { flex: none; width: 66vw; max-width: 320px; padding: 0; scroll-snap-align: center; }
   .shelf h2 { max-width: none; }
   [data-project=winter-arc] .proof { grid-template-columns: minmax(0, 1fr); }
@@ -401,7 +404,7 @@
   .across figcaption { padding-left: var(--pad); }
 
   [data-project=medread] .opening { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 104px; }
-  [data-project=medread] h1 { font-size: 21vw; }
+  [data-project=medread] h1 { font-size: 19.4vw; }
   [data-project=medread] .reader { grid-column: 1; }
   [data-project=medread] .the-problem { grid-template-columns: minmax(0, 1fr); }
   .screens .picture:first-child { margin: 0 calc(var(--pad) * -1); }

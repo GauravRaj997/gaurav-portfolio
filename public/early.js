@@ -10,6 +10,9 @@
   };
   root.remove('nojs'); root.add('js'); set();
   short.addEventListener('change', set); reduced.addEventListener('change', set);
+  // A stylesheet put in by a script does not hold back the paint. The stand-in faces in base.css keep the text in place until then.
+  for (const { href } of document.querySelectorAll('link[data-type]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, className: 'type' }));
+
   // The hero waits for its entrance. If the main script has not arrived by now, show the finished page instead of nothing.
   setTimeout(() => { if (!root.contains('run')) { root.add('late'); set(); } }, 4000);
 

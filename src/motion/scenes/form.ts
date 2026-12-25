@@ -93,10 +93,10 @@ export function form(): void {
   const fail = (text: string) => {
     state('failed');
     const { subject = '', message = '' } = values();
+    failed.hidden = false; one('.why-not', failed).textContent = text; // first, whatever happens to the link
     // ponytail: some mail apps refuse very long links, so a long message goes without its end; it is still in the form
-    one<HTMLAnchorElement>('.by-email', failed).href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message.slice(0, 1500))}`;
-    one('.why-not', failed).textContent = text;
-    failed.hidden = false; said.textContent = ''; failed.scrollIntoView({ block: 'nearest' });
+    one<HTMLAnchorElement>('.by-email', failed).href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent([...message].slice(0, 1500).join(''))}`;
+    said.textContent = ''; failed.scrollIntoView({ block: 'nearest' });
   };
 
   note.addEventListener('focusin', () => { start().catch(() => undefined); });

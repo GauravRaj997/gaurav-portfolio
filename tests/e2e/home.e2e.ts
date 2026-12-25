@@ -143,7 +143,7 @@ for (const [name, options] of [['desktop', DESKTOP], ['phone', PHONE]] as const)
       await expect(page.locator('.sum .total')).toContainText('26');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(page.locator('.bd tr[data-team=Charlie] .bd-p')).toHaveText('26');
-      await expect(page.locator('.rows tbody')).toContainText('3');
+      await expect(page.locator('.rows tbody tr', { hasText: 'Charlie' }).locator('td').last()).toHaveText('3');
       await expect(page.locator('.copy li.read')).toHaveCount(3);
     });
     test('has no accessibility violations', async ({ page }) => {
@@ -166,7 +166,7 @@ test.describe('no JavaScript', () => {
 });
 
 test('a visitor who blocks site storage still gets a working page', async ({ page }) => {
-  await page.addInitScript(() => { Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } }); });
+  await page.addInitScript(() => { for (const name of ['sessionStorage', 'localStorage']) Object.defineProperty(window, name, { get() { throw new DOMException('blocked', 'SecurityError'); } }); });
   await page.setViewportSize(PHONE.viewport);
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/\brun\b/);
