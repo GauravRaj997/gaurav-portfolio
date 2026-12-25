@@ -1,0 +1,51 @@
+---
+import '~/styles/dial.css';
+import { angle, anchors, dayFrom, HANDLES, spread, write } from '~/mechanisms/day';
+import { generateSchedule } from '~/mechanisms/winter-arc';
+// Winter Arc's schedule rule as an instrument: a 24-hour dial with four handles, and the app's own list beside it. src/motion/instruments/dial.ts turns it.
+interface Props { sleep?: string }
+const { sleep = '22:30' } = Astro.props;
+const NAMES = { wakeTime: 'Wake up', leaveHomeTime: 'Leave home', returnHomeTime: 'Back home', bedTime: 'Sleep' } as const;
+const day = dayFrom({ wakeTime: '05:15', leaveHomeTime: '08:30', returnHomeTime: '20:30', bedTime: sleep });
+const plan = generateSchedule(anchors(day)), KIND: Record<string, string> = { workout: 'train', cooldown: 'train', breakfast: 'food', 'snack-am': 'food', lunch: 'food', 'snack-pm': 'food', dinner: 'food', walk: 'walk', prep: 'rest', 'phone-down': 'rest', sleep: 'rest' };
+const ANCHORS = ['wake', 'leave', 'home', 'sleep'];
+/** The app writes times this way. */
+const clock = (t: string) => { const [h = 0, m = 0] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const at = plan.map(({ min }) => angle(min < day.wakeTime ? min + 1440 : min)), names = spread(at, 5.6);
+const arc = (from: number, to: number) => ({ 'stroke-dasharray': `${to - from} 1440`, 'stroke-dashoffset': -from });
+---
+<div class="arc-tool">
+  <div class="dial" role="group" aria-label="Four times that set the day">
+    <svg viewBox="0 0 1000 1000" aria-hidden="true">
+      <g transform="rotate(90 500 500)" class="bands">
+        <circle class="night" cx="500" cy="500" r="449" />
+        <circle class="band home" cx="500" cy="500" r="449" pathLength="1440" {...arc(day.wakeTime, day.leaveHomeTime)} />
+        <circle class="band away" cx="500" cy="500" r="449" pathLength="1440" {...arc(day.leaveHomeTime, day.returnHomeTime)} />
+        <circle class="band home" cx="500" cy="500" r="449" pathLength="1440" {...arc(day.returnHomeTime, day.bedTime)} />
+      </g>
+      <circle class="ticks" cx="500" cy="500" r="406" pathLength="96" stroke-dasharray=".07 .93" stroke-width="12" transform="rotate(89.87 500 500)" />
+      <circle class="ticks hours" cx="500" cy="500" r="401" pathLength="24" stroke-dasharray=".035 .965" stroke-width="22" transform="rotate(89.74 500 500)" />
+      <g class="items">
+        {plan.map(({ id, label }, i) => { const a = names[i] ?? 0, left = a % 360 > 180; return <g class:list={['item', KIND[id], ANCHORS.includes(id) && 'anchor']} data-id={id}>
+          <circle r="6" cx="500" cy="113" transform={`rotate(${at[i]} 500 500)`} />
+          <text transform={`rotate(${left ? a + 90 : a - 90} 500 500)`} x={left ? 129 : 871} y="507" text-anchor={left ? 'start' : 'end'}>{id === 'prep' ? 'Prepare' : label}</text>
+        </g>; })}
+      </g>
+    </svg>
+    <p class="hub" aria-hidden="true"><b class="hub-time">{write(day.wakeTime)}</b><span class="hub-name">Wake up</span></p>
+    {HANDLES.map((name) => <div class="puck needs-js" data-name={name} role="slider" tabindex="0" aria-label={NAMES[name]} aria-valuemin="0" aria-valuemax="1680" aria-valuenow={day[name]} aria-valuetext={write(day[name])}><i></i></div>)}
+  </div>
+  <div class="plan-phone">
+    <div class="plan" aria-labelledby="plan-h" role="group">
+      <div class="plan-head"><h3 id="plan-h">Today's plan</h3><span>Sample day</span></div>
+      <ol>{plan.map(({ id, time, label }) => <li class:list={[KIND[id], ANCHORS.includes(id) && 'anchor']} data-id={id}><span>{label}</span><time>{clock(time)}</time></li>)}</ol>
+    </div>
+  </div>
+  <div class="aside">
+  <slot />
+  <form class="times needs-js" aria-label="Type the four times">
+    {HANDLES.map((name) => <label>{NAMES[name]}<input type="time" name={name} value={write(day[name])} step="300" required /></label>)}
+  </form>
+  </div>
+  <p class="vh" role="status"></p>
+</div>

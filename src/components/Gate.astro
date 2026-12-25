@@ -1,0 +1,55 @@
+---
+import '~/styles/gate.css';
+import { SAMPLE_RULES } from '~/mechanisms/gategard';
+// GateGard's decision as something you can stand in front of: what the camera sees, the rules it meets, and the gate. The rules are the
+// program's own; the scene is drawn and the gate is only on this page. src/motion/instruments/gate.ts decides.
+/** What can turn up. `box` is where it stands in the drawing: left, top, width, height in percent. */
+const THINGS = [
+  ['bicycle-walkway', 'Bicycle on the walkway'], ['bicycle-lane', 'Bicycle in the lane'], ['person', 'Person'], ['dog', 'Dog'], ['truck', 'Van'], ['backpack', 'Bag'],
+] as const;
+const EFFECT = { allow: 'Allow', deny: 'Deny', monitor: 'Watch' } as const;
+const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
+---
+<div class="gate-tool">
+  <figure class="camera">
+    <svg viewBox="0 0 960 540" role="img" aria-label="A drawn gate seen by a camera, with three marked zones: a walkway, a vehicle lane and a service door.">
+      <g class="built-in">
+        <path d="M0 316H960M0 60H960M0 74H960" /><path d="M52 316V118H268V316M66 316V132H254V316M94 132V316M122 132V316M150 132V316M178 132V316M206 132V316M234 132V316" />
+        <path d="M322 316V96H650V316M340 316V114H632V316M340 134H632M340 154H632M340 174H632" /><path d="M742 316V124H878V316M754 316V136H866V316M848 226V240" />
+        <path d="M486 344V372M486 402V438M486 472V520" class="wide" />
+      </g>
+      <g class="zones">
+        <path data-zone="walkway" d="M30 322H292L262 528H6Z" /><path data-zone="lane" d="M330 322H642L700 528H286Z" /><path data-zone="service" d="M724 322H900L950 528H732Z" />
+        <text x="22" y="514">Walkway</text><text x="304" y="514">Vehicle lane</text><text x="748" y="514">Service door</text>
+      </g>
+      <g class="things">
+        <g data-thing="truck"><path d="M370 408V214Q370 190 394 190H578Q602 190 602 214V408ZM392 210H580V282H392ZM370 312H602M384 330H424V350H384ZM548 330H588V350H548ZM440 332H532M440 344H532M370 372H602M386 408V432H420V408M552 408V432H586V408" /></g>
+        <g data-thing="person"><path d="M150 176A24 24 0 1 1 102 176A24 24 0 1 1 150 176M96 222Q126 206 156 222L166 320H152L148 262V442H130V340H122V442H104V262L100 320H86Z" /></g>
+        <g data-thing="dog"><path d="M34 440Q22 424 28 410Q40 424 54 424H118L130 398L136 410H152L166 424L160 434H140L132 458V500H120V466H70V500H58V462L46 448Z" /></g>
+        <g data-thing="bicycle-walkway" transform="translate(166 336)"><path d="M56 78A26 26 0 1 1 4 78A26 26 0 1 1 56 78M148 78A26 26 0 1 1 96 78A26 26 0 1 1 148 78M30 78L57 38H101L122 78M57 38L74 78H30M74 78L101 38L96 22H114M47 27H67M57 38L54 27" /></g>
+        <g data-thing="bicycle-lane" transform="translate(540 386) scale(.96)"><path d="M56 78A26 26 0 1 1 4 78A26 26 0 1 1 56 78M148 78A26 26 0 1 1 96 78A26 26 0 1 1 148 78M30 78L57 38H101L122 78M57 38L74 78H30M74 78L101 38L96 22H114M47 27H67M57 38L54 27" /></g>
+        <g data-thing="backpack"><path d="M794 486V424Q794 398 818 398H838Q862 398 862 424V486Q862 494 854 494H802Q794 494 794 486ZM814 398V386Q814 378 828 378T842 386V398M806 446H850V480H806ZM806 460H850M794 430Q784 434 784 448V470M862 430Q872 434 872 448V470" /></g>
+      </g>
+    </svg>
+    <p class="seen" aria-hidden="true"><b></b></p>
+    <figcaption>A drawn scene. No camera is running.</figcaption>
+  </figure>
+
+  <form class="ask needs-js" aria-label="What turns up at the gate">
+    <fieldset><legend class="vh">What the camera sees</legend>{THINGS.map(([id, label], i) => <label><input type="radio" name="thing" value={id} checked={i === 0} /><span>{label}</span></label>)}</fieldset>
+    <p class="sure"><label for="camera-sure">How sure the camera is</label><output for="camera-sure">86%</output><input id="camera-sure" type="range" min="30" max="99" value="86" /></p>
+  </form>
+
+  <div class="rules">
+    <h3>Rules, highest priority first</h3>
+    <ol>{rules.map((r) => <li data-rule={r.id}><span>{r.name}</span><b>{EFFECT[r.effect]}</b></li>)}</ol>
+    <p class="reason" role="status"></p>
+  </div>
+
+  <div class="gateway" data-outcome="DENIED" aria-hidden="true">
+    <p class="beyond">Allowed</p>
+    {/* The outer half of a leaf belongs to the scroll, the inner one to the decision. */}
+    {['l', 'r'].map((side) => <div class={`frame-${side}`}><div class:list={['leaf', side]}><p class="stamp">Denied</p></div></div>)}
+    <i class="lock"></i><i class="lock low"></i>
+  </div>
+</div>

@@ -1,32 +1,18 @@
 ---
+import '~/styles/medread.css';
 import Btn from './Btn.astro';
-import ReviewGate from './ReviewGate.astro';
-import Screen from './Screen.astro';
-import Xbar from './Xbar.astro';
+import Loupe from './Loupe.astro';
 interface Props { pitch: string }
 const { pitch } = Astro.props;
 ---
-<article class="bay med" id="medread" aria-labelledby="med-h">
-  <div class="med-text">
+<article class="med" id="medread" aria-labelledby="med-h">
+  <header>
     <h2 id="med-h">MedRead</h2>
     <p class="lead">{pitch}</p>
-  </div>
-  <div class="pass" data-screen="medread" data-bar="#bar-pass">
-    <Screen of="medread" />
-    <Btn look="lift needs-js">Lift the screen</Btn>
-  </div>
-  <Xbar of="medread" id="bar-pass" />
-  <div class="phone med-phone" data-bar="#bar-medp">
-    <Screen of="medread-phone" />
-    <Btn look="lift needs-js">Lift the screen</Btn>
-  </div>
-  <Xbar of="medread-phone" id="bar-medp" />
-  <div class="med-foot">
-    <div class="med-copy">
-      <p>Reading a photo takes longer than a page should wait, so a separate program does it in the background. Below 75 percent confidence, the reading goes to a person first.</p>
-      <p class="built">Next.js, BullMQ, Redis, PostgreSQL, Google Vision.</p>
-      <p class="acts"><Btn look="solid" href="/work/medread">Read the case study</Btn><Btn href="https://github.com/GauravRaj997/medread">View the source</Btn></p>
-    </div>
-    <ReviewGate />
-  </div>
+  </header>
+  <Loupe />
+  <footer>
+    <p class="built">Next.js, BullMQ, Redis, PostgreSQL, Google Vision. The sheet is made up and nothing is being read here. The name matching and the 75% rule are MedRead's own.</p>
+    <p class="acts"><Btn look="solid" href="/work/medread">Read the case study</Btn><Btn href="https://github.com/GauravRaj997/medread">View the source</Btn></p>
+  </footer>
 </article>

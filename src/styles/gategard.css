@@ -1,97 +1,12 @@
-/* GateGard: blued steel, because it is a gate. The camera's picture is behind a shutter that runs up into its housing. */
-.guard {
-  --gw: min(64vw, (100svh - 200px) * 1.778); --gh: calc(var(--gw) / 1.778); display: grid; grid-template-columns: minmax(0, 1fr) var(--gw); gap: 7svh 4.5vw; align-items: end; z-index: 1;
-  margin-top: -72px; padding: calc(72px + 13svh) 0 calc(72px + 13svh) var(--pad); overflow: clip;
-  background: radial-gradient(70vw 70svh at 74% 62%, var(--steel-29), var(--steel-22) 55%, var(--steel-19)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 72px), calc(100% - 72px) 100%, 0 100%);
-}
-.guard h2 { grid-column: 1 / 3; font-size: clamp(52px, 6.5vw, 128px); }
-.guard-text { display: grid; gap: 18px; padding-bottom: 6px; }
+/* GateGard on the homepage: a night-blue yard that ends at the gate. */
+.guard { background: linear-gradient(var(--steel-19), var(--steel-22) 60%, var(--steel-26)); color: var(--ivory); padding-top: 14svh; overflow: clip; }
+.guard header { display: grid; grid-template-columns: 1.32fr 1fr; gap: clamp(28px, 4.4vw, 80px); align-items: end; padding: 0 var(--pad) 7svh; }
+.guard h2 { font-size: var(--fs-project-wide); line-height: .86; letter-spacing: -.02em; margin-left: -.04em; }
+.guard-text { display: grid; gap: 14px; }
 .guard .lead { color: var(--steel-96); }
-.guard .built { color: var(--steel-80); }
-.guard-side { min-width: 0; }
-.guard-gate { position: relative; perspective: 2200px; height: var(--gh); }
-.guard-gate .bed { height: 100%; }
-.housing { position: absolute; left: -14px; right: 0; bottom: 100%; height: 34px; background: linear-gradient(var(--steel-52), var(--steel-33) 18%, var(--steel-28) 74%, var(--steel-19)); box-shadow: 0 10px 18px -4px color-mix(in srgb, var(--black) 70%, transparent); clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px); }
-.shutter { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.js:not(.still) .shutter b { position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--black) 34%, transparent), transparent 22%, color-mix(in srgb, var(--steel-96) 9%, transparent) 46%, transparent 70%, color-mix(in srgb, var(--black) 24%, transparent)), repeating-linear-gradient(var(--steel-59) 0 1px, var(--steel-46) 2px, var(--steel-39) 24px, var(--steel-29) 38px, var(--steel-19) 41px 43px); }
-/* The bottom rail, and the light that gets out under it. */
-.shutter b::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: linear-gradient(var(--copper-83), var(--copper-61) 30%, var(--copper-34)); }
-.spill { position: absolute; left: 0; right: 0; top: 100%; height: 13svh; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--steel-80) 26%, transparent), transparent); clip-path: polygon(0 0, 100% 0, 100% 100%, -9% 100%); transform-origin: 50% 0; }
-.guard .lift { position: absolute; left: 28px; bottom: -26px; }
-.guard .lifting .shutter { visibility: hidden; }
-#bar-guard { display: flex; justify-content: space-between; align-items: center; gap: 24px; width: auto; margin: 14px var(--pad) -62px 0; }
-#bar-guard .btn:not(.solid, [aria-pressed=true]) { --face: var(--steel-39); --lip: var(--steel-59); }
-#bar-guard .acts { flex: none; flex-wrap: nowrap; }
-
-/* The plate. Everything the visitor can move is ivory; what the program does is copper. */
-.judge > * { position: absolute; font-size: max(var(--min), var(--s, 1.65cqw)); line-height: 1.2; }
-.judge-where { left: 2.6%; top: 4.6%; width: 32.6%; height: 10.6%; display: flex; align-items: center; justify-content: center; gap: .8em; }
-.judge-where i { position: relative; width: 2.5em; height: 1.35em; background: color-mix(in srgb, var(--copper-33) 40%, transparent); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--copper-15) 60%, transparent); }
-.judge-where i::before { content: ''; position: absolute; left: 0; top: -.12em; width: 1.25em; height: 1.59em; background: linear-gradient(112deg, var(--white), var(--stone-83)); box-shadow: 1px 2px 4px color-mix(in srgb, var(--copper-15) 60%, transparent); transition: transform var(--t-response) var(--out); }
-.judge-where[aria-checked=true] i::before { transform: translateX(100%); }
-.judge-sure { left: 40%; top: 4%; right: 2.1%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; font-weight: 600; }
-.judge-sure output { font-size: 1.5em; font-variant-numeric: tabular-nums; }
-.judge-sure input { grid-column: 1 / 3; }
-.judge-bicycle { left: 21.3%; top: 60.8%; width: 12.9%; height: 15.9%; display: grid; place-items: center; background: linear-gradient(112deg, var(--white), var(--ivory) 60%, var(--stone-87)); box-shadow: inset 1px 1px 0 var(--white), 2px 6px 12px color-mix(in srgb, var(--copper-26) 65%, transparent); transition: transform var(--t-move) var(--in-out); }
-.away .judge-bicycle { transform: translateY(-168%); }
-.under .judge-bicycle svg { position: static; width: 82%; height: auto; }
-.judge-bicycle path { stroke: var(--ink); stroke-width: 2; }
-.judge-rule { left: 38.1%; width: 34.3%; height: 17.5%; display: grid; align-content: center; gap: .15em; padding: 0 1em; color: var(--copper-23); background: linear-gradient(118deg, var(--copper-71), var(--copper-67)); box-shadow: inset 1px 1px 0 var(--copper-85), inset -1px -1px 0 var(--copper-47); transition: background var(--t-response), color var(--t-response); }
-.judge-rule.r0 { top: 32.5%; }
-.judge-rule.r1 { top: 52.9%; }
-.judge-rule strong { font-weight: 600; font-size: 1.1em; }
-.judge-rule small { font-size: 1em; }
-.judge-rule.applies { color: var(--copper-18); background: linear-gradient(118deg, var(--copper-86), var(--copper-75)); }
-.judge-rule.wins { background: linear-gradient(100deg, var(--copper-96b), var(--copper-93)); box-shadow: inset 0 0 0 2px var(--white), 0 0 26px color-mix(in srgb, var(--copper-96) 63%, transparent); }
-.judge-out { left: 76.9%; top: 27.8%; width: 21%; height: 66.3%; display: flex; flex-direction: column; justify-content: flex-end; gap: .5em; padding: 1em; background: linear-gradient(118deg, var(--copper-23), var(--copper-15)); color: var(--copper-96b); box-shadow: inset 1px 1px 0 var(--copper-47), 1px 4px 8px color-mix(in srgb, var(--copper-30) 69%, transparent); }
-.judge-out strong { font: 600 max(24px, 3.1cqw)/.95 var(--display); }
-.judge-out[data-outcome=ALLOWED] { background: linear-gradient(118deg, var(--white), var(--ivory) 60%, var(--stone-87)); color: var(--ink); box-shadow: inset 0 0 0 1px var(--white), 0 0 26px color-mix(in srgb, var(--copper-96) 63%, transparent); }
-.judge-out[data-outcome=UNKNOWN], .judge-out[data-outcome=LOW_CONFIDENCE] { background: none; color: var(--copper-18); box-shadow: inset 0 0 0 2px var(--copper-18); }
-.under .run { transition: opacity var(--t-response); }
-.under .run.off { opacity: 0; }
-
-@media (max-width: 1180px) and (min-width: 900px) {
-  .guard { --gw: min(100vw - var(--pad), (100svh - 200px) * 1.778); display: block; }
-  .guard-text { grid-template-columns: 1fr 1fr; gap: 14px 4vw; margin: 30px var(--pad) 0 0; align-items: start; }
-  .guard-side { width: var(--gw); margin: calc(7svh + 34px) 0 0 auto; }
-  #bar-guard p { font-size: var(--fs-small); line-height: 1.3; }
-}
-
+.guard .built { color: var(--steel-77); }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .guard { --gw: min(100vw - var(--pad), 560px, (100svh - 84px) / 1.4274); --gh: calc(var(--gw) * 1.4274); display: block; margin-top: -34px; padding: calc(34px + 10svh) 0 calc(34px + 11svh) var(--pad); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%); }
-  .guard h2 { font-size: var(--fs-project-wide-tall); }
-  .guard-text { margin: 18px var(--pad) 0 0; max-width: 34em; }
-  .guard-side { width: var(--gw); margin: calc(8svh + 34px) 0 0 auto; }
-  .guard-gate { perspective: 1000px; }
-  .guard-gate .lid { transform-origin: 100% 50%; }
-  .guard .lift { left: 50%; translate: -50%; bottom: -30px; white-space: nowrap; }
-  #bar-guard { justify-content: center; margin-right: 0; margin-left: calc(var(--pad) * -1); }
-  #bar-guard p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .judge > * { --s: 4cqw; }
-  .judge-where { left: 3.2%; top: 1.8%; width: 93.6%; height: 9.6%; }
-  .judge-sure { left: 5%; right: 5%; top: 12.2%; }
-  .judge-sure input { margin-top: -7px; }
-  .judge-rule { width: 45.4%; height: 14%; padding: 0 .6em; gap: 0; line-height: 1.12; }
-  .judge-rule.r0 { left: 3.2%; top: 24.6%; }
-  .judge-rule.r1 { left: 51.4%; top: 24.6%; }
-  .judge-rule span { display: none; }
-  .judge-out { left: 3.2%; top: 40.4%; width: 93.6%; height: 16%; padding: 0 .8em; justify-content: center; gap: .15em; line-height: 1.12; }
-  .judge-out strong { font-size: 24px; }
-  .judge-bicycle { left: 54%; top: 76.8%; width: 32.7%; height: 15.9%; }
-  .away .judge-bicycle { transform: translateY(-122.6%); }
-}
-
-@media (max-width: 360px) {
-  #bar-guard .btn .face { padding-inline: 10px; }
-  .judge-out strong { font-size: var(--fs-button-large); }
-}
-
-@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
-  .guard { --gw: min(76vw, 860px); display: block; padding-top: 130px; }
-  .guard-text { margin: 18px var(--pad) 0 0; max-width: 40em; }
-  .guard-side { width: var(--gw); margin: 110px 0 0 auto; }
-  .judge > * { --s: 1.8cqw; }
-  .judge-out { padding: .7em; }
-  .judge-out strong { font-size: var(--fs-button-large); }
-  #bar-guard { justify-content: flex-end; }
+  .guard { padding-top: 11svh; }
+  .guard header { grid-template-columns: 1fr; gap: 20px; padding-bottom: 34px; }
+  .guard h2 { font-size: var(--fs-project-full-tall); }
 }
