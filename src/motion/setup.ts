@@ -19,12 +19,14 @@ export async function run(scenes: readonly Scene[]): Promise<void> {
   await type.catch(() => undefined);
   // A family that came later than that has moved a line or two.
   document.fonts.addEventListener('loadingdone', () => { ScrollTrigger.refresh(); });
-  gsap.matchMedia().add({ ...QUERY }, ({ conditions = {} }) => {
-    const mode = modeFrom(conditions), scene = new AbortController(), { signal } = scene;
+  gsap.matchMedia().add({ ...QUERY }, (context) => {
+    const { conditions = {} } = context, mode = modeFrom(conditions), scene = new AbortController(), { signal } = scene;
     // One broken scene must not take the menu and everything below it along. The page goes on in its plain layout,
     // where nothing waits for a script to put it in place, and the error is still reported.
-    for (const start of scenes) try { start({ mode, signal }); } catch (e) { reportError(e); document.documentElement.classList.add('nogl', 'flat'); }
-    document.documentElement.classList.add('run');
+    const begin = (start: Scene) => { try { start({ mode, signal }); } catch (e) { reportError(e); document.documentElement.classList.add('nogl', 'flat'); } };
+    // What is on screen first. The rest follows one by one: together they would hold a slow phone for a quarter of a second.
+    const [first, ...rest] = scenes; if (first) begin(first);
+    void (async () => { for (const start of rest) { await new Promise((next) => { setTimeout(next); }); if (signal.aborted) return; context.add(() => { begin(start); }); } document.documentElement.classList.add('run'); })();
     return () => { scene.abort(); };
   });
 }

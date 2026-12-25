@@ -6,7 +6,7 @@ import {
 } from 'three';
 import { at, PLATES, PORT, type Point } from './engrave';
 import { BLOCK, BOLTS, circle, CORE, G, hole, inset, pathOf, shapeOf, slab } from './geometry';
-import { cut, glass, type Look, LOOKS, materials, painted, soften, studio } from './materials';
+import { breathe, cut, glass, type Look, LOOKS, materials, painted, soften, studio, warm } from './materials';
 import { CLOSED, HIDDEN, type ObjectState, type Part, PARTS } from './state';
 export { CLOSED };
 
@@ -33,17 +33,16 @@ const TRIP: readonly Leg[] = [
   { through: PORT.saved, from: 2, to: 3 }, { on: 3, way: 0 }, { through: PORT.back, from: 3, to: 0 }, { on: 0, way: 1 },
 ];
 
-/** Gives the page a turn. Building everything in one go would hold it for half a second. */
-const breathe = () => new Promise<void>((next) => { setTimeout(next); });
 
 export async function mount(canvas: HTMLCanvasElement, { phone = false, look = LOOKS.studio }: { phone?: boolean; look?: Look } = {}): Promise<MachinedObject> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // each check makes the page wait for the graphics card
   renderer.toneMapping = look.tone;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene();
   await breathe();
-  scene.environment = studio(renderer, look);
+  scene.environment = await studio(renderer, look);
   await breathe();
   const camera = new PerspectiveCamera(22, 1, .1, 90), root = new Group();
   scene.add(root);
@@ -226,11 +225,10 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
     project(part, x, y, z = 0) { v.set(x, y, z).applyMatrix4(groups[part].matrixWorld).project(camera); return [(v.x + 1) / 2 * width, (1 - v.y) / 2 * height]; },
     async ready() {
       pane.visible = true;
-      await renderer.compileAsync(scene, camera);
       apply();
       const pictures = new Set(cuts.flatMap(({ material: m, light: l }) => [m.map, m.normalMap, m.roughnessMap, m.bumpMap, m.aoMap, l.route.value]));
       for (const t of pictures) if (t) { await breathe(); renderer.initTexture(t); }
-      await breathe();
+      apply(); pane.visible = true; await warm(renderer, scene, camera); await breathe();
     },
     cost: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, programs: renderer.info.programs?.length ?? 0 }),
   };

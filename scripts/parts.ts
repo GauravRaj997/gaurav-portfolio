@@ -154,7 +154,7 @@ export async function drawPart(canvas: HTMLCanvasElement, name: PartName, size: 
   renderer.toneMapping = ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(2); renderer.setSize(size, size, false);
   const scene = new Scene(), root = new Group(), camera = new PerspectiveCamera(6, 1, 1, 200), light = .25, a = -.62 + light * .8;
-  scene.environment = studio(renderer, LOOKS.studio); scene.environmentRotation.set(-1.05, -.3, 0); scene.environmentIntensity = 1.1; // seen from above, the faces mirror the ceiling: it is turned until the lamps hang there
+  scene.environment = await studio(renderer, LOOKS.studio); scene.environmentRotation.set(-1.05, -.3, 0); scene.environmentIntensity = 1.1; // seen from above, the faces mirror the ceiling: it is turned until the lamps hang there
   // The blank lies in the V3 studio, whose soft box stands in front of the letter: tipped over, it hangs above the bench.
   if (name === 'blank') { scene.environmentRotation.set(-1.25, -.3, 0); scene.environmentIntensity = 1.15; }
   const ground = new Mesh(new PlaneGeometry(9, 9), new ShadowMaterial({ opacity: .5 })); ground.receiveShadow = true;

@@ -8,7 +8,7 @@ import {
 import { PIECES, type Piece, PLACE, WALL, type World, type Zone, ZONES } from '~/motion/yard';
 import type { Point } from './engrave';
 import { circle, hole, pathOf, shapeOf, slab } from './geometry';
-import { LOOKS, materials, painted, soften, studio } from './materials';
+import { breathe, LOOKS, materials, painted, soften, studio, warm } from './materials';
 
 export type Verdict = 'none' | 'open' | 'shut' | 'watch' | 'dim';
 export interface YardState { az: number; el: number; span: number; /** Where the model's middle stands in the canvas, 0 to 1. */ x: number; y: number; /** The point of the base that is in the middle. */ at: readonly [number, number]; gain: number; /** Which place is lit, by how much, and what was decided there. */ zone: Zone; glow: number; verdict: Verdict; /** Where the camera on the wall looks. */ look: readonly [number, number]; /** A piece under the pointer comes up a little. */ held: Piece | null; lift: number }
@@ -26,7 +26,6 @@ export interface Yard {
   dispose(): void;
 }
 
-const breathe = () => new Promise<void>((next) => { setTimeout(next); });
 const GATE = { walkway: { x: -1.78, w: .92 }, lane: { x: -.02, w: 1.62 }, service: { x: 1.86, w: .92 } } as const, HIGH = 1.1, SLATS = 9, DISTANCE = 17;
 const box = (x0: number, y0: number, x1: number, y1: number, c = 0): Point[] => (c ? [[x0 + c, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1 - c], [x1 - c, y1], [x0 + c, y1], [x0, y1 - c], [x0, y0 + c]] : [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
 const SIGNS: Record<Zone, string> = { walkway: 'Walkway', lane: 'Vehicle lane', service: 'Service door' }, /** Lamp and name together. */ SIGN: Record<Zone, number> = { walkway: .93, lane: 1.12, service: 1.18 };
@@ -35,9 +34,9 @@ const LAMP: Record<Verdict, readonly [number, number, number]> = { none: [.05, .
 
 export async function mountYard(canvas: HTMLCanvasElement, { phone = false }: { phone?: boolean } = {}): Promise<Yard> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }), look = LOOKS.studio;
-  renderer.toneMapping = look.tone; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.toneMapping = look.tone; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene(), camera = new PerspectiveCamera(20, 1, 1, 60), used: { dispose(): void }[] = [];
-  await breathe(); scene.environment = studio(renderer, look); await breathe();
+  await breathe(); scene.environment = await studio(renderer, look); await breathe();
   const m = await materials(phone), seg = phone ? 2 : 3, root = new Group(); scene.add(root);
   await breathe();
   const put = <T extends BufferGeometry>(parent: Group, geometry: T, material: Material, x = 0, y = 0, z = 0) => { const it = new Mesh(geometry, material); it.position.set(x, y, z); it.castShadow = it.receiveShadow = true; parent.add(it); used.push(geometry); return it; };
@@ -179,7 +178,7 @@ export async function mountYard(canvas: HTMLCanvasElement, { phone = false }: { 
       return best;
     },
     ground(x, y, above = 0) { ray.setFromCamera(new Vector2(x / width * 2 - 1, 1 - y / height * 2), camera); const { origin: o, direction: d } = ray.ray, k = (above - o.y) / d.y; return [o.x + d.x * k, o.z + d.z * k]; },
-    async ready() { await renderer.compileAsync(scene, camera); await breathe(); },
+    async ready() { await warm(renderer, scene, camera); await breathe(); },
     dispose() { for (const u of used) u.dispose(); scene.environment?.dispose(); renderer.dispose(); },
   };
   return yard;

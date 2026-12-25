@@ -1,6 +1,6 @@
 import {
-  ACESFilmicToneMapping, BackSide, type BufferGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, type ToneMapping, MeshPhysicalMaterial, MeshStandardMaterial, NoColorSpace,
-  PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderChunk, SphereGeometry, type Texture, type WebGLRenderer,
+  ACESFilmicToneMapping, BackSide, type BufferGeometry, type Camera, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, type ToneMapping, MeshPhysicalMaterial, MeshStandardMaterial, NoColorSpace,
+  type Object3D, PlaneGeometry, PMREMGenerator, RepeatWrapping, Scene, ShaderChunk, SphereGeometry, Sprite, type Texture, type WebGLRenderer,
 } from 'three';
 import { type Corners, engraving, type Plate, turns } from './engrave';
 
@@ -69,15 +69,13 @@ export const LOOKS = {
 } as const satisfies Record<string, Look>;
 
 /** The room and its softboxes, turned into a reflection map. Each softbox falls off towards its edges: a hard-edged panel is what makes metal look computed. */
-export function studio(renderer: WebGLRenderer, look: Look): Texture {
+export async function studio(renderer: WebGLRenderer, look: Look): Promise<Texture> {
   const s = new Scene(), used: { dispose(): void }[] = [];
-  const soft = painted(128, 128, (x) => {
-    const px = x.createImageData(128, 128);
-    for (let i = 0; i < 128 * 128; i++) {
-      const u = Math.abs(i % 128 / 63.5 - 1), v = Math.abs(Math.floor(i / 128) / 63.5 - 1), edge = (t: number) => 1 - Math.min(1, Math.max(0, (t - .3) / .7)) ** 2;
-      const k = 255 * edge(u) * edge(v);
-      px.data.set([255, 255, 255, k], i * 4);
-    }
+  const soft = painted(64, 64, (x) => {
+    const px = x.createImageData(64, 64);
+    const edge = Float32Array.from({ length: 64 }, (_, i) => 1 - Math.max(0, (Math.abs(i / 31.5 - 1) - .3) / .7) ** 2);
+    px.data.fill(255);
+    for (let i = 0; i < 64 * 64; i++) px.data[i * 4 + 3] = 255 * (edge[i % 64] ?? 0) * (edge[i >> 6] ?? 0);
     x.putImageData(px, 0, 0);
   });
   used.push(soft);
@@ -94,9 +92,23 @@ export function studio(renderer: WebGLRenderer, look: Look): Texture {
     const m = new MeshBasicMaterial({ map: soft, side: DoubleSide, transparent: true, depthWrite: false }); m.color.setRGB(r * k, g * k, b * k);
     const p = add(new PlaneGeometry(w, h), m); p.position.set(x, y, z); p.lookAt(0, 0, 0);
   }
+  await breathe();
   const generator = new PMREMGenerator(renderer), { texture } = generator.fromScene(s, .008, .1, 60);
   generator.dispose(); used.forEach((x) => { x.dispose(); });
   return texture;
+}
+
+/** Gives the page a turn. Building everything in one go would hold it for half a second. */
+export const breathe = () => new Promise<void>((next) => { setTimeout(next); });
+
+/** Everything on the graphics card before it is shown. Its programs are linked beside the page, but the first frame then asks about all of them at once: so the first frame is drawn one material at a time. */
+export async function warm(renderer: WebGLRenderer, scene: Scene, camera: Camera): Promise<void> {
+  await renderer.compileAsync(scene, camera);
+  const by = new Map<unknown, Object3D[]>();
+  scene.traverseVisible((o) => { if (o instanceof Mesh || o instanceof Sprite) { const k: unknown = Array.isArray(o.material) ? o.material[0] : o.material; by.set(k, [...by.get(k) ?? [], o]); } });
+  const every = [...by.values()];
+  for (const o of every.flat()) o.visible = false;
+  for (const some of every) { await breathe(); for (const o of some) o.visible = true; renderer.render(scene, camera); }
 }
 
 /** How a metal is worked. `edge`: roughness of the cut edge; `hollow`: how dark the bottom of a cut gets. */
