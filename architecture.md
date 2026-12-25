@@ -1,6 +1,6 @@
 # Architecture
 
-Status: V2, approved 2026-12-25. The prototypes are `concepts/` (V2) and `preview/` (V1). The site is in `src/`.
+Status: V3, approved 2026-12-25. The prototypes are `concepts/` (V2) and `preview/` (V1). The site is in `src/`. The reasons for V3's direction are in `docs/v3.md`.
 
 ## Decision summary
 
@@ -10,7 +10,7 @@ Status: V2, approved 2026-12-25. The prototypes are `concepts/` (V2) and `previe
 | Language | TypeScript, strict | |
 | Styling | CSS custom properties, scoped component styles | |
 | Motion | GSAP with ScrollTrigger and SplitText | Sequenced, scrubbed, pinned scenes with clean teardown |
-| Smooth scroll | Lenis, mouse and trackpad devices only | Keeps scrubbed scenes even. Phones scroll natively |
+| Scrolling | The browser's own, everywhere. No library | V2 used Lenis. Smoothing the scroll itself delays the page behind the hand; the scene follows with a little weight instead |
 | 3D | three.js, one scene, loaded after first paint | The signature object |
 | Page transitions | Native cross-document view transitions, progressive | No client router. Unsupported browsers get a normal page load |
 | Content | Astro content collections, one YAML file per project with a zod schema | Every section is a required field, so a missing one fails the build. No MDX dependency |
@@ -31,15 +31,13 @@ Versions and licences read from npm on 2026-12-24. Sizes are gzip, measured on t
 | GSAP core | 3.15.1 | GSAP standard, no charge | 28.5 KB | **Use** |
 | ScrollTrigger | 3.15.1 | same | 18.0 KB | **Use** |
 | SplitText | 3.15.1 | same | 3.7 KB | **Use** |
-| Lenis | 1.3.32 | MIT | 7.0 KB | **Use**, not on touch |
+| Lenis | 1.3.32 | MIT | 7.0 KB | No longer used. Removed in V3 |
 | three.js with the scene, tree-shaken | 0.188.0 | MIT | 151 KB | **Use**, deferred |
 | CSS view transitions | native | | 0 | **Use** for page changes |
 | SVG and CSS | native | | 0 | **Use** for leader lines, masks, structure drawings |
 | Motion | 15.0.3 | MIT | not measured | No. Overlaps GSAP |
 | React Three Fiber | | | not measured | No. There is no React |
 | Rive | 2.61.0 | MIT | not measured | No. Needs a separate editor, and nothing here is a character or icon animation |
-
-If B or C is chosen, three.js goes away. B's rooms are CSS 3D and C's drawings are SVG.
 
 ## Structure
 
@@ -48,30 +46,43 @@ src/
   content/work/*.yaml     case studies; the schema is src/content.config.ts
   lib/contact.ts          zod schema shared by form and endpoint
   lib/send-contact.ts     the endpoint's steps, with fetch and settings passed in so tests never send anything
+  lib/homography.ts       four corners to a CSS matrix3d
   mechanisms/             rules ported from the projects, each naming its source file and commit
-  motion/                 setup (GSAP, Lenis, reduced motion), one entry per page (home, case, about, contact, lost), one module per scene;
-                          products.ts has the X-rays and live rules both kinds of page use
-  object/                 three.js scene, plates, lighting; exports mount
-  components/             one per section or control; Screen and Xbar are shared by the homepage and the case studies
+  object/                 the machined letter: outline, engraving, geometry, materials, light. Exports mount; knows nothing of scrolling
+  motion/poses.ts         where everything stands at every moment of the opening chapter. Pure, tested
+  motion/stage.ts         connects scroll, poses, object and page
+  motion/board.ts         IGRI's leaderboard: one state for the board, the sum and the rows
+  motion/instruments/     one module per thing that can be used: dial, gate, loupe, and on the case studies scoreboard, swap, midnight, checks
+  motion/scenes/          entrances and the contact form
+  motion/                 setup (GSAP, modes), one entry per page (home, case, about, contact, lost)
+  components/             one per section or control. Board, Dial, Gate and Loupe serve the homepage and their case study
+  components/cases/       the parts and compositions of the four case studies
   styles/                 tokens.css, then one sheet per part of the page
   pages/                  index, work/[slug], about, contact, 404, robots.txt, api/contact.ts
 public/early.js           sets the mode before first paint and names the screen that travels between pages; a file, because the policy allows no inline scripts
-scripts/render-stills.ts  renders the object's fallback images, and the stations of the two diagrams that scripts/parts.ts describes
-scripts/cut-shots.ts      crops the screenshots the X-rays are drawn over
+scripts/render-stills.ts  renders the letter, open and closed, for every place without a live object; scripts/parts.ts the stations and the blank plate
+scripts/bench.ts          the object's states on one sheet, for judging it
+scripts/capture.ts        scrolls a page and photographs it
 tests/
 ```
 
-`lib/` and `mechanisms/` never touch the DOM. `concepts/shared/mechanisms.js` is their starting point and has a self-check.
+`lib/`, `mechanisms/` and `motion/poses.ts` never touch the DOM.
 
 ## Motion architecture
 
-- One setup module registers plugins and decides the mode once: desktop, phone or still, through `gsap.matchMedia()`.
+- One setup module registers plugins and decides the mode once: wide, tall, short or still, through `gsap.matchMedia()`. Still, short and no graphics card share one layout, `.flat`: an ordinary page.
 - Each scene is a function that takes its section and is reverted by the same `matchMedia` context.
 - A scene that throws is reported and skipped; the others, and the menu, still start. The contact form is not a scene: it starts once and no layout change touches it.
 - Content is in the HTML and visible by default. Hiding for a reveal happens only under a class that script adds.
-- The object renders only when something changed and it is on screen. Pixel ratio is capped at 1.5 on desktop and 1.75 on phones; 2 cost about 12 fps.
-- The object is built in small steps with a pause between them. In one piece it blocked the page for half a second.
-- Fallbacks: no WebGL, a lost graphics context, reduced motion or a failed download all leave the still image in place.
+
+### The product under the glass
+
+- The leaderboard is one ordinary element, placed below a transparent canvas. The glass writes its reflection and an alpha of zero where the page should show; what stands in front hides it by the depth test.
+- Every frame, the four corners of the glass are projected and become a `matrix3d` on the element. At rest that is a whole-pixel translation, so its text is as sharp as any other. It is never swapped, so focus and screen readers notice nothing.
+- One number, `s`, says where the story is. Scrolling sets it, `poseAt(s)` gives the frame, so it plays backwards exactly.
+- It is drawn only when something changed and it is on screen. Pixel ratio is capped at 1.6 on wide screens and 2 on phones.
+- One canvas serves the page. It moves to the footer for the last scene.
+- No WebGL, a lost context or a failed download: `nogl` and `flat` are set, the page is laid out again, and the reader stays at the section they were in. After 7 s without scripts `early.js` does the same.
 
 ## Fonts
 
@@ -86,21 +97,27 @@ subset. **Option 3 is in use** until Gaurav says whether the repository will be 
 With option 3, request each family in its own stylesheet link. On 2026-12-24 a request for two families returned only the first, which left
 concepts A and B partly in a system font until it was caught.
 
+## Fonts inside the instruments
+
+A product keeps its own typeface, also in a plate. These are files from npm, copied to the site by the build, all under the SIL Open Font License 1.1:
+`@fontsource/anton` and `@fontsource-variable/inter` for IGRI's leaderboard, `@fontsource/la-belle-aurore` for the handwriting on MedRead's invented sheet.
+
 ## Development dependencies
 
 `sharp` (crops, stills, comparing pictures in tests) and `vite` (serves the bench that renders the stills) also come with Astro. They are declared because scripts import them.
 
 ## Performance budgets
 
-| | Budget | Concept A today |
-|---|---|---|
-| Script before the 3D object | 75 KB gzip | about 65 KB |
-| 3D, after first paint | 170 KB gzip | 151 KB |
-| First load, everything | 900 KB | 1,353 KB, from an uncompressed local server |
-| Frame rate while scrolling | 60 fps | phone emulation 60; desktop 60 on a 1x display, 56 to 58 on a 2x display |
-| Longest task while scrolling | 100 ms | 60 to 69 ms on desktop; no long tasks in phone emulation |
+| | Budget |
+|---|---|
+| Script before the 3D object | 75 KB gzip |
+| 3D, after first paint | 170 KB gzip |
+| Largest paint, Lighthouse's phone profile | 2.5 s |
+| Layout shift | 0.1 |
+| Longest task while scrolling | 100 ms |
+| Draw calls, shadows included | 90 |
 
-No real phone and no Safari has been tested yet.
+What was measured, with commit and machine, is in `docs/v3-quality.md`. No real phone has been tested yet.
 
 ## Contact endpoint
 
@@ -147,9 +164,9 @@ data containing only confirmed facts.
 
 | Level | Covers |
 |---|---|
-| Unit | ported rules against the original projects' expected values, contact schema |
+| Unit | ported rules against the original projects' expected values, contact schema, the poses of the opening chapter (no jumps, reversible, one text at a time), the projection |
 | Integration | endpoint with email mocked: valid, invalid, honeypot, failed visitor check, provider failure, missing configuration |
-| End to end | On two builds, without and with Cloudflare's published test key. Navigation, menu, signature interaction by pointer, touch and keyboard, structure view, form states, 404, back and forward, reload mid-page, no WebGL, no JavaScript, reduced motion |
+| End to end | On two builds, without and with Cloudflare's published test key. Navigation, menu, the opening chapter by scroll, button, pull, touch and keyboard, forwards and back, every instrument, form states, 404, back and forward, reload mid-page, no WebGL, a lost context, missing files, no JavaScript, reduced motion |
 | Visual | screenshots of every section at seven widths and several scroll depths, looked at by someone who did not build it |
 | Accessibility | axe on every route, plus manual keyboard and screen-reader passes |
 | Performance | Lighthouse on the production build; frame times while scrolling; one real Android phone and one iPhone |

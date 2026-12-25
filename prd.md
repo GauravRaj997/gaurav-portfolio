@@ -1,6 +1,6 @@
 # Product requirements
 
-Status: V2, approved 2026-12-25. See `Brain.md`.
+Status: V3, approved 2026-12-25. See `Brain.md`.
 
 ## Purpose
 
@@ -17,14 +17,14 @@ Make a recruiter remember Gaurav and a client write to him, by showing finished 
 ## Journeys
 
 1. **The skim:** opens the homepage, reads name and role, sees three products, opens the résumé or contact.
-2. **The play:** pulls the monogram apart, opens a product's layers, reads one case study.
+2. **The play:** opens the letter, changes a result in the product inside it, turns the dial, reads one case study.
 3. **The deep link:** lands on a case study, understands it without the homepage, moves to the next.
 
 ## Pages
 
 | Route | Contents |
 |---|---|
-| `/` | Hero, featured work, layers (capabilities), currently building, background, contact invitation, footer |
+| `/` | One chapter in which the letter becomes IGRI's leaderboard, then Winter Arc, GateGard and MedRead as instruments, the bench (GitFlare, QA Sentinel), a short introduction, contact |
 | `/work/[slug]` | Case study for each featured project |
 | `/about` | Verified background, capabilities with evidence, how he works |
 | `/contact` | Form and verified links |
@@ -35,21 +35,20 @@ No `/work` index: three or four projects fit on the homepage. Add one at seven.
 ## Functional requirements
 
 **Identity**
-- F1. Name, "Software engineer" and at least one real product screen are visible in the first screen at 1440×900. On a phone, name and role are in the first screen and the product screen follows within one short scroll.
-- F2. The full name is readable at rest. The monogram never hides a letter.
-- F3. The hero has one primary action (the work) and one secondary (contact).
+- F1. Name, "Software engineer" and what he builds are in the first screen on every size. The first thing to use follows within about two windows.
+- F2. The full name is readable at rest. The object never hides a letter.
+- F3. The hero has one primary action (open the G) and one secondary (the projects).
 
 **Signature interaction**
-- F4. The monogram separates into four plates by drag, by a labelled range control and by scroll.
-- F5. Each plate names a layer and its capabilities, with links to the projects that prove them.
-- F6. On each featured project, the screen lifts away to show its real structure, in register with the screenshot.
-- F6a. In IGRI's structure view, a visitor can change a match result and see the project's own rule recalculate the ranking, including its refusal of two teams on one place.
-- F6b. A replayable light through the four plates shows what one save does. It states only what the product really does.
-- F7. All of it works by keyboard and touch. Without WebGL a rendered still takes its place.
+- F4. The letter comes apart by scroll, by a button and by pulling it. Any scroll takes the page back at once.
+- F5. Each plate names a layer: interface, logic, data, delivery.
+- F6. The plate and the glass become IGRI's leaderboard, running its own scoring rule on sample teams. A change is worked out on the logic plate, and a saved one reaches the data plate. Two teams on one place are refused with the product's own message.
+- F6a. The plates return to the letter, and the page ends with it closed.
+- F7. All of it works by keyboard and touch. Without WebGL, with reduced motion and in low windows the same product stands in an ordinary page beside rendered stills.
 
 **Projects**
 - F8. Each featured project has its own composition, its own way of arriving and at least one real screenshot.
-- F9. At least two projects run their real rule in the page (Winter Arc's schedule, MedRead's review gate, IGRI's scoring).
+- F9. Every featured project runs its real rule in the page: IGRI's scoring, Winter Arc's schedule, GateGard's rules, MedRead's name matching and review gate. Each case study adds one more.
 - F10. Case studies contain: problem, solution, his contribution, architecture, challenges, decisions, verified outcome, limits, links.
 - F11. Private source or a missing demo is stated, never implied by a dead link.
 

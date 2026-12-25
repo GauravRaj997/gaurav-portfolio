@@ -9,18 +9,15 @@ for (const [name, device] of [['phone', PHONE], ['desktop', DESKTOP]] as const) 
       test(`the focus can be seen on every stop of ${path}`, async ({ page }) => {
         test.setTimeout(120_000);
         await page.route('https://challenges.cloudflare.com/**', (route) => route.abort()); // its frame would keep the focus
-        await open(page, path === 'the form' ? 'http://127.0.0.1:4333/contact' : path);
-        const lifts = page.locator('.lift:visible'), weak: string[] = [];
-        for (let round = 0; round <= (await lifts.count() ? 1 : 0); round++) {
-          if (round) { await lifts.first().click(); await page.evaluate(() => { scrollTo(0, 0); }); } // once more with a screen lifted
-          for (let i = 0; i < 90; i++) {
-            await page.keyboard.press('Tab');
-            if (await page.evaluate(() => !document.activeElement || document.activeElement === document.body)) break;
-            await page.waitForTimeout(40);
-            const { name: stop, share } = await ring(page);
-            if (process.env['RINGS']) console.log(share.toFixed(2), path, stop);
-            if (share < .5) weak.push(`${stop} ${share.toFixed(2)}`);
-          }
+        await open(page, path === 'the form' ? 'http://127.0.0.1:4353/contact' : path);
+        const weak: string[] = [];
+        for (let i = 0; i < 90; i++) {
+          await page.keyboard.press('Tab');
+          if (await page.evaluate(() => !document.activeElement || document.activeElement === document.body)) break;
+          await page.waitForTimeout(40);
+          const { name: stop, share } = await ring(page);
+          if (process.env['RINGS']) console.log(share.toFixed(2), path, stop);
+          if (share < .5) weak.push(`${stop} ${share.toFixed(2)}`);
         }
         expect(weak).toEqual([]);
       });
