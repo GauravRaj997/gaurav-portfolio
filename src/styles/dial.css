@@ -37,7 +37,7 @@
 .puck:focus-visible { outline-width: 3px; outline-offset: 1px; }
 
 /* The app's own list, in the app's own colours. */
-.plan-phone { --a-bg: #070b14; --a-card: #0d1422; --a-ink: #f1f5fb; --a-dim: #8b96a8; --a-train: #2bb5ff; --a-food: #ffc44d; --a-walk: #3ddc84; --a-rest: #a78bfa; --a-line: #253047; --a-plain: #56627a;
+.plan-phone { --a-bg: #070b14; --a-ink: #f1f5fb; --a-dim: #8b96a8; --a-train: #2bb5ff; --a-food: #ffc44d; --a-walk: #3ddc84; --a-rest: #a78bfa; --a-line: #253047; --a-plain: #56627a;
   width: min(23.5vw, 370px); margin-left: calc(var(--dial) * .016); /* clear of the handles, which pass here */ z-index: 2; border-radius: 40px; padding: 10px; background: linear-gradient(150deg, var(--stone-48), var(--stone-20) 30%, var(--stone-15) 70%, var(--stone-41)); box-shadow: 0 40px 70px -20px color-mix(in srgb, var(--stone-33) 80%, transparent), 0 6px 14px color-mix(in srgb, var(--black) 30%, transparent); }
 .plan { background: var(--a-bg); color: var(--a-ink); border-radius: 31px; padding: 26px 18px 20px; font-family: system-ui, sans-serif; }
 .plan-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; }

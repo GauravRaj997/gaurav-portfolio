@@ -15,10 +15,11 @@
 .arc-side .turn { font: 500 var(--fs-tool)/1.12 var(--display); letter-spacing: -.005em; max-width: 9.5em; text-wrap: balance; }
 .arc .times { order: 1; } .arc .aside .built { order: 2; }
 @media (min-width: 900px) and (max-width: 1179px), (max-width: 1179px) and (min-aspect-ratio: 1/1) {
+  .arc h2 { font-size: var(--fs-project-wide); }
   .arc-tool, .arc, .arc .arc-tool { --dial: min(40vw, 80svh); } .arc { --list: 27vw; --gap: 24px; }
   .plan-phone, .arc .plan-phone { width: 27vw; border-radius: 34px; padding: 8px; }
   .plan { padding: 20px 12px 16px; border-radius: 26px; }
-  .plan li { gap: 6px; font-size: 14px; }
+  .plan li { gap: 6px; padding-right: 0; font-size: 13.5px; letter-spacing: -.01em; } .plan time { font-size: 13px; }
   .aside { padding-left: 24px; }
   .arc .times input { padding: 0 6px; font-size: 15px; }
 }
@@ -45,7 +46,7 @@
 /* The dial is too big for its own section: it lies over the edge of the next one. */
 @media (min-width: 1180px) and (min-height: 560px) {
   .arc { z-index: 1; padding-bottom: 5svh; }
-  .arc .dial { align-self: start; margin: 7svh 0 -14svh; }
+  .arc .dial { align-self: end; margin: 7svh 0 min(-14svh, -98px); }
   .arc + .guard { padding-top: 21svh; }
 }
 /* On a window twice as wide as it is high the dial stops growing: so do the name and the fields beside it. */

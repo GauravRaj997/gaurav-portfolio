@@ -53,7 +53,7 @@ type Panel = readonly [w: number, h: number, at: readonly [number, number, numbe
 export interface Look { tone: ToneMapping; room: number; wall: number; ground: number; panels: readonly Panel[]; key: number; keyColor: number; rim: number; rimColor: number; fill: number }
 const WARM = [1, .96, .9] as const, DAY = [.93, .965, 1] as const, EMBER = [1, .62, .42] as const;
 /**
- * Three ways to light the same object, compared in docs/v3.1-art-direction.md. The site uses `studio`; the others stay for the bench.
+ * Four ways to light the same object, compared in docs/v3.1-art-direction.md and docs/v3.2-hero-studies.md. The letter and GateGard's yard use `lamp`; the others stay for the bench.
  * The room matters as much as the lamps: metal shows what stands round it, so a letter in a light sweep has to reflect a light sweep.
  */
 export const LOOKS = {

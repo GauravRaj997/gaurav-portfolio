@@ -39,7 +39,7 @@ export const loupe: Scene = ({ mode, signal }) => {
   const wire = one('.trace path', reader);
   const thread = () => {
     if (tall || line < 0) return;
-    const o = reader.getBoundingClientRect(), a = pick(written, line).getBoundingClientRect(), b = pick(rows, line).getBoundingClientRect(), c = one('.copy', reader).getBoundingClientRect();
+    const o = one('.trace', reader).getBoundingClientRect(), a = pick(written, line).getBoundingClientRect(), b = pick(rows, line).getBoundingClientRect(), c = one('.copy', reader).getBoundingClientRect();
     const y0 = a.top + a.height * .62 - o.top, y1 = b.top + 27 - o.top, x1 = c.left - o.left + 2, lean = Math.min(Math.abs(y1 - y0), 44), x = x1 - 26;
     wire.setAttribute('d', `M${(a.right - o.left).toFixed(1)} ${y0.toFixed(1)}H${(x - lean).toFixed(1)}L${x.toFixed(1)} ${(y0 + Math.sign(y1 - y0) * lean).toFixed(1)}V${y1.toFixed(1)}H${x1.toFixed(1)}`);
   };
@@ -84,14 +84,14 @@ export const loupe: Scene = ({ mode, signal }) => {
     copy.dataset['state'] = state;
     one('.verdict b', copy).textContent = clear ? 'Clear enough.' : 'Not clear enough.';
     one('.verdict span', copy).textContent = clear ? 'The typed copy is released. One name found no match, so it stands as it was read.' : 'Under 75%, a person looks first and there is no download.';
-    said.textContent = one('.verdict', copy).textContent;
+    said.textContent = one('.verdict', copy).textContent; thread(); // another verdict can be a line longer
   };
   conf.value = String(seen.sure); keepOnScroll(conf, signal);
   form.addEventListener('input', judge, { signal }); form.addEventListener('submit', (e) => { e.preventDefault(); }, { signal });
   measure(); judge();
 
   const resized = new ResizeObserver(() => { measure(); if (still) { aim(.46, middle(Math.max(0, line))); Object.assign(at, to); } draw(); });
-  resized.observe(sheet); signal.addEventListener('abort', () => { resized.disconnect(); }, { once: true });
+  resized.observe(sheet); resized.observe(one('.copy', reader)); signal.addEventListener('abort', () => { resized.disconnect(); }, { once: true });
   if (still) { rows.forEach((r) => { r.classList.add('read'); }); aim(.46, middle(0)); Object.assign(at, to); draw(); return; }
   const watch = new IntersectionObserver(([e]) => { near = Boolean(e?.isIntersecting); });
   watch.observe(sheet);

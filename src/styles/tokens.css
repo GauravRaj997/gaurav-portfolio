@@ -21,10 +21,10 @@
   --stone-99: #fffaf4;
 
   /* The studio: one lamp behind the letter, one pool of light on the floor, and dark. */
-  --studio-1: #57524a; --studio-2: #2b2925; --studio-3: #171614; --studio-floor: #8a7f6c;
+  --studio-1: #57524a; --studio-2: #2b2925; --studio-3: #171614; --studio-lit: #6e6659; --studio-floor: #8a7f6c;
 
   /* Bare copper, from the bottom of a cut to its lit edge. */
-  --copper-18: #1c0d06; --copper-23: #2e1409; --copper-26: #3d1606;
+  --copper-18: #1c0d06; --copper-26: #3d1606;
   --copper-33: #5a240e; --copper-34: #5b2610; --copper-42: #7a3617; --copper-47: #8f431f;
   --copper-52: #a84420; --copper-54: #a5552f; --copper-57: #b45a31; --copper-61: #cf5826;
   --copper-65: #cf744a; --copper-67: #cf7c54; --copper-70: #d88659; --copper-71: #e08a5e; --copper-75: #e79a72;
@@ -108,9 +108,9 @@
 }
 
 /* Every page opens and closes in this room. */
-:root { --studio: radial-gradient(60vw 16svh at var(--lit-x, 72%) 95%, color-mix(in srgb, var(--studio-floor) 60%, transparent), transparent 74%), radial-gradient(46vw 66svh at var(--lit-x, 72%) 42%, var(--studio-1), var(--studio-2) 56%, transparent), var(--studio-3); }
+:root { --studio: radial-gradient(60vw 16svh at 72% 95%, color-mix(in srgb, var(--studio-floor) 60%, transparent), transparent 74%), radial-gradient(46vw 66svh at 72% 42%, var(--studio-1), var(--studio-2) 56%, transparent), var(--studio-3); }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  :root { --studio: radial-gradient(120vw 9svh at 55% var(--lit-floor, 66%), color-mix(in srgb, var(--studio-floor) 58%, transparent), transparent 74%), radial-gradient(110vw 40svh at 60% 44%, var(--studio-1), var(--studio-2) 60%, transparent), var(--studio-3); }
+  :root { --studio: radial-gradient(120vw 9svh at 55% 66%, color-mix(in srgb, var(--studio-floor) 58%, transparent), transparent 74%), radial-gradient(110vw 40svh at 60% 44%, var(--studio-1), var(--studio-2) 60%, transparent), var(--studio-3); }
 }
 
 /* Brushed plate: the grain is a rendered picture (scripts/render-stills.ts), the light on it is the letter's, a bright band that falls off. */

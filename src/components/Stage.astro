@@ -7,6 +7,7 @@ import apartTall from '~/assets/stills/apart-tall.webp';
 import letter from '~/assets/stills/letter.webp';
 import Board from './Board.astro';
 import Btn from './Btn.astro';
+import Sum from './Sum.astro';
 interface Props { pitch: string }
 const { pitch } = Astro.props;
 /** The four plates, front to back. */
@@ -14,6 +15,7 @@ const PLATES = [['Interface', 'What people\nsee and use'], ['Logic', 'The rules\
 /** Everything he made, in one look: where "See the projects" goes. */
 const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', 'Winter Arc', 'Fitness app for the phone'], ['gategard', 'GateGard', 'A gate that follows your rules'], ['medread', 'MedRead', 'Typed copies of prescriptions']] as const;
 ---
+{/* Later scenes start as `gone`: a script that comes late would show their words over the letter for a moment. Without scripts, or in the flat page, the class means nothing. */}
 {/* One pinned chapter. The page is finished without it: see .flat in stage.css. Layers: studio, the product's page, the canvas with the object, text. */}
 <div class="stage" id="stage">
   <div class="pin">
@@ -35,39 +37,39 @@ const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', '
     <div class="grab" aria-hidden="true"></div>
     <i class="slot slot-letter" aria-hidden="true"></i><i class="slot slot-apart" aria-hidden="true"></i><i class="slot slot-screen" aria-hidden="true"></i><i class="slot slot-together" aria-hidden="true"></i>
 
-    <section class="layers" data-scene="1" aria-labelledby="layers-h">
+    <section class="layers gone" data-scene="1" aria-labelledby="layers-h">
       <h2 id="layers-h">I make every layer.</h2>
       <picture class="flat-only" aria-hidden="true"><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={apartTall.src} /><Image src={apart} widths={[900, 1500, 2400]} sizes="100vw" loading="lazy" alt="" /></picture>
-      <ol>{PLATES.map(([name, does], i) => <li class={`n${i}`}><h3>{name}</h3><p>{does}</p></li>)}</ol>
+      <ol>{PLATES.map(([name, does], i) => <li class={`n${i} gone`}><h3>{name}</h3><p>{does}</p></li>)}</ol>
     </section>
 
     <article class="igri" aria-labelledby="igri-h">
-      <div class="panel p-product" data-scene="2">
+      <div class="panel p-product gone" data-scene="2">
         <h2 id="igri-h">IGRI Season 2</h2>
         <p class="lead">{pitch}</p>
-        <p class="try needs-js">It works. Give Team Charlie one more kill, and watch the plates behind it work out the new order.</p>
-        <p class="acts"><Btn look="solid needs-js give-kill">Change a result</Btn><Btn href="/work/igri">Read the case study</Btn></p>
+        <p class="try needs-js">It works. Give Team Charlie one more kill and save it: the plates behind it work out the new order.</p>
+        <p class="acts"><Btn look="solid needs-js give-kill">Give Charlie a kill</Btn><Btn href="/work/igri">Read the case study</Btn></p>
         <p class="built">Next.js, Supabase, PostgreSQL. IGRI's own ranking rule, running here on sample teams.</p>
       </div>
       <div class="behind" data-screen="igri"><Board /></div>
       <div class="entry-host"></div>
-      <div class="panel p-logic" data-scene="3" role="group" aria-labelledby="logic-h">
+      <div class="panel p-logic gone" data-scene="3" role="group" aria-labelledby="logic-h">
         <h3 id="logic-h">Logic</h3>
-        <dl class="sum"></dl>
+        <dl class="sum"><Sum /></dl>
         <p class="why" role="status"></p>
         <details><summary>The whole rule</summary><p>First to tenth place earn 15, 12, 10, 8, 6, 5, 4, 3, 2 and 1. Every kill earns 1. Level on points, most kills goes first, then the best finish, then the last match.</p></details>
       </div>
-      <div class="panel p-data" data-scene="4" role="group" aria-labelledby="data-h">
+      <div class="panel p-data gone" data-scene="4" role="group" aria-labelledby="data-h">
         <h3 id="data-h">Data</h3>
-        <table class="rows"><caption>Match 2, as it would be stored</caption><thead><tr><th scope="col">Team</th><th scope="col">Place</th><th scope="col">Kills</th></tr></thead><tbody></tbody></table>
+        <table class="rows"><caption>Match 2, as it would be stored</caption><thead><tr><th scope="col">Team</th><th scope="col">Place</th><th scope="col">Kills</th></tr></thead><tbody><Sum rows /></tbody></table>
         <p>No two teams can hold one place: the database refuses the second. A correction replaces all four rows in one step, or none of them, and is written to the log.</p>
         <p>The table of points is not stored. It is worked out from these rows each time it is read.</p>
         <p class="built">A model of IGRI's database, in this page only. Nothing is sent.</p>
       </div>
     </article>
 
-    <div class="panel p-together" data-scene="5">
-      <h2>Four products, start to finish.</h2>
+    <div class="panel p-together gone" data-scene="5">
+      <h2>Four projects to open.</h2>
       <ul class="index">{INDEX.map(([id, name, what]) => <li><a href={`/work/${id}`}><b>{name}</b><span>{what}</span></a></li>)}</ul>
     </div>
   </div>

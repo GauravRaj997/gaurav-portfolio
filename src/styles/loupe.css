@@ -5,7 +5,7 @@
 .sheet > :is(.paper, .glass) { position: absolute; inset: 0; overflow: hidden; }
 .sheet > .paper .ink { filter: blur(var(--blur)); transition: filter var(--t-response); }
 /* The glass shows the sheet at 1.75 times its size, about its own middle. Clipped to the lens. */
-.sheet > .glass { --x: 40cqw; --y: 40cqw; --r: 17.2cqw; --m: 1.75; clip-path: circle(var(--r) at var(--x) var(--y)); background: var(--white); }
+.sheet > .glass { --x: 40cqw; --y: 40cqw; --r: 17.2cqw; --m: 1.75; clip-path: circle(var(--r) at var(--x) var(--y)); background: radial-gradient(circle var(--r) at var(--x) var(--y), var(--stone-99) 55%, var(--stone-92)); /* the paper, seen through glass: a little darker towards the rim */ }
 .glass .ink { transform-origin: var(--x) var(--y); transform: scale(var(--m)); filter: blur(calc(var(--blur) * .55)); }
 .ink { position: absolute; inset: 0; padding: 7.5cqw 8cqw; color: var(--steel-33); background: repeating-linear-gradient(transparent 0 calc(11.2cqw - 1px), var(--stone-89) calc(11.2cqw - 1px) 11.2cqw) 0 39.5cqw / 100% 67.2cqw no-repeat; }
 .ink p { margin: 0; }
@@ -53,7 +53,7 @@
 .copy li > p { transition: clip-path var(--t-reveal) var(--out), opacity var(--t-response); }
 .js:not(.still) .copy li:not(.read) > p { clip-path: inset(0 100% 0 0); }
 .by-hand { display: none; }
-@media (hover: none) { .by-hand { display: block; grid-column: 1; padding: 14px 0 18px; font-size: var(--fs-small); color: var(--ink-2); } }
+@media (hover: none) { .by-hand { display: block; grid-column: 1; padding: 14px 0 18px; font-size: var(--fs-small); color: var(--ink); } }
 /* The verdict comes after the last line has been read, not before. */
 .verdict { transition: clip-path var(--t-reveal) var(--out) .2s; } .js:not(.still) .copy:not(:has(li:last-child.read)) .verdict { clip-path: inset(0 100% 0 0); }
 .copy .name { font-size: 19px; font-weight: 700; line-height: 1.3; }

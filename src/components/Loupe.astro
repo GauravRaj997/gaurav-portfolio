@@ -8,6 +8,7 @@ const LINES = [['Paracetamol 500 mg 1-0-1', 'Paracetmol 500 mg 1-0-1'], ['Cetiri
 const lines = LINES.map(([written, read]) => { const found = findClosestMedicine(read), { dosage, frequency } = extractDosageDetails(read); return { written, read, ...found, alike: Math.round(found.similarityScore * 100), details: [dosage, frequency].filter(Boolean).join(', ') }; });
 ---
 <div class="reader">
+  <slot />
   <svg class="trace" aria-hidden="true"><path /></svg>
   <div class="sheet" data-screen="medread">
     {/* The same sheet twice: as it lies there, and as the glass shows it. */}
@@ -22,8 +23,6 @@ const lines = LINES.map(([written, read]) => { const found = findClosestMedicine
     <div class="loupe needs-js" role="slider" tabindex="0" aria-label="Reading glass" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext={`Line 1. ${lines[0]?.written ?? ''}`}><i class="ring"></i><i class="grip"></i><i class="beam"></i></div>
   </div>
   <p class="by-hand needs-js">Take the glass by its handle, or tap a line of the copy.</p>
-
-  <slot />
   <div class="copy" data-state="clear">
     <div class="copy-top"><p class="copy-title">Prescription summary</p><p class="badge">82% page confidence</p></div>
     <ol>{lines.map((l, i) => <li data-line={i}>

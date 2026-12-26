@@ -65,7 +65,7 @@
 .rules-title { font: 500 var(--fs-small)/1.4 var(--text); letter-spacing: 0; color: var(--steel-77); padding-bottom: 8px; }
 .rules li { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: clamp(38px, 5svh, 48px); padding: 0 16px; margin-bottom: 3px; background: linear-gradient(90deg, var(--steel-28), var(--steel-26)); color: var(--steel-77); font-size: var(--fs-note); font-weight: 500; line-height: 1.25; transition: transform var(--t-move) var(--out), background var(--t-response), color var(--t-response), opacity var(--t-response); }
 .rules b { font-weight: 500; }
-.rules i { flex: none; width: 1.9em; font-style: normal; font-variant-numeric: tabular-nums; opacity: .75; }
+.rules i { flex: none; width: 1.9em; font-style: normal; font-variant-numeric: tabular-nums; }
 .rules li > span { flex: 1; }
 /* A rule that fits is pulled out of the rack. The one that decides is lit. */
 .rules .applies { transform: translateX(-20px); background: var(--steel-42); color: var(--white); }
@@ -100,6 +100,8 @@
 
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .gate-tool { grid-template-columns: minmax(0, 1fr); }
+  /* One column whatever stands in it: the drawing that replaces the model brings its own places. */
+  .gate-tool > *, .gate-tool .answer > * { grid-column: 1; } .gate-tool.drawn .yard-note { grid-row: 6; }
   .camera, .ask { width: auto; }
   .camera, .gate-tool:not(.drawn) .camera { margin: 0 calc(var(--pad) * -1); clip-path: none; }
   /* What is chosen and what happens have to be on one screen: a lower picture, a short answer, and the choices right under it. */
@@ -124,3 +126,4 @@
   .rules { grid-row: 5; }
   .lock { height: 11px; width: 26cqw; margin-left: -13cqw; }
 }
+@media (max-width: 899px) { .sure input { grid-column: 1 / -1; } }

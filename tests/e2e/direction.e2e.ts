@@ -27,9 +27,30 @@ test.describe('desktop', () => {
       }, i)).toBe('joined');
     }
   });
-  test('the dial and the sheet lie over the edge of the next section, and over none of its words', async ({ page }) => {
-    await settled(page);
-    for (const [thing, next, words] of [['.arc .dial', '#gategard', '#gategard h2'], ['.med .sheet', '#building', '#building h2']] as const) { await page.locator(thing).evaluate((e) => { scrollTo(0, e.getBoundingClientRect().top + scrollY); }); await page.waitForTimeout(1700); /* the sheet slides in */ const a = await box(page, thing), b = await box(page, next), c = await box(page, words); expect(a.bottom).toBeGreaterThan(b.top + 15); expect(a.bottom).toBeLessThan(c.top); }
+  for (const [width, height] of [[1200, 640], [1280, 720], [1440, 900], [1536, 730], [1680, 939], [1728, 1000], [1920, 953], [1920, 1080], [2560, 1080]] as const) test(`${String(width)}x${String(height)}: the dial and the sheet lie over the edge of the next section, and over none of its words`, async ({ page }) => {
+    await page.setViewportSize({ width, height }); await settled(page);
+    for (const [thing, next, words] of [['.arc .dial', '#gategard', '#gategard h2'], ['.med .sheet', '#building', '#building h2']] as const) {
+      await page.locator(thing).evaluate((e) => { scrollTo(0, e.getBoundingClientRect().top + scrollY); }); await page.waitForTimeout(1700); // the sheet slides in
+      const a = await box(page, thing), b = await box(page, next), c = await box(page, words); expect(a.bottom, thing).toBeGreaterThan(b.top + 15); expect(a.bottom, thing).toBeLessThan(c.top);
+    }
+    const sheet = await box(page, '.med .sheet'), sign = await box(page, '.med .paper .sign'), copy = await box(page, '.med .copy'); expect(sign.bottom).toBeLessThan(sheet.bottom); expect(copy.left).toBeGreaterThan(sheet.left + sheet.width * .95);
+  });
+  test('MedRead: the thread still joins the two after the window and the verdict change', async ({ page }) => {
+    const joined = () => page.evaluate(() => {
+      const wire = document.querySelector<SVGPathElement>('.trace path'), row = document.querySelector('.copy li.now')?.getBoundingClientRect(), card = document.querySelector('.copy')?.getBoundingClientRect(), from = wire?.ownerSVGElement?.getBoundingClientRect(); if (!wire || !row || !card || !from) return false;
+      const z = wire.getPointAtLength(wire.getTotalLength()), y = z.y + from.top; return Math.abs(z.x + from.left - card.left) < 4 && y > row.top && y < row.bottom && Math.abs(y - row.top - 27) < 3;
+    });
+    for (const path of ['/#medread', '/work/medread']) {
+      await page.setViewportSize({ width: 1440, height: 900 }); await settled(page, path); await page.locator('.copy li').nth(1).click(); await page.waitForTimeout(900); await expect.poll(joined).toBe(true);
+      await page.setViewportSize({ width: 1840, height: 900 }); await page.waitForTimeout(400); await expect.poll(joined).toBe(true);
+      await page.locator('#conf').evaluate((e: HTMLInputElement) => { e.value = '60'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await expect(page.locator('.copy')).toHaveAttribute('data-state', 'held'); await expect.poll(joined).toBe(true);
+    }
+  });
+  test('a second save that is refused while the first is on its way keeps its reason in view', async ({ page }) => {
+    await open(page, '/?probe'); await expect(page.locator('html')).toHaveClass(/\bgl\b/, { timeout: 20_000 }); await page.evaluate(() => { scrollTo(0, innerHeight * 2); }); await expect(page.locator('.behind')).toHaveClass(/ready/);
+    await page.evaluate(() => { const press = (name: string) => { const b = [...document.querySelectorAll<HTMLButtonElement>('.entry button')].find((e) => (e.ariaLabel ?? e.textContent.trim()) === name); if (!b) throw new Error(name); b.click(); }; press('More kills'); press('Save'); press('One place higher'); press('Save'); }); // faster than any hand
+    await expect(page.locator('.entry-state')).toHaveText('Refused'); await page.waitForTimeout(3500);
+    await expect(page.locator('.entry-state')).toHaveText('Refused'); await expect(page.locator('.why')).toBeInViewport({ ratio: 1 }); await expect(page.locator('.p-logic')).not.toHaveClass(/gone/);
   });
 });
 test.describe('phone', () => {
@@ -42,4 +63,40 @@ test.describe('phone', () => {
 test('the four crossed-out rules: each has its drawing, its reason and its project', async ({ page }) => {
   await settled(page); const rows = page.locator('.crossed li'); await expect(rows).toHaveCount(4);
   for (const row of await rows.all()) { await expect(row.locator('svg[role=img]')).toHaveAttribute('aria-label', /.{30,}/); await expect(row.locator('.because')).not.toBeEmpty(); await expect(row.getByRole('link')).toHaveAttribute('href', /^\/work\//); }
+});
+test('while the page wakes up only the first scene is there', async ({ page }) => {
+  // Looked at on every frame from the first one, by the page itself.
+  await page.addInitScript(() => { const seen = new Set<string>(); Object.assign(window, { seen }); const look = () => { if (document.querySelector('html.js')) for (const s of ['.layers h2', '.p-product', '.p-logic', '.p-data', '.p-together']) { const e = document.querySelector(s); if (e && Number(getComputedStyle(e).getPropertyValue('--on')) > .02) seen.add(s); } requestAnimationFrame(look); }; look(); });
+  await open(page); await page.waitForTimeout(1500); expect(await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen])).toEqual([]);
+});
+test('in high contrast the drawings are drawn in the system colours', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' }); await open(page);
+  for (const part of ['.sketch .d', '.sketch .c']) expect(await page.locator(part).first().evaluate((e) => getComputedStyle(e).stroke)).toBe('rgb(255, 255, 255)');
+});
+test.describe('text at twice its size', () => {
+  for (const [width, height] of [[390, 844], [320, 568], [1280, 800]] as const) test(`${String(width)}: nothing runs off any page`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => { new MutationObserver((_, o) => { const root = document.querySelector('html'); if (root) { root.style.fontSize = '32px'; o.disconnect(); } }).observe(document, { childList: true }); });
+    for (const path of ['/', '/about', '/contact', '/work/igri', '/work/winter-arc', '/work/gategard', '/work/medread']) {
+      await open(page, path); await expect(page.locator('html')).toHaveClass(/\blarge\b/);
+      expect(await page.evaluate(() => { const w = document.documentElement.clientWidth, out = [...document.querySelectorAll('main :is(h1, h2, h3, p, a, li, button, td, th, dt, dd, label), footer :is(a, h2)')].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 1 && q.right > w + 2 && !e.closest('[aria-hidden], .vh'); }).map((e) => e.textContent.trim().slice(0, 40)); return { sideways: document.documentElement.scrollWidth - w, out }; }), path).toEqual({ sideways: 0, out: [] });
+    }
+  });
+});
+test('a phone without WebGL gets GateGard drawn across the whole window', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return kind.startsWith('webgl') ? null : Reflect.apply(real, this, [kind, ...rest]) as never; } as typeof real; });
+  for (const path of ['/', '/work/gategard']) {
+    await open(page, path); await page.locator('.gate-tool').scrollIntoViewIfNeeded(); await expect(page.locator('.gate-tool')).toHaveClass(/drawn/, { timeout: 15_000 });
+    for (const part of ['.camera', '.ask', '.rules']) expect((await box(page, `.gate-tool ${part}`)).width, `${path} ${part}`).toBeGreaterThan(330);
+  }
+});
+test('on a phone held sideways the board stays beside the form, and a refusal is read there', async ({ page }) => {
+  for (const [width, height] of [[844, 390], [667, 375], [568, 320]] as const) {
+    await page.setViewportSize({ width, height }); await open(page); await page.waitForTimeout(800);
+    await page.locator('.entry').evaluate((e) => { scrollTo(0, e.getBoundingClientRect().top + scrollY - 20); }); await page.waitForTimeout(300);
+    const board = await box(page, '.behind'), form = await box(page, '.entry'); expect(form.left).toBeGreaterThan(board.right); expect(form.right).toBeLessThanOrEqual(width); expect(board.top).toBeLessThan(form.bottom); expect(board.bottom).toBeGreaterThan(form.top);
+    await page.getByRole('button', { name: 'One place higher' }).click(); await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.locator('.entry-state')).toHaveText('Refused'); await expect(page.locator('.entry .why')).toBeInViewport({ ratio: 1 });
+  }
 });

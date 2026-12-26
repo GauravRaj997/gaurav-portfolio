@@ -40,12 +40,12 @@ const CROSSED = [
   <h2 id="bg-h" class="bg-line">What I crossed out</h2>
   <p class="lead">I am Gaurav, a full-stack software engineer. I built every layer of these four projects, so every rule in them was mine to choose. Here are four I decided against.</p>
   <ol class="crossed">{CROSSED.map(([sketch, was, now, why, name, href]) => <li>
-    <p class="was"><del>{was}</del></p>
+    <p class="was"><span class="vh">Crossed out: </span><del>{was}</del></p>
     <Sketch of={sketch} />
-    <div class="now"><p><ins>{now}</ins></p><p class="because">{why}</p><p class="see"><a href={href}>{name}</a></p></div>
+    <div class="now"><p><span class="vh">Instead: </span><ins>{now}</ins></p><p class="because">{why}</p><p class="see"><a href={href}>{name}</a></p></div>
   </li>)}</ol>
   <div class="bg-end">
-    <p class="common">When the software cannot know, it says so, and a person decides.</p>
+    <p class="common">When the software does not know, it does not guess.</p>
     <div class="bg-text">
       <p>That is what the four have in common. My code has been on GitHub since 2023, and I finished my MCA in July 2026, at Indira Gandhi National Open University, Delhi.</p>
       <p class="acts"><Btn href="/about">More about how I work</Btn></p>

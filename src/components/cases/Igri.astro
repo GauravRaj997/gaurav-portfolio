@@ -2,6 +2,7 @@
 import '~/styles/board.css';
 import type { CollectionEntry } from 'astro:content';
 import Board from '../Board.astro';
+import Sum from '../Sum.astro';
 import Plates from '../Plates.astro';
 import Shot from '../Shot.astro';
 import Checked from './Checked.astro';
@@ -20,12 +21,12 @@ const { p } = Astro.props, [level, swap, race] = p.challenges;
   <div class="entry-host"></div>
   <div class="slab p-logic" role="group" aria-labelledby="logic-h">
     <h2 id="logic-h">Behind it, a sum</h2>
-    <dl class="sum"></dl><p class="why" role="status"></p>
+    <dl class="sum"><Sum /></dl><p class="why" role="status"></p>
     <p class="note">First to tenth place earn 15, 12, 10, 8, 6, 5, 4, 3, 2 and 1. Every kill earns 1.</p>
   </div>
   <div class="slab p-data" role="group" aria-labelledby="data-h">
     <h2 id="data-h">Behind that, four rows</h2>
-    <table class="rows"><caption>Match 2, as it would be stored</caption><thead><tr><th scope="col">Team</th><th scope="col">Place</th><th scope="col">Kills</th></tr></thead><tbody></tbody></table>
+    <table class="rows"><caption>Match 2, as it would be stored</caption><thead><tr><th scope="col">Team</th><th scope="col">Place</th><th scope="col">Kills</th></tr></thead><tbody><Sum rows /></tbody></table>
     <p class="note">A model of IGRI's database on sample teams, in this page only. Nothing is sent.</p>
   </div>
 </header>

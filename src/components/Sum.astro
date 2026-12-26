@@ -1,0 +1,10 @@
+---
+import { nth, pointsForPlace, SAMPLE } from '~/mechanisms/igri';
+// How the last team gets its points, and the four stored rows, as they are before anybody touches the board. src/motion/board.ts goes on from here; without scripts they stay.
+interface Props { rows?: boolean }
+const { rows = false } = Astro.props, charlie = SAMPLE.find((s) => s.team === 'Charlie'), [first, second] = charlie?.matches ?? [];
+const place = pointsForPlace(second?.placement ?? 0), before = pointsForPlace(first?.placement ?? 0) + (first?.kills ?? 0), kills = second?.kills ?? 0;
+---
+{rows
+  ? [...SAMPLE].sort((a, b) => a.matches[1].placement - b.matches[1].placement).map(({ team, matches: [, m] }) => <tr><th scope="row">Team {team}</th><td>{nth(m.placement)}</td><td>{m.kills}</td></tr>)
+  : <><div><dt>{nth(second?.placement ?? 0)} place</dt><dd>{place}</dd></div><div><dt>{kills} kills</dt><dd>+ {kills}</dd></div><div><dt>Match 1</dt><dd>+ {before}</dd></div><div class="total"><dt>Team Charlie</dt><dd>{place + kills + before}</dd></div></>}

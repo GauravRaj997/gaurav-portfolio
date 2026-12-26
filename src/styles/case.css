@@ -446,3 +446,5 @@
   .slab.p-logic { grid-area: 2 / 2; } .slab.p-data { grid-column: 2; }
   .slab { margin-left: 0; padding: 32px; min-height: 0; }
 }
+.large .case :is(.facts, .made, .opening .facts dl) { grid-template-columns: minmax(0, 1fr); } .large .case .opening .facts dl div:nth-child(2) { grid-area: auto; }
+.large .midnight, .large .midnight :is(fieldset, ol) { grid-template-columns: minmax(0, 1fr); min-width: 0; } .large .midnight li { gap: 8px; padding: 0 10px; grid-template-columns: 2.7em 1fr; } .large .midnight label { font-size: min(1em, 8vw); } .large .facts dd { overflow-wrap: anywhere; }

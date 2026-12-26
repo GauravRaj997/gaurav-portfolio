@@ -33,7 +33,7 @@ const SIGNS: Record<Zone, string> = { walkway: 'Walkway', lane: 'Vehicle lane', 
 const LAMP: Record<Verdict, readonly [number, number, number]> = { none: [.05, .055, .065], open: [2.6, 2.35, 1.9], shut: [1.7, .16, .03], watch: [1.7, .62, .1], dim: [.22, .26, .34] };
 
 export async function mountYard(canvas: HTMLCanvasElement, { phone = false }: { phone?: boolean } = {}): Promise<Yard> {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }), look = LOOKS.studio;
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }), look = LOOKS.lamp;
   renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.toneMapping = look.tone; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene(), camera = new PerspectiveCamera(20, 1, 1, 60), used: { dispose(): void }[] = [];
   await breathe(); scene.environment = await studio(renderer, look); await breathe();
@@ -154,7 +154,7 @@ export async function mountYard(canvas: HTMLCanvasElement, { phone = false }: { 
     camera.fov = 2 * Math.atan(state.span / 2 / DISTANCE) * 180 / Math.PI; camera.updateProjectionMatrix();
     const { az, el, at: [ax, az0] } = state; camera.position.set(ax + Math.sin(az) * Math.cos(el) * DISTANCE, .45 + Math.sin(el) * DISTANCE, az0 + Math.cos(az) * Math.cos(el) * DISTANCE); camera.lookAt(ax, .45, az0);
     camera.setViewOffset(width, height, (.5 - state.x) * width, (.5 - state.y) * height, width, height);
-    scene.environmentIntensity = state.gain; key.intensity = 250 * state.gain; rim.intensity = .5 * state.gain;
+    scene.environmentIntensity = state.gain; key.intensity = 330 * state.gain; /* one lamp, so that everything on the deck throws a shadow */ rim.intensity = .5 * state.gain;
     camera.updateMatrixWorld(); root.updateMatrixWorld();
   }
   /** Corners of what a piece takes up, in its own measures. */

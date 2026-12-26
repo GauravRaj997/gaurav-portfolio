@@ -9,7 +9,7 @@ Source: a precision workshop and its photo studio. Objects made of plates; a dar
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
-| `--studio-1` to `--studio-3`, `--studio-floor` | `#57524A` `#2B2925` `#171614`, `#8A7F6C` | the lamp-lit studio, as one ground `--studio`: opening, About, 404, footers of the inner pages | ivory on 1 to 3 at least 6 to 1; no text on the floor colour |
+| `--studio-1` to `--studio-3`, `--studio-lit`, `--studio-floor` | `#57524A` `#2B2925` `#171614`, `#6E6659`, `#8A7F6C` | the lamp-lit studio, as one ground `--studio`: opening, About, 404, footers of the inner pages | ivory on 1 to 3 at least 6 to 1, on lit 4.8; no text on the floor colour |
 | `--carbon` | `#141412` | page | |
 | `--graphite` | `#22221F` | raised dark surface | |
 | `--ivory` | `#EEECE4` | text on dark; ground of the light sections | 15.6 on carbon, 13.5 on graphite |
@@ -35,10 +35,10 @@ Both may be used on this site. Their files **may not be committed to a public re
 
 | Step | Desktop | Phone | Line height |
 |---|---|---|---|
-| name | `min(10.95vw, 24svh)`, one line | `min(17.4vw, 11.5svh)`, two lines | 0.84 |
+| name | `min(8.5vw, 17.4svh)`, two lines | `min(16.2vw, 10.4svh)`, two lines | 0.87 |
 | project | `clamp(52px, 7.4vw, 140px)` | `clamp(52px, 17.6vw, 150px)` | 0.88 |
 | section | `clamp(44px, 5.6vw, 104px)` | set per section | 0.95 |
-| role | `clamp(26px, 2.7vw, 46px)` | same | 1.02 |
+| role | `clamp(30px, min(3.3vw, 6svh), 72px)` | `min(32px, 8.3vw)` | 1.02 |
 | lead | `clamp(18px, 1.45vw, 24px)` | same | 1.42 |
 | body | 17px | 17px | 1.55 |
 | small | 15px | 15px | 1.5 |
@@ -58,7 +58,7 @@ Sentence case everywhere except the name, which is a wordmark. No label above a 
 
 - A letter of four thick plates: interface (ivory enamel over cast metal), logic (brushed copper), data (blued steel), delivery (cast graphite), held by four socket bolts. Its counter is dark glass.
 - Behind the glass, asleep from the first second, is IGRI's leaderboard: a real page, not a picture. When the letter comes apart the glass seats in the front plate, plate and glass become one rectangle, and the screen wakes.
-- One lamp (`LOOKS.lamp`): a warm key from the upper left with shadows, a cool rim from behind that draws the edge first, almost no fill, a lit patch of floor. ACES tone curve. It has to pass three tests: the lit edge and the shadow side both stand apart from the ground, titanium is grey and never brass, the glass never burns out. How it was chosen: `docs/v3.2-hero-studies.md`. No bloom, no particles, no glow without a source.
+- One lamp (`LOOKS.lamp`): a warm key from the upper left with shadows, a warm rim from behind that draws the edge first, a cool window opposite that keeps blued steel blue, almost no fill, a lit patch of floor. ACES tone curve. It has to pass three tests: the lit edge and the shadow side both stand apart from the ground, titanium is grey and never brass, the glass never burns out. How it was chosen: `docs/v3.2-hero-studies.md`. No bloom, no particles, no glow without a source.
 - Each plate is engraved with a drawing of his own work. The only words in the metal are his name, small, on the front plate; the last frame of the homepage comes close to it. Copper is metal: few, wide cuts, never a glowing circuit board.
 - It appears in the opening chapter and in the footer, closed again. As stills on About and the 404. A case study ends close up on it, with that project's own screen behind the glass.
 

@@ -1,7 +1,7 @@
 /* The studio. The homepage opens in it, and every page ends in it. */
 .studio { position: absolute; inset: 0; z-index: -2; background: var(--studio); }
 /* While the letter is open the lamp is turned up, so that steel and graphite can be told apart. */
-.dawn { position: absolute; inset: 0; opacity: 0; background: radial-gradient(70vw 64svh at 60% 48%, color-mix(in srgb, var(--studio-floor) 52%, transparent), transparent); }
+.dawn { position: absolute; inset: 0; opacity: 0; background: radial-gradient(96vw 108svh at 60% 46%, var(--studio-lit), color-mix(in srgb, var(--studio-lit) 62%, transparent) 56%, transparent); }
 /* The lights go down when the screen comes on. */
 .dusk { position: absolute; inset: 0; opacity: 0; background: radial-gradient(60vw 70svh at 34% 46%, var(--stone-33), var(--stone-24) 46%, var(--carbon)); }
 
@@ -18,7 +18,7 @@
 .foot:has(.close-up) { gap: 8px 4vw; }
 .plates .poster { height: calc(var(--fh) / .5); aspect-ratio: 1500 / 820; --fh: min(40svh, 27vw); --fx: 75%; --fy: 58%; -webkit-mask: linear-gradient(var(--black) 80%, transparent 99%); mask: linear-gradient(var(--black) 80%, transparent 99%); }
 /* The homepage began in a lit studio. It ends with one lamp on the bench, close to the name on the plate. */
-.foot:has(.evening) { --fh: min(142svh, 86vw); --fx: 83.5%; --fy: calc(27% + 36px); }
+.foot:has(.evening) { --fh: min(116svh, 68vw); --fx: 80.5%; --fy: calc(38% + 36px); }
 .foot:has(.evening) .studio { background: radial-gradient(52vw 66svh at 78% 44%, var(--stone-33), var(--stone-24) 44%, var(--carbon)); }
 .foot-set canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .foot-set:has(canvas) .poster { opacity: 0; }
@@ -66,6 +66,7 @@
   .puck, .loupe .ring { border: 3px solid ButtonText; -webkit-mask: none; mask: none; }
   .puck.held { border-color: Highlight; }
   .crossed del { text-decoration: line-through; }
+  .sketch :is(.d, .h, .c) { stroke: CanvasText; } .sketch :is(text, .f) { fill: CanvasText; } .sketch .inv { fill: Canvas; }
   .mark, .mark * { fill: LinkText; }
   .ask input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .btn[aria-pressed=true] .face { forced-color-adjust: none; background: Highlight; color: HighlightText; }
