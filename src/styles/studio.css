@@ -18,7 +18,7 @@
 .foot:has(.close-up) { gap: 8px 4vw; }
 .plates .poster { height: calc(var(--fh) / .5); aspect-ratio: 1500 / 820; --fh: min(40svh, 27vw); --fx: 75%; --fy: 58%; -webkit-mask: linear-gradient(var(--black) 80%, transparent 99%); mask: linear-gradient(var(--black) 80%, transparent 99%); }
 /* The homepage began in a lit studio. It ends with one lamp on the bench, close to the name on the plate. */
-.foot:has(.evening) { --fh: min(116svh, 68vw); --fx: 80.5%; --fy: calc(38% + 36px); }
+.foot:has(.evening) { --fh: min(80svh, 48vw); --fx: 72.5%; --fy: calc(50% + 6px); }
 .foot:has(.evening) .studio { background: radial-gradient(52vw 66svh at 78% 44%, var(--stone-33), var(--stone-24) 44%, var(--carbon)); }
 .foot-set canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .foot-set:has(canvas) .poster { opacity: 0; }

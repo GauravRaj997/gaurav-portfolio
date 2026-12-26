@@ -98,6 +98,14 @@ Programs are linked beside the page (`compileAsync`), but the first frame then a
 - `gate.ts` owns the choice and the words; the answer is worked out by the ported rules in both versions. The model decides only *when* it may be said: when the piece stands there.
 - No graphics card, a lost context or an error: the model is disposed of and the drawing takes over, with the same controls and answers.
 
+### V3.2
+
+- The end-to-end tests serve the build on 4371 and the build with a form key on 4373, so that V3 and V3.1 can stay open on theirs.
+- `?probe` puts `window.probe` on the page: the object, the scroll number, and the page's clock. The save tests stop that clock in the moment of the save, so what they see does not depend on how busy the machine is.
+- `Sum.astro` writes the sum and the stored rows when the page is built, from the same rule the board uses. `board.ts` takes over from there.
+- `Sketch.astro` draws the four struck-out rules. `thread()` in `loupe.ts` joins the line under the glass to its row, again after every change of size or verdict.
+- `large` on `<html>` means the reader set a text larger than 20 px: nothing is pinned and columns fall into one.
+
 ### Saving
 
 `saved` changes at once; the light and the moving rows only tell it. Each save has a number, so a reset, a later save or another layout makes the earlier one's ending void instead of leaving it open.
@@ -139,7 +147,7 @@ A product keeps its own typeface, also in a plate. These are files from npm, cop
 | Longest task while scrolling | 100 ms |
 | Draw calls, shadows included | 90 |
 
-What was measured, with commit and machine, is in `docs/v3.1-quality.md`. No real phone has been tested yet.
+What was measured, with commit and machine, is in `docs/v3.2-performance.md` and `docs/v3.2-quality.md`. No real phone has been tested yet.
 
 ## Contact endpoint
 

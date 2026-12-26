@@ -17,9 +17,9 @@
 @media (min-width: 900px) and (max-width: 1179px), (max-width: 1179px) and (min-aspect-ratio: 1/1) {
   .arc h2 { font-size: var(--fs-project-wide); }
   .arc-tool, .arc, .arc .arc-tool { --dial: min(40vw, 80svh); } .arc { --list: 27vw; --gap: 24px; }
-  .plan-phone, .arc .plan-phone { width: 27vw; border-radius: 34px; padding: 8px; }
+  .plan-phone, .arc .plan-phone { width: max(27vw, 270px); border-radius: 34px; padding: 8px; }
   .plan { padding: 20px 12px 16px; border-radius: 26px; }
-  .plan li { gap: 6px; padding-right: 0; font-size: 13.5px; letter-spacing: -.01em; } .plan time { font-size: 13px; }
+  .arc .plan li { gap: 6px; padding-right: 0; font-size: 13.5px; letter-spacing: -.01em; } .arc .plan time { font-size: 13px; }
   .aside { padding-left: 24px; }
   .arc .times input { padding: 0 6px; font-size: 15px; }
 }
@@ -54,3 +54,5 @@
   .arc h2 { font-size: var(--fs-project-wide); }
   .arc :is(.aside, .arc-text) { max-width: 640px; }
 }
+/* Two time fields side by side would cut off AM and PM here. */
+@media (max-width: 1019px) and (min-aspect-ratio: 1/1) and (min-width: 700px) { .arc .times { grid-template-columns: minmax(0, 1fr); gap: 8px; } .arc .times label { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 8px; line-height: 1.15; } }

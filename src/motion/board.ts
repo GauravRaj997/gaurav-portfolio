@@ -95,7 +95,6 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
     form.dataset['state'] = state;
     const next = rank(draft);
     for (const [t, tr] of rows) { const now = table.find((r) => r.team === t)?.points, then = next.find((r) => r.team === t)?.points, cell = one('.bd-p', tr); if (dirty() && now !== then) cell.dataset['next'] = String(then); else delete cell.dataset['next']; }
-    if (give) one('.face', give).textContent = `Give ${team} a kill`;
     save.classList.toggle('ready', dirty()); reset.hidden = untouched() && !dirty();
     for (const [t, tr] of rows) {
       const pick = one('.bd-pick', tr);

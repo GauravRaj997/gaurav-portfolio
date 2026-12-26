@@ -100,3 +100,14 @@ test('on a phone held sideways the board stays beside the form, and a refusal is
     await expect(page.locator('.entry-state')).toHaveText('Refused'); await expect(page.locator('.entry .why')).toBeInViewport({ ratio: 1 });
   }
 });
+for (const [width, height] of [[900, 700], [960, 640], [1024, 768], [1179, 800]] as const) test(`${String(width)}: every time of the day plan stands in its column`, async ({ page }) => {
+  await page.setViewportSize({ width, height }); await open(page);
+  expect(await page.locator('.plan li').evaluateAll((all) => { const rights = all.map((li) => Math.round(li.querySelector('time')?.getBoundingClientRect().right ?? 0)); return Math.max(...rights) - Math.min(...rights); })).toBeLessThan(2);
+});
+test('the letter that ends the page is whole, and beside the words', async ({ page }) => {
+  for (const [width, height] of [[1024, 768], [1440, 900], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height }); await open(page); await page.waitForTimeout(1500); await page.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); }); await page.waitForTimeout(1500);
+    const slot = await box(page, '.foot-slot'), ask = await box(page, '.foot-ask'), links = await box(page, '.foot-links li:last-child');
+    expect(slot.top).toBeGreaterThanOrEqual(0); expect(slot.bottom).toBeLessThanOrEqual(height); expect(ask.right).toBeLessThan(slot.left + slot.width / 2); expect(links.right).toBeLessThan(slot.left + slot.width / 2);
+  }
+});

@@ -76,7 +76,7 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
     parts,
     az: az + touch.tiltX * .13 * free - .2 * touch.pull * (1 - wideOpen), el: el + touch.tiltY * .05 * free,
     span: lerp(lerp(lerp(span(slots.letter, LETTER), span(slots.apart, apart.units), wideOpen), span(slots.screen, SCREEN_H), turn), span(slots.together, LETTER), home) * (1 + .22 * touch.pull * (1 - wideOpen)),
-    x: at('x'), y: at('y'), focus: [0, 0], last: 0, gain: 1 + .6 * lampUp(s) * (1 - .6 * home), pivot: .5 * (1 - onStage),
+    x: at('x'), y: at('y'), focus: [0, 0], last: 0, gain: 1 + .95 * lampUp(s) * (1 - .75 * home), pivot: .5 * (1 - onStage),
     lay: tall ? ease(s, .1, .95) * (1 - ease(s, 1.02, 1.6)) : 0,
     light: lerp(lerp(lerp(.35 - touch.glance, -.8, wideOpen), .1 + .55 * (s - 3) * onStage, turn), .15, home) + touch.tiltX * .1 * free,
     bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1.08, 1.6), ease(s, 4.55, 5)),
