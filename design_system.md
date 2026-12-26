@@ -59,7 +59,7 @@ Sentence case everywhere except the name, which is a wordmark. No label above a 
 - A letter of four thick plates: interface (ivory enamel over cast metal), logic (brushed copper), data (blued steel), delivery (cast graphite), held by four socket bolts. Its counter is dark glass.
 - Behind the glass, asleep from the first second, is IGRI's leaderboard: a real page, not a picture. When the letter comes apart the glass seats in the front plate, plate and glass become one rectangle, and the screen wakes.
 - One lamp (`LOOKS.lamp`): a warm key from the upper left with shadows, a warm rim from behind that draws the edge first, a cool window opposite that keeps blued steel blue, almost no fill, a lit patch of floor. ACES tone curve. It has to pass three tests: the lit edge and the shadow side both stand apart from the ground, titanium is grey and never brass, the glass never burns out. How it was chosen: `docs/v3.2-hero-studies.md`. No bloom, no particles, no glow without a source.
-- Each plate is engraved with a drawing of his own work. The only words in the metal are his name, small, on the front plate; the last frame of the homepage comes close to it. Copper is metal: few, wide cuts, never a glowing circuit board.
+- Each plate is engraved with a drawing of his own work. The only words in the metal are his name, small, on the front plate; the last frame of the homepage shows it large, with the whole letter. Copper is metal: few, wide cuts, never a glowing circuit board.
 - It appears in the opening chapter and in the footer, closed again. As stills on About and the 404. A case study ends close up on it, with that project's own screen behind the glass.
 
 ## The opening chapter
@@ -115,7 +115,7 @@ Easings and lengths are the two tables in `src/motion/tokens.ts` and the end of 
 | GateGard | the piece is lifted, carried and put down; the camera turns to it; only then the answer, and only an allow opens the gate | time, or the hand |
 | MedRead | the glass moves down the sheet and types each line as it passes; the line is underlined and a copper thread runs from it to its row, and moves with both | scroll, or the hand |
 | What I crossed out | each rule is read, struck out in copper, and a drawing shows why, and the other one is uncovered beside it | time, once |
-| Closing | the plates go home as the view comes close to his name; then the last bolt is turned in, a hair too far, and settles | scroll, then time |
+| Closing | the plates go home beside the last words; then the last bolt is turned in, a hair too far, and settles | scroll, then time |
 | Case studies | IGRI: board and plates; Winter Arc: the dial unrolls; GateGard: the gate opens on the page; MedRead: the sheet is laid down. Problem text line by line, choices ruled before their cost is entered, checks ticked when reached | mixed |
 | About | a loupe opens over each screen; marks are pressed into the parts list | time |
 | 404 | the copper plate hangs out of the stack; reaching for the homepage link puts it back | hand |

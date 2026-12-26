@@ -66,3 +66,9 @@ describe('the page inside the plate', () => {
   });
   it('knows its front from its back', () => { expect(facing(quad)).toBeGreaterThan(0); expect(facing([quad[1], quad[0], quad[3], quad[2]])).toBeLessThan(0); });
 });
+describe('the lamp', () => {
+  it('is up when the letter is open, and down while upright plates face it', () => {
+    for (const shape of SHAPES) expect(poseAt(1, slots, rest, shape).gain).toBeGreaterThan(1.8);
+    for (let s = 0; s <= 5; s += .02) { const { gain, lay } = poseAt(s, slots, rest, 'tall'); expect(gain).toBeGreaterThan(.45); expect(gain).toBeLessThan(2); if (lay > .35 && lay < .65) expect(gain).toBeLessThan(1); }
+  });
+});

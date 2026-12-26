@@ -71,13 +71,15 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
   const wideOpen = ease(s, .02, .98), from = CAMERA.letter, to = CAMERA.together;
   const az = lerp(lerp(lerp(from.az, apart.az, wideOpen), 0, turn), to.az, home), el = lerp(lerp(lerp(from.el, apart.el, wideOpen), 0, turn), to.el, home);
   const span = (box: Box, units: number) => units / box.h, at = (k: 'x' | 'y') => lerp(lerp(lerp(slots.letter[k], slots.apart[k], wideOpen), slots.screen[k], turn), slots.together[k], home);
+  // Lying plates need the lamp most. Halfway down they face it, and would burn out: there it is dimmed.
+  const lay = tall ? ease(s, .1, .95) * (1 - ease(s, 1.02, 1.6)) : 0;
   const free = 1 - onStage; // face-on nothing may move the screen: it is being read
   return {
     parts,
     az: az + touch.tiltX * .13 * free - .2 * touch.pull * (1 - wideOpen), el: el + touch.tiltY * .05 * free,
     span: lerp(lerp(lerp(span(slots.letter, LETTER), span(slots.apart, apart.units), wideOpen), span(slots.screen, SCREEN_H), turn), span(slots.together, LETTER), home) * (1 + .22 * touch.pull * (1 - wideOpen)),
-    x: at('x'), y: at('y'), focus: [0, 0], last: 0, gain: 1 + .95 * lampUp(s) * (1 - .75 * home), pivot: .5 * (1 - onStage),
-    lay: tall ? ease(s, .1, .95) * (1 - ease(s, 1.02, 1.6)) : 0,
+    x: at('x'), y: at('y'), focus: [0, 0], last: 0, gain: 1 + .95 * lampUp(s) * (1 - .75 * home) * (tall && s < 2 ? lay * lay : 1) - 2 * lay * (1 - lay), pivot: .5 * (1 - onStage),
+    lay,
     light: lerp(lerp(lerp(.35 - touch.glance, -.8, wideOpen), .1 + .55 * (s - 3) * onStage, turn), .15, home) + touch.tiltX * .1 * free,
     bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1.08, 1.6), ease(s, 4.55, 5)),
     sleep: lerp(lerp(.8, .76, wideOpen), .84, home),
