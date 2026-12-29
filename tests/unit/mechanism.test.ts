@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Point } from '~/object/engrave';
-import { ARM, armAt, BEZEL, BODIES, type Body, BRACKET, CAP, CORNERS, deep, DISPLAY, displayOutline, type Frame, frameAt, GAP, GLASS_BACK, HEELS, HOLLOW, JOINT, JOINTS, NAMES, outlineOf, PINS, ridges, RIM, runIn, SCREW, type Shape, shortened, turned } from '~/object/mechanism';
+import { ARM, armAt, BEZEL, BODIES, type Body, BRACKET, CAP, CORNERS, deep, DISPLAY, displayOutline, type Frame, frameAt, GAP, GLASS_BACK, HEELS, HOLLOW, JOINT, JOINTS, NAMES, outlineOf, PINS, ridges, RIM, runIn, SCREW, type Shape, SHOE, shoeAt, shortened, turned } from '~/object/mechanism';
 import { BOLTS, G } from '~/object/outline';
 
 const inside = ([x, y]: Point, o: readonly Point[]) => { let yes = false; o.forEach((a, i) => { const b = o[(i + 1) % o.length] ?? a; if (a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) yes = !yes; }); return yes; };
@@ -37,6 +37,7 @@ function machine(shape: Shape): Solid[] {
   });
   parts.push(solid('bracket', 'bottomRight', [...BRACKET.shape], BRACKET.front, BRACKET.back, core('bottomRight')), solid('fourth lip', 'fourth', box([1.112, .203, 1.2, .617]), 0, -.09, (f) => [f.fourth[0], 0, f.fourth[1]]));
   parts.push(solid('display', 'glass', displayOutline(DISPLAY[shape], BEZEL.wide), BEZEL.proud, -GLASS_BACK, (f) => [0, 0, f.display]));
+  CORNERS.forEach((n, i) => { parts.push(solid(`shoe ${n}`, 'glass', shoeAt(i, DISPLAY[shape]).o, SHOE.front, -GLASS_BACK, (f) => [0, 0, f.display])); });
   CORNERS.forEach((n, i) => {
     const heel = HEELS[i] ?? [0, 0], pin = PINS[i] ?? [0, 0], c = bolted(n) ?? [0, 0];
     parts.push(solid(`heel ${n}`, n, round(heel, .02), -.1, ARM.front - ARM.thick, core(n)), solid(`guide ${n}`, 'glass', round(pin, .012), 0, -.35, (f) => [0, 0, f.display]), solid(`screw ${n}`, n, round(c, SCREW.head), -.012, SCREW.end, (f) => { const [x, y, z] = core(n)(f); return [x, y, z + (f.screws[i] ?? 0) * SCREW.travel]; }));

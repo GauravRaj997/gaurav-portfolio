@@ -186,7 +186,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
     const m = s.wake, f = frameAt(m, shape); sight = f.display;
     machine.set({ ...f, charge: f.charge + s.pulse, run: f.run || (s.pulse > 0 ? 1 : 0) }, (i) => (m > 0 ? f.screws[i] ?? 0 : (i === 2 ? Math.max(s.screws, s.last) : s.screws)));
     asleep.sleep.value = m > .5 ? f.dark : s.sleep + (1 - s.sleep) * f.dark;
-    asleep.shine.value = (1 - .8 * f.power) * (1 - .62 * f.dark); asleep.sheen.value = f.dark;
+    asleep.shine.value = (1 - .8 * f.power) * (1 - .92 * f.dark); asleep.sheen.value = f.dark;
     if (f.seam > 0 && s.trip < 0) { lamp.position.set(.2, 0, s.pivot + f.display - .3); lamp.intensity = f.seam * (phone ? 2.2 : 3.2); }
     for (const { m, material, part } of touch) { const [x, y, z] = s.parts[part]; m.position.set(x, FLOOR + .004, z + s.pivot - .1); material.opacity = .85 * s.bench * (1 - Math.min(1, Math.abs(y) * 2.5)); m.visible = material.opacity > .01; }
     PLATE_PART.forEach((part, i) => { plates.value[i] = s.parts[part][2] + s.pivot - .1; });

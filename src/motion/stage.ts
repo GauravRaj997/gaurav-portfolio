@@ -32,7 +32,7 @@ let invited = false;
 /** Scenes the machine is held between while it is open, where it waits to finish opening, and the same coming back from below. */
 const HOLD = { from: 1.64, open: 2.06, back: 3.96, to: 4.06 } as const;
 /** How far it has opened when the words beside it may come, and when its buttons may be pressed. */
-const WORDS = .8, LIVE = .97;
+const WORDS = { wide: .6, tall: .78 } as const, LIVE = .97; // upright the words stand where the machine worked, so it has to be out of the way
 let lost = 0, glanced = false;
 /** The scene to come back to after the layout changed: a new window size or a turned tablet moves every distance. */
 let kept: number | null = null;
@@ -135,7 +135,7 @@ export const stage: Scene = ({ mode, signal }) => {
   }
   function words(s: number) {
     hero.classList.toggle('gone', !present(s, SCENE.letter));
-    for (const { node, scene } of scenes) node.classList.toggle('gone', !present(s, scene) || (scene >= SCENE.product && scene <= SCENE.data && Boolean(object) && (lit < WORDS || !awake(s))));
+    for (const { node, scene } of scenes) node.classList.toggle('gone', !present(s, scene) || (scene >= SCENE.product && scene <= SCENE.data && Boolean(object) && (lit < WORDS[shape] || !awake(s))));
     for (const li of names) li.classList.toggle('gone', !named(s, shape));
     // The form stays while there is something to change: from the product to its data.
     entry.classList.toggle('gone', !editable(s) || (Boolean(object) && lit < LIVE));

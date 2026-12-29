@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Point } from './engrave';
 import { BOLTS, circle, hole, pathOf, shapeOf, slab } from './geometry';
 import type { Cut, Glass } from './materials';
-import { ARM, armAt, BEZEL, type Body, BODIES, BRACKET, CAP, CORNERS, deep, DISPLAY, displayOutline, type Frame, GLASS_BACK, HEELS, HOLLOW, JOINT, JOINTS, NAMES, outlineOf, PINS, ridges, RIM, runIn, SCREW, type Shape, shortened, turned } from './mechanism';
+import { ARM, armAt, BEZEL, type Body, BODIES, BRACKET, CAP, CORNERS, deep, DISPLAY, displayOutline, type Frame, GLASS_BACK, HEELS, HOLLOW, JOINT, JOINTS, NAMES, outlineOf, PINS, ridges, RIM, runIn, SCREW, type Shape, SHOE, shoeAt, shortened, turned } from './mechanism';
 
 /** The triangles of one group (0 the flat faces, 1 the edges), as a geometry of their own. */
 function only(g: BufferGeometry, group: 0 | 1): BufferGeometry {
@@ -82,6 +82,7 @@ export function front({ polished, enamel, copper, graphite, bed, bezel, gasket }
   // The display: one pane, a dark carrier behind it, and the bezel that no gap interrupts.
   const d = DISPLAY[shape], screen = new Group(), ring = plank(displayOutline(d, BEZEL.wide), BEZEL.proud, -GLASS_BACK, .008, seg, [pathOf(displayOutline(d))]);
   mesh(screen, joined(flat(ring)), bezel); mesh(screen, plank(displayOutline(d, .004), -.004, -GLASS_BACK, .001, 1), gasket);
+  mesh(screen, joined(CORNERS.flatMap((_, i) => { const { o, screws } = shoeAt(i, d); return [plank(o, SHOE.front, -GLASS_BACK, .005, 2, screws.map(([x, y]) => hole(x, y, .012, 16))), ...screws.map(([x, y]) => plank(circle(x, y, .0115, 16), SHOE.front - .004, -GLASS_BACK, .002, 1))].flatMap(flat); })), polished);
   const pane = new Mesh(new ShapeGeometry(shapeOf(displayOutline(d))), display.material); pane.renderOrder = 2; screen.add(pane); plate.add(screen);
   /** The piece of rim the letter does not have. */
   const fourth = mesh(plate, plank(rect([1.112, .203, 1.2, .617]), 0, -.09, .01, 2), enamel);
@@ -91,7 +92,7 @@ export function front({ polished, enamel, copper, graphite, bed, bezel, gasket }
     const pair = ([a, b]: readonly [number, number], x0: number) => [a, -b].flatMap((y) => flat(plank(rect([x0, y, long, y + b - a]), z, z - thick, .003, 1))), across = (x: number, h: number) => flat(plank(rect([x, -h, x + .03, h]), z, z - thick, .003, 1));
     const post = (r: number, top: number, back: number) => { const g = new CylinderGeometry(r, r, top - back, 20).rotateX(Math.PI / 2).translate(0, 0, (top + back) / 2).toNonIndexed(); g.setAttribute('trim', new Float32BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(.5), 1)); return g; };
     mesh(inner[name], post(.02, -.1, z - thick).translate(hx, hy, 0), polished);
-    const parts = [mesh(plate, joined([...pair(far, 0), ...across(0, far[1])]), polished), mesh(plate, joined([...pair(mid, 0), ...across(0, mid[1])]), graphite), mesh(plate, joined(flat(plank(rect([0, -near[1], long, near[1]]), z, z - thick, .003, 1, [hole(long - .03, 0, .0135, 14)]))), polished)] as const;
+    const parts = [mesh(plate, joined([...pair(far, 0), ...across(0, far[1])]), enamel), mesh(plate, joined([...pair(mid, 0), ...across(0, mid[1])]), polished), mesh(plate, joined(flat(plank(rect([0, -near[1], long, near[1]]), z, z - thick, .003, 1, [hole(long - .03, 0, .0135, 14)]))), enamel)] as const;
     quiet(mesh(screen, post(.012, -.004, -.35).translate(px, py, 0), polished));
     return { name, parts };
   });
@@ -100,7 +101,7 @@ export function front({ polished, enamel, copper, graphite, bed, bezel, gasket }
   const head = plank(circle(0, 0, SCREW.head, 32), -.012, -.1, .014, 3, [hole(0, 0, .045, 6)]), shank = new CylinderGeometry(SCREW.shank, SCREW.shank, -SCREW.end - .06, 20).rotateX(Math.PI / 2).translate(0, 0, (SCREW.end - .06) / 2);
   const screws = CORNERS.map((name, i) => {
     const one = new Group(), [x, y] = BOLTS[i] ?? [0, 0]; one.position.set(x, y, 0); mesh(one, joined(flat(head.clone())), polished); mesh(one, shank, polished);
-    mesh(inner[name], plank(circle(x, y, .128, 36), .004, -.03, .004, 2, [hole(x, y, .103, 36)]), graphite); inner[name].add(one); return one;
+    mesh(inner[name], plank(circle(x, y, .128, 36), .004, -.03, .004, 2, [hole(x, y, .095, 36)]), graphite); inner[name].add(one); return one;
   });
 
   return {

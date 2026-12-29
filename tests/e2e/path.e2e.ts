@@ -4,7 +4,7 @@ import { expect, test } from './page';
 // Somebody may stop scrolling anywhere, so every place along the opening has to be a picture that was meant. This stops all along the way
 // and measures it: no word half shown, none under a bolt or a plate, none on another word, none cut off by the window.
 type Point = readonly [number, number];
-interface Probe { object: { state: { parts: Record<string, readonly number[]>; wake: number }; project(part: string, x: number, y: number, z?: number): Point }; state(): { shown: number; target: number } }
+interface Probe { object: { state: { screws: number; wake: number }; project(part: string, x: number, y: number, z?: number): Point }; state(): { shown: number; target: number } }
 const faults = (page: Page) => page.evaluate(() => {
       const { object: o } = (window as unknown as { probe: Probe }).probe, out: string[] = [], { state } = o;
   const clipOf = (e: Element) => { const m = /inset\((.*?)\)/.exec(getComputedStyle(e).clipPath)?.[1]?.split(' ') ?? []; return m[1]?.endsWith('%') ? parseFloat(m[1]) / 100 : 0; };
@@ -15,10 +15,12 @@ const faults = (page: Page) => page.evaluate(() => {
     if (op < .9 || cut > .06) out.push(`half shown ${(op * (1 - cut)).toFixed(2)}: ${(block.textContent ?? '').trim().slice(0, 18)}`);
     const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const m of (n.textContent ?? '').matchAll(/\S+/g)) { const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const q = g.getBoundingClientRect(); if (q.width > 2 && q.height > 2) words.push({ t: m[0], r: q, b: block }); }
   }
-  // bolts: a line from head to tip with a width
-  const B = [[-.83, .943], [-.817, -.938], [.838, -.947], [.846, .941]], hits = new Set<string>();
-  if ((state.parts['bolts']?.[1] ?? 9) < 5.3) for (const [x = 0, y = 0] of B) { const a = o.project('bolts', x, y, 0), z = o.project('bolts', x, y, -.93), e = o.project('bolts', x + .1, y, 0), wide = Math.hypot(e[0] - a[0], e[1] - a[1]) + 3;
-    for (let i = 0; i <= 24; i++) { const px = a[0] + (z[0] - a[0]) * i / 24, py = a[1] + (z[1] - a[1]) * i / 24; for (const q of words) if (px > q.r.left - wide && px < q.r.right + wide && py > q.r.top + 3 - wide * .6 && py < q.r.bottom - 3 + wide * .6) hits.add(`bolt on "${q.t}"`); } }
+  // The captive screws, from the raised head to the tip, and the posts on the last plate: a line with a width.
+  const B = [[-.83, .943], [-.817, -.938], [.838, -.947], [.846, .941]], hits = new Set<string>(), up = state.screws * .13;
+  if (state.wake < .5) for (const [part, from, to] of [['face', up, up - .165], ['base', .5, 0]] as const) for (const [x = 0, y = 0] of B) { const a = o.project(part, x, y, from), z = o.project(part, x, y, to), e = o.project(part, x + .1, y, from), wide = Math.hypot(e[0] - a[0], e[1] - a[1]) + 3;
+    for (let i = 0; i <= 24; i++) { const px = a[0] + (z[0] - a[0]) * i / 24, py = a[1] + (z[1] - a[1]) * i / 24; for (const q of words) if (px > q.r.left - wide && px < q.r.right + wide && py > q.r.top + 3 - wide * .6 && py < q.r.bottom - 3 + wide * .6) hits.add(`${part} screw on "${q.t}"`); } }
+  // The finished frame and the words beside it.
+  if (state.wake === 1) { const c = [[-1.36, 1.445], [1.36, -1.72]].map(([x = 0, y = 0]) => o.project('face', x, y, 0)), [l, t] = c[0] ?? [0, 0], [r, b] = c[1] ?? [0, 0]; for (const q of words) if (q.b.matches('.panel') && q.r.right > l + 1 && q.r.left < r - 1 && q.r.bottom > t + 1 && q.r.top < b - 1) hits.add(`frame on "${q.t}"`); }
   const G = [[1.2, .62], [1.2, .96], [.86, 1.3], [-.86, 1.3], [-1.2, .96], [-1.2, -.96], [-.86, -1.3], [.86, -1.3], [1.2, -.96], [1.2, .2], [-.02, .2], [-.02, -.16], [.54, -.72], [-.44, -.72], [-.6, -.56], [-.6, .56], [-.44, .72], [.5, .72], [.6, .62]];
   for (const part of ['face', 'logic', 'data', 'base']) { const poly = G.map(([x = 0, y = 0]) => o.project(part, x, y, 0)); const inside = (x: number, y: number) => { let odd = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [ax, ay] = poly[i] ?? [0, 0], [bx, by] = poly[j] ?? [0, 0]; if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) odd = !odd; } return odd; };
     for (const q of words) if (!q.b.matches('.panel') || state.wake < .5) for (const [fx = 0, fy = 0] of [[.05, .5], [.5, .5], [.95, .5], [.5, .15], [.5, .85]]) if (inside(q.r.left + q.r.width * fx, q.r.top + q.r.height * fy)) hits.add(`${part} plate behind "${q.t}"`); }

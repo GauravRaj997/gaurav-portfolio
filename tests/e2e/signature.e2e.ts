@@ -150,7 +150,7 @@ test.describe('desktop', () => {
     await live(page, '/?probe');
     await page.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); });
     await expect(page.locator('.foot-set canvas')).toBeVisible();
-    await expect.poll(() => page.evaluate(() => { const { parts } = (window as unknown as { probe: { object: { state: { parts: Record<string, number[]> } } } }).probe.object.state; return Math.abs(parts['face']?.[2] ?? 9) + Math.abs(parts['bolts']?.[2] ?? 9); })).toBeLessThan(.02);
+    await expect.poll(() => page.evaluate(() => { const { parts, screws } = (window as unknown as { probe: { object: { state: { parts: Record<string, number[]>; screws: number } } } }).probe.object.state; return Math.abs(parts['face']?.[2] ?? 9) + Math.abs(screws); })).toBeLessThan(.02);
     await expect(page.getByRole('heading', { name: 'Tell me what you need built.' })).toBeInViewport();
     await page.evaluate(() => { scrollTo(0, 0); });
     await expect(page.locator('.stage .set canvas')).toBeAttached();

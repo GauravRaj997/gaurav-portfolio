@@ -65,11 +65,19 @@ export const BRACKET = { front: -.143, back: -.17, shape: [[.66, -.72], [.66, -.
  * The four arms that hold the display. Each is a slide of three sections, one inside the other, on a pin in its corner outside the glass; the last section runs behind the glass to a guide post on its back.
  * Sections keep their length. `s` runs across the arm.
  */
-export const ARM = { heel: -.15, pin: .5, long: .6, front: -.212, thick: .024, s: [[.052, .074], [.028, .048], [0, .024]] } as const;
+export const ARM = { heel: -.15, pin: .5, long: .6, front: -.212, thick: .024, s: [[.074, .118], [.034, .07], [0, .03]] } as const;
 const inwards = (i: number): Point => { const [x, y] = BOLTS[i] ?? [0, 0]; return [-Math.sign(x) * Math.SQRT1_2, -Math.sign(y) * Math.SQRT1_2]; };
 const along = (i: number, t: number): Point => { const [x, y] = BOLTS[i] ?? [0, 0], [u, v] = inwards(i); return [x + u * t, y + v * t]; };
 /** Where each arm is pinned: in its corner, and on the glass. */
 export const HEELS = CORNERS.map((_, i) => along(i, ARM.heel)), PINS = CORNERS.map((_, i) => along(i, ARM.pin));
+
+/** A steel shoe on each cut corner of the display, over the bezel and down its side: what the arm behind it carries the pane by. Proud of the bezel, never over the page. */
+export const SHOE = { half: .17, over: .012, front: .0155, holes: .125 } as const;
+export function shoeAt(i: number, { w, h, cut }: { w: number; h: number; cut: number }): { o: Point[]; screws: Point[] } {
+  const [u, v] = inwards(i), at = (across: number, out: number): Point => [-Math.sign(u) * (w - cut / 2) - u * out - v * across, -Math.sign(v) * (h - cut / 2) - v * out + u * across], { half, over, holes } = SHOE, far = BEZEL.wide + over, o = [at(-half, .004), at(half, .004), at(half - .03, far), at(.03 - half, far)];
+  const turn = o.reduce((t, a, k) => { const b = o[(k + 1) % o.length] ?? a; return t + a[0] * b[1] - b[0] * a[1]; }, 0);
+  return { o: turn < 0 ? o.reverse() : o, screws: [at(-holes, far / 2 + .002), at(holes, far / 2 + .002)] };
+}
 
 /** A captive screw: it turns out as far as its collar lets it, and no further. `pitch` is the way it goes in one turn. */
 export const SCREW = { travel: .13, pitch: .065, head: .09, shank: .046, end: -.165 } as const;
@@ -118,7 +126,7 @@ const WIDEST = { x: .57, y: .55, right: .78 } as const;
 /** And in the finished frame. The phone's is thinner: there every bit of width belongs to the page. */
 export const SEATED: Record<Shape, { x: number; up: number; down: number }> = { wide: { x: .16, up: .145, down: .42 }, tall: { x: .14, up: .14, down: .41 } };
 /** The side pieces come down towards the middle of the taller frame. */ const DROP = { left: -.137, right: -.12 } as const;
-/** The last gap: the frame stops here, then first the rails and after them the corners go home. */ export const GAP = .035;
+/** The last gap: the frame stops here, then first the rails and after them the corners go home. */ export const GAP = .024;
 const CRACK = .014, /** The block goes over the arm. */ OVER = .185, /** The arm in the end, under everything. */ BELOW = -.25;
 /** The display: its back, and its front at rest. SUNK is the ledge it comes to lie over. */
 export const GLASS_BACK = .022, UNDER = -.188, SUNK = .115;
@@ -143,7 +151,7 @@ export const PHASES = [['Unlock', 0], ['Structure', .12], ['Docking', .37], ['Cl
 
 /** When each side goes home: the sides first, then top and bottom. */
 const SHUT = { left: [.47, .69], right: [.475, .695], top: [.49, .705], bottom: [.495, .71] } as const;
-/** The last gap closes: rails, then corners. */ const RAILS = [.7, .765] as const, DOCK = [.735, .8] as const;
+/** The last gap closes: rails, then corners. */ const RAILS = [.7, .76] as const, DOCK = [.722, .785] as const;
 
 export function frameAt(m: number, shape: Shape = 'wide'): Frame {
   const seat = SEATED[shape], d = DISPLAY[shape], crack = CRACK * move(m, 0, .07);
@@ -167,9 +175,9 @@ export function frameAt(m: number, shape: Shape = 'wide'): Frame {
     lips: { left: [(seat.x - d.w - BEZEL.wide + .6) * lip(SHUT.left), 0], top: [0, (d.h + BEZEL.wide - .72 - seat.up) * lip(SHUT.top)], bottom: [0, (.72 + seat.down - d.h - BEZEL.wide) * lip(SHUT.bottom)] },
     fourth: [(d.w + BEZEL.wide - 1.112) * move(m, .2, .3), PROUD * move(m, .36, .47)],
     // Out since the plates came apart. Home corner after corner, when the corners are.
-    screws: BOLTS.map((_, i) => 1 - move(m, .77 + i * .012, .865 + i * .012)),
-    charge: .16 * move(m, .1, .3) + .84 * move(m, .84, .88) - .75 * move(m, .95, 1), run: move(m, .83, .95), seam: move(m, 0, .06) * (1 - move(m, .2, .36)),
-    dark: move(m, 0, .1) * (1 - move(m, .9, .93)), power: move(m, .9, 1),
+    screws: BOLTS.map((_, i) => 1 - move(m, .745 + i * .016, .85 + i * .016)),
+    charge: .16 * move(m, .1, .3) + .84 * move(m, .82, .86) - .75 * move(m, .94, 1), run: move(m, .81, .935), seam: move(m, 0, .06) * (1 - move(m, .2, .36)),
+    dark: move(m, 0, .1) * (1 - move(m, .885, .92)), power: move(m, .885, 1),
     camera: { turn: 1 - move(m, .34, .74), rise: 1 - move(m, .36, .74), away: 1 - settle(m, .44, .8) },
   };
 }

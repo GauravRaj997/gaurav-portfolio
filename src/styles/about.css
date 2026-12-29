@@ -48,11 +48,11 @@
 .rule { --ring: var(--ink); display: grid; grid-template-columns: repeat(12, 1fr); gap: 5svh 2vw; align-items: start; color: var(--ink); background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); }
 .rule h2 { grid-area: 1 / 1 / 2 / 8; z-index: 1; max-width: 8.4em; }
 .rule-text { grid-area: 2 / 1 / 3 / 6; display: grid; gap: 14px; color: var(--ink-2); }
-.rule figure { grid-area: 1 / 8 / 3 / 13; margin-right: calc(var(--pad) * -1); }
+.rule figure { grid-area: 1 / 8 / 3 / 13; }
 .loupe, .loupe img { clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% calc(var(--c) * 1.5), 100% calc(100% - var(--c) * 1.5), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c) * 1.5), 0 calc(var(--c) * 1.5)); }
-.loupe { --c: 14%; padding: 3px; overflow: hidden; background: linear-gradient(120deg, var(--copper-91), var(--copper-57) 30%, var(--copper-33) 70%, var(--copper-78)); }
+.loupe { --c: 6%; /* small enough to cut no word */ padding: 3px; overflow: hidden; background: linear-gradient(120deg, var(--copper-91), var(--copper-57) 30%, var(--copper-33) 70%, var(--copper-78)); }
 .loupe img { width: 100%; height: auto; }
-.rule figcaption { padding: 14px 0 0 14%; color: var(--ink-2); font-size: var(--fs-small); }
+.rule figcaption { padding: 14px 0 0; color: var(--ink-2); font-size: var(--fs-small); }
 
 /* Every version of this site: choose one, look at it, open it large. */
 .again { display: grid; grid-template-columns: 1fr 1.15fr; gap: 9svh 6vw; align-items: end; background: linear-gradient(var(--graphite), var(--carbon)); }
@@ -97,7 +97,7 @@
   .unlike-text { margin-bottom: 5svh; }
   .subject { font-size: min(11.4vw, 84px); }
   .rule { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
-  .rule figure { margin: 6px calc(var(--pad) * -1) 0 0; padding: 0; }
+  .rule figure { margin: 6px 0 0; padding: 0; }
       .places b { width: 52px; } .places span { padding-inline: 14px; font-size: min(5.6vw, 34px); }
   .parts { grid-template-columns: minmax(0, 1fr); }
   .parts-text { position: static; }
@@ -122,8 +122,8 @@
 .again {align-items:center;grid-template-columns: .8fr 1.35fr}
 .history {display:grid;gap:1.5em}
 .history a {text-underline-offset:.3em}
-.selector {display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--stone-41)}
-.selector button:last-child {grid-column:span 2}
+.selector {display:flex;flex-wrap:wrap;border:1px solid var(--stone-41)}
+.selector button {flex:1 1 5.4rem}
 .selector button,.again dialog button,.parts summary {font:500 var(--fs-large)/1.2 var(--display);cursor:pointer;min-height:48px;color:inherit;background:none;border:0}
 .selector button[aria-pressed=true],.selector button:hover,.again dialog button {color:var(--ink);background:var(--ivory)}
 .proofs button {display:block;width:100%;border:none;padding:0;cursor:zoom-in;background:none}
@@ -135,14 +135,22 @@
 .proofs button:disabled {cursor:default}
 .proofs figcaption b {font:500 var(--fs-large)/1.2 var(--display);color:var(--ivory);margin-right:.4em}
 .proofs figcaption {padding-top:1em;color:var(--stone-86);min-height:4em}
-.again dialog {border:none;background:var(--carbon);padding:0;max-width:94vw}
+.again dialog {margin:auto;overflow:auto;border:none;background:var(--carbon);padding:0;max-width:94vw}
 .again dialog::backdrop {background:var(--carbon);opacity:.92}
-.again dialog button {position:absolute;right:0;top:0;padding-inline:1em}
+.again dialog button {position:sticky;left:0;top:0;display:block;margin-bottom:-48px;padding-inline:1em}
 .parts summary {border-block:1px solid var(--steel-80);padding-block:1em;margin-bottom:1em}
 .parts-text {position:static}
+.parts .key {color:var(--steel-80)}
+/* While the list is closed there is nothing to stand beside it: the words take the width. */
+@media (min-width:900px){
+ .parts {grid-template-columns:minmax(0,1fr)}
+ .parts-text {grid-template-columns:1.1fr 1fr 1fr;gap:20px 4vw}
+ .large .parts-text {grid-template-columns:minmax(0,1fr)}
+}
 @media (max-width:899px){
  .again {grid-template-columns:minmax(0,1fr)}
  .cut {padding-block:calc(var(--cut) + 4svh)}
  .cut:not(:last-child){padding-bottom:calc(var(--cut) + 5svh)}
  .history{gap:1em}
+ .again dialog img{width:230vw;max-width:none} /* large enough to read; a finger moves it */
 }

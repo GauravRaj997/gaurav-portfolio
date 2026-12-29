@@ -114,9 +114,8 @@ const tools = [...new Set(work.flatMap((p) => p.data.stack))].map((tool) => ({ t
       <h2 id="parts-h">What I build with</h2>
       <p>I built all four layers of each project myself: interface, logic, data and delivery. Where I used someone else's work, like the models GateGard sees with, the project page says so.</p>
       <p>I use Claude and ChatGPT to explore ideas, work faster, debug, review code and compare approaches. The most useful part is trying several approaches quickly and challenging my own decisions.</p>
-      <p>A copper mark means the project uses the tool.</p>
     </div>
-    <details><summary>Explore the tools by project</summary><table>
+    <details><summary>Explore the tools by project</summary><p class="key">A copper mark means the project uses the tool.</p><table>
       <thead><tr><th scope="col"><span class="vh">Tool</span></th>{work.map((p) => <th scope="col"><a href={`/work/${p.id}`}>{p.data.name}</a></th>)}</tr></thead>
       <tbody>{tools.map(({ tool, used }) => <tr><th scope="row">{tool}</th>{used.map((yes) => <td>{yes && <span class="mark-on"><span class="vh">Used</span></span>}</td>)}</tr>)}</tbody>
     </table></details>
