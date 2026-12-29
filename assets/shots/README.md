@@ -87,3 +87,15 @@ Captured 2026-12-25 from commit `b8a8012` (private repository), unmodified sourc
 | `gategard/events.webp` | Event history with allowed, denied, monitor and low-confidence decisions |
 | `gategard/event-detail.webp` | One denied event with its saved picture, zone, confidence and rule |
 | `gategard/dashboard.webp` | Counts, camera preview and decision breakdown |
+
+## portfolio
+
+This site's own earlier homepages, for About. Captured 2026-12-28 and 2026-12-29 with Playwright and Chrome from local builds at 1440x900, not retouched. V1 is `preview/` in a 1040x650 window, cut below its opening.
+
+| File | Version |
+|---|---|
+| `portfolio/v1.webp` | V1, `preview/` |
+| `portfolio/v2.webp` | V2, commit `d8a2578` |
+| `portfolio/v3.webp` | V3, commit `437471d` |
+| `portfolio/v3-1.webp` | V3.1, commit `6ff6788` |
+| `portfolio/v3-2.webp` | V3.2, commit `6bdd72e` |

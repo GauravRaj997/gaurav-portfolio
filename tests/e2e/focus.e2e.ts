@@ -9,7 +9,7 @@ for (const [name, device] of [['phone', PHONE], ['desktop', DESKTOP]] as const) 
       test(`the focus can be seen on every stop of ${path}`, async ({ page }) => {
         test.setTimeout(120_000);
         await page.route('https://challenges.cloudflare.com/**', (route) => route.abort()); // its frame would keep the focus
-        await open(page, path === 'the form' ? 'http://127.0.0.1:4353/contact' : path);
+        await open(page, path === 'the form' ? `http://127.0.0.1:${process.env['FORM_PORT'] ?? '4373'}/contact` : path);
         const weak: string[] = [];
         for (let i = 0; i < 90; i++) {
           await page.keyboard.press('Tab');

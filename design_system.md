@@ -1,6 +1,6 @@
 # Design system
 
-Status: V3.2, direction approved 2026-12-26. Describes the site in `src/`. Values live in `src/styles/tokens.css` and
+Status: V3.3 (About, approved 2026-12-29) on V3.2 (everything else, approved 2026-12-26). Describes the site in `src/`. Values live in `src/styles/tokens.css` and
 `src/motion/tokens.ts`. Shades of a material are named by lightness there, such as `--stone-33` or `--copper-65`.
 
 Source: a precision workshop and its photo studio. Objects made of plates; a dark room with one lamp for the letter, darker still for a screen that shines.
@@ -117,7 +117,7 @@ Easings and lengths are the two tables in `src/motion/tokens.ts` and the end of 
 | What I crossed out | each rule is read, struck out in copper, and a drawing shows why, and the other one is uncovered beside it | time, once |
 | Closing | the plates go home beside the last words; then the last bolt is turned in, a hair too far, and settles | scroll, then time |
 | Case studies | IGRI: board and plates; Winter Arc: the dial unrolls; GateGard: the gate opens on the page; MedRead: the sheet is laid down. Problem text line by line, choices ruled before their cost is entered, checks ticked when reached | mixed |
-| About | a loupe opens over each screen; marks are pressed into the parts list | time |
+| About | results slide into their places, the refused one knocks and stays struck out; each subject comes out from behind its own rule; a loupe opens over GateGard's log; the five earlier homepages stand up on a shelf in order; marks are pressed into the parts list | time; the loupe with the scroll |
 | 404 | the copper plate hangs out of the stack; reaching for the homepage link puts it back | hand |
 | Mobile menu | plates swing in, 750 ms, 65 ms apart | time |
 | Page change | the instrument becomes the header of its case study, 600 ms, shared-element view transition | time |
@@ -143,12 +143,12 @@ project's YAML file. Two sections on the same ground are one room, with no edge 
 
 - The board in the glass can be read only when it faces the reader. Between scenes it is a picture of itself.
 - The canvas is capped at 1.6x on wide screens; edges are a little softer than the page's text on a 2x display.
-- No portrait: none has been supplied. The introduction stands on what the four projects have in common.
+- No portrait, by his decision. About stands on his own words (Brain.md, "Said by Gaurav for About"), one problem he likes telling, and the versions of this site.
 - Clash Display is used by many studios. Object, materials and working products have to carry the originality.
 
 ## Imagery
 
-Real screenshots only, from `assets/shots/`, which records where each came from. Never retouch an interface. Caption sample data.
+Real screenshots only, this site's own earlier versions included, from `assets/shots/`, which records where each came from. Never retouch an interface. Caption sample data.
 
 ## Accessibility
 

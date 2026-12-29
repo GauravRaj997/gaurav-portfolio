@@ -2,7 +2,7 @@ import { DESKTOP, expect, open, PHONE, test, violations } from './page';
 import type { Page } from '@playwright/test';
 
 // The build with a key. Neither Cloudflare nor the endpoint is asked: both are answered here.
-const at = (port = '4353') => `http://127.0.0.1:${port}/contact`;
+const at = (port = process.env['FORM_PORT'] ?? '4373') => `http://127.0.0.1:${port}/contact`;
 // Like the real one, it gives no token while the connection is gone.
 const WIDGET = `window.turnstile = { n: 0, render(box, o) { const i = document.createElement('input'); i.type = 'hidden'; i.name = 'token'; box.append(i); setTimeout(() => { if (!navigator.onLine) return; i.value = 'token-' + this.n++; o.callback(i.value); }, 50); return 'w'; }, remove() { document.querySelector('[name=token]').remove(); } };`;
 const send = (page: Page) => page.getByRole('button', { name: 'Send the message' }).click();

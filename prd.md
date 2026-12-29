@@ -26,7 +26,7 @@ Make a recruiter remember Gaurav and a client write to him, by showing finished 
 |---|---|
 | `/` | One chapter in which the letter becomes IGRI's leaderboard, then Winter Arc, GateGard and MedRead as instruments, the bench (GitFlare, QA Sentinel), a short introduction, contact |
 | `/work/[slug]` | Case study for each featured project |
-| `/about` | Verified background, capabilities with evidence, how he works |
+| `/about` | What he likes building, how he decides, how he uses AI, what he wants next, verified background |
 | `/contact` | Form and verified links |
 | `404` | Says the page is missing and offers the work |
 

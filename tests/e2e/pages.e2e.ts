@@ -100,10 +100,14 @@ test.describe('desktop', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   });
 
-  test('about: four claims, each beside a screen, and a list built from the projects', async ({ page }) => {
+  test('about: his own words, the five versions before this one, and a list built from the projects', async ({ page }) => {
     await open(page, '/about');
-    await expect(page.locator('.habit')).toHaveCount(4);
-    await expect(page.locator('.habit img')).toHaveCount(4);
+    await expect(page.locator('.who')).toContainText('a fan website for SoulCity');
+    await expect(page.locator('.moments li')).toHaveCount(3);
+    await expect(page.locator('.versions img')).toHaveCount(5);
+    for (const [i, id] of WORK.entries()) await expect(page.locator('.unlike a').nth(i)).toHaveAttribute('href', `/work/${id}`);
+    await expect(page.locator('.parts-text')).toContainText('Claude and ChatGPT'); // he does not want it hidden (Brain.md, 2026-12-29)
+    await page.getByRole('link', { name: "Try the swap on IGRI's page" }).click(); await expect(page.locator('#swap-h')).toBeInViewport(); await open(page, '/about');
     await expect(page.getByRole('row', { name: /^TypeScript/ }).getByText('Used')).toHaveCount(3);
     await expect(page.locator('.plaque')).toContainText('MCA, IGNOU, Delhi');
     await expect(page.locator('.plaque')).toContainText('Finished in July 2026');

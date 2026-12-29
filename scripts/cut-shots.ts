@@ -3,7 +3,7 @@
 import sharp from 'sharp';
 
 const CUTS = [
-  // Close-ups on the about page.
+  // A close-up on the about page.
   ['gategard/events', 'look-unsure', 944, 733, 944, 629],
   ['igri/admin-activity-log', 'look-log', 770, 180, 800, 533],
   ['winter-arc/focus-set-logger', 'look-next', 0, 1060, 1170, 780],
