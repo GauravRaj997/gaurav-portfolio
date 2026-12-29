@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { facing, matrixFor, type Quad } from '~/lib/homography';
 import { closingPose, awake, editable, named, poseAt, present, SCENE, sceneAt, type Slots, studioLight, TRACK, windowsFor } from '~/motion/poses';
-import { CLOSED, HIDDEN, type Part } from '~/object/state';
+import { CLOSED, type Part } from '~/object/state';
 
 const slots: Slots = { letter: { x: .63, y: .6, h: .58 }, apart: { x: .57, y: .57, h: .54 }, screen: { x: .26, y: .51, h: .75 }, together: { x: .7, y: .53, h: .52 } };
 const rest = { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, SHAPES = ['wide', 'tall'] as const;
@@ -13,20 +13,17 @@ describe.each(SHAPES)('the opening chapter, %s', (shape) => {
     for (const s of [0, 5]) for (const [part, place] of Object.entries(poseAt(s, slots, rest, shape).parts)) place.forEach((v, i) => { expect(v, `${part} at ${String(s)}`).toBeCloseTo(CLOSED[part as Part][i] ?? 0, 5); });
   });
   it('never jumps: a small scroll is a small movement, everywhere', () => {
-    // The bolts are put away while the product is shown; what is not drawn cannot jump.
-    const away = (s: number) => poseAt(s, slots, rest, shape).parts.bolts[1] >= HIDDEN, order = Object.keys(CLOSED).indexOf('bolts') * 6;
     let before = numbers(0, shape);
     for (let s = .005; s <= 5; s += .005) {
       const now = numbers(s, shape);
       now.forEach((v, i) => {
-        if (i >= order && i < order + 6 && (away(s) || away(s - .005))) return;
         expect(Number.isFinite(v)).toBe(true); expect(Math.abs(v - (before[i] ?? 0)), `value ${String(i)} at ${s.toFixed(3)}`).toBeLessThan(.16);
       });
       before = now;
     }
   });
   it('holds the screen still and square while it is being used', () => {
-    const at = (s: number) => { const { parts: { face, glass }, az, el, x, y, span } = poseAt(s, slots, { ...rest, tiltX: 1, tiltY: -1 }, shape); return { face, glass, az, el, x, y, span }; };
+    const at = (s: number) => { const { parts: { face }, az, el, x, y, span } = poseAt(s, slots, { ...rest, tiltX: 1, tiltY: -1 }, shape); return { face, az, el, x, y, span }; };
     for (const s of [2, 2.5, 3, 3.5, 4]) expect(at(s)).toEqual(at(2));
     expect(at(2).az).toBe(0); expect(at(2).el).toBe(0);
   });
@@ -51,6 +48,10 @@ it('the light crosses a plate only while it faces the reader, and the form is th
 });
 it('the studio is lit for the letter and dark for the screen', () => { expect([0, 1, 2, 3, 4, 5].map((s) => Math.round(studioLight(s)))).toEqual([1, 1, 0, 0, 0, 1]); });
 it('the page ends with the letter closed', () => { expect(closingPose(1, slots.letter, rest, 'wide').parts).toEqual(CLOSED); expect(closingPose(1, slots.letter, rest, 'wide').last).toBeCloseTo(0, 5); });
+it('the screws are out while the letter is open, and never further than their collars let them', () => {
+  for (const shape of SHAPES) for (let s = 0; s <= 5; s += .01) { const { screws } = poseAt(s, slots, { ...rest, pull: 1, loose: 1 }, shape); expect(screws).toBeGreaterThanOrEqual(0); expect(screws).toBeLessThanOrEqual(1); if (s > .3 && s < 4.6) expect(screws).toBe(1); }
+  expect(poseAt(0, slots, rest, 'wide').screws).toBe(0); expect(poseAt(5, slots, rest, 'wide').screws).toBe(0);
+});
 it('the last bolt is turned home without a jump, and comes out the way it went in', () => {
   let before = closingPose(1, slots.letter, rest, 'wide', 0).last; expect(before).toBe(1);
   for (let seat = 0; seat <= 1; seat += .01) { const { last } = closingPose(1, slots.letter, rest, 'wide', seat); expect(Math.abs(last - before)).toBeLessThan(.06); before = last; }

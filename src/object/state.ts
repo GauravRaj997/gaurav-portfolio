@@ -1,13 +1,11 @@
 // What the object can be told. No three.js here: poses and tests use this without loading it.
 /** Where a part is and how it is turned. x to the right, y up, z towards the viewer, in units of the letter (2.4 wide, 2.6 high). */
 export type Place = readonly [x: number, y: number, z: number, rx: number, ry: number, rz: number];
-/** The front of each part when the monogram is bolted together, front to back. The glass sits deep in the letter. */
-export const PARTS = ['face', 'logic', 'data', 'base', 'glass', 'bolts'] as const;
+/** The front of each plate when the monogram is bolted together, front to back. The display lies under the face, and its screws stay in it. */
+export const PARTS = ['face', 'logic', 'data', 'base'] as const;
 export type Part = (typeof PARTS)[number];
-/** Bolts as high as this are put away and not drawn. */
-export const HIDDEN = 5.3;
-export const CLOSED: Record<Part, Place> = { face: [0, 0, 0, 0, 0, 0], logic: [0, 0, -.2, 0, 0, 0], data: [0, 0, -.53, 0, 0, 0], base: [0, 0, -.72, 0, 0, 0], glass: [0, 0, -.3, 0, 0, 0], bolts: [0, 0, 0, 0, 0, 0] };
-/** The finished screen on the front plate, in the same units. The page's own element is laid over exactly this. */
+export const CLOSED: Record<Part, Place> = { face: [0, 0, 0, 0, 0, 0], logic: [0, 0, -.24, 0, 0, 0], data: [0, 0, -.57, 0, 0, 0], base: [0, 0, -.76, 0, 0, 0] };
+/** The display of the finished device, in the same units. The page's own element is laid over exactly this. */
 export const SCREEN = { width: 2.24, height: 2.44 } as const;
 
 /** Everything about one frame. Whoever poses the object writes here and calls render(). */
@@ -17,7 +15,9 @@ export interface ObjectState {
   /** The point of the letter that is looked at. */
   focus: readonly [x: number, y: number];
   parts: Record<Part, Place>;
-  /** The last bolt, beside the name: 1 is one good turn out, 0 seated. */
+  /** The captive screws of the front plate: 1 out as far as their collars let them, 0 seated. */
+  screws: number;
+  /** The last one, beside the name, on its own: added to `screws`. */
   last: number;
   /** How far behind its front the object turns: inside it for the letter, on the glass for the screen. */
   pivot: number;
@@ -28,8 +28,10 @@ export interface ObjectState {
   bench: number;
   /** The glass in the letter: 1 dark, 0 clear. */
   sleep: number;
-  /** How much of the front plate the light has turned into screen. */
+  /** How far the letter has become the device: 0 to 1, for frameAt() in mechanism.ts. */
   wake: number;
   /** One light through the plates: leg number and fraction, or -1 for none. */
   trip: number; rest: number;
+  /** Current in the frame's copper: a changed number answers in the metal round it. */
+  pulse: number;
 }

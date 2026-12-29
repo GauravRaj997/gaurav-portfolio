@@ -2,14 +2,12 @@
 // page: the object on the canvas, the product's own HTML under the glass, and the words beside it. The canvas ends the page as well, in the footer.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { facing, matrixFor, type Quad } from '~/lib/homography';
 import type { MachinedObject } from '~/object';
-import { BLOCK, CORE, inset } from '~/object/outline';
-import type { Point } from '~/object/engrave';
 import { SCREEN } from '~/object/state';
 import { SplitText } from 'gsap/SplitText';
 import { board } from './board';
-import { all, canDraw, lerp, one } from './dom';
+import { all, canDraw, clamp, lerp, one } from './dom';
+import { opened, surface } from './machine';
 import { type Box, closingPose, awake, editable, lampUp, named, poseAt, present, SCENE, sceneAt, type Slots, studioLight, type Touch, windowsFor } from './poses';
 import { chapter as whereabouts } from './place';
 import { jump, placeOf, stopTravel, topOf, travel, travelTo } from './scroll';
@@ -25,12 +23,16 @@ let object: MachinedObject | null = null, loading: Promise<void> | null = null;
 const touch: Touch = { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 };
 /** One saved result on its way through the plates. */
 const trip = { leg: -1, rest: 0 };
-/** How far the light has crossed the front plate, 0 to 1. */
+/** How far the letter has become the device, 0 to 1: the only clock of src/object/mechanism.ts. */
 let lit = 0;
-/** The last bolt of the page: it is turned home when everything else is, and comes out again when somebody scrolls back up. */
+/** The last screw of the page: it is turned home when everything else is, and comes out again when somebody scrolls back up. */
 let seat = 0;
 /** The plus on the form moves once, when the screen comes on: this can be used. */
 let invited = false;
+/** Scenes the machine is held between while it is open, where it waits to finish opening, and the same coming back from below. */
+const HOLD = { from: 1.64, open: 2.06, back: 3.96, to: 4.06 } as const;
+/** How far it has opened when the words beside it may come, and when its buttons may be pressed. */
+const WORDS = .8, LIVE = .97;
 let lost = 0, glanced = false;
 /** The scene to come back to after the layout changed: a new window size or a turned tablet moves every distance. */
 let kept: number | null = null;
@@ -43,21 +45,6 @@ function withoutObject() {
   one('.stage .set').append(one('.set canvas')); // out of the footer, so that its still shows again
   root.classList.add('nogl', 'flat'); gsap.matchMediaRefresh();
   if (scrollY > 40) (reading ?? placeOf(hash.slice(1))?.target)?.scrollIntoView();
-}
-
-const clipFrom = (outline: readonly Point[]) => `polygon(${outline.map(([x, y]) => `${((x / SCREEN.width + .5) * 100).toFixed(2)}% ${((.5 - y / SCREEN.height) * 100).toFixed(2)}%`).join()})`;
-/** Asleep the page may only show through the glass in the letter; awake it fills the plate. */
-const GLASS = inset(CORE, .02), WHOLE = inset(BLOCK, .082), CLIP = { glass: clipFrom(GLASS), screen: clipFrom(WHOLE) };
-/** On the way: through the glass, and where the light has already passed (the same line as in glass() of materials.ts). Otherwise it shines through every gap in the letter. */
-function clipAt(wake: number, w: number, h: number): string {
-  const ahead = ([x, y]: Point) => wake * 4.5 - 2.1 - (x * .9 - y * .42), lit: Point[] = [];
-  WHOLE.forEach((p, i) => {
-    const q = WHOLE[(i + 1) % WHOLE.length] ?? p, a = ahead(p), b = ahead(q);
-    if (a > 0) lit.push(p);
-    if (a > 0 !== b > 0) lit.push([p[0] + (q[0] - p[0]) * a / (a - b), p[1] + (q[1] - p[1]) * a / (a - b)]);
-  });
-  const path = (o: readonly Point[]) => (o.length ? `M${o.map(([x, y]) => `${((x / SCREEN.width + .5) * w).toFixed(1)} ${((.5 - y / SCREEN.height) * h).toFixed(1)}`).join('L')}Z` : '');
-  return `path('${path(GLASS)}${path(lit)}')`;
 }
 
 /** The name is set, then the sentence under it. The letter is there from the first paint, so nobody waits for any of this. */
@@ -81,6 +68,7 @@ export const stage: Scene = ({ mode, signal }) => {
   // There the answer belongs beside the button that asked for it.
   if (mode.short || (mode.tall && !mode.flat)) entry.prepend(why); else one('.p-logic .sum', chapter).after(why);
 
+  const glass = surface(under, shape);
   let slots: Slots, screen = { x: 0, y: 0, w: 1, h: 1 }, top = 0, window_ = 1, target = 0, shown = 0, last = '', near = true, inFooter = false, footer = 0;
   const measure = () => {
     const b = pin.getBoundingClientRect(), w = b.width, h = b.height;
@@ -123,7 +111,7 @@ export const stage: Scene = ({ mode, signal }) => {
     if (!mode.flat) return Math.min(SCENE.together, Math.round(target));
     return spots.findLast(({ node }) => node.getBoundingClientRect().top <= middle)?.scene ?? 0;
   };
-  whereabouts.go = (scene) => { if (mode.flat) jump(topOf(spots.find((x) => x.scene === scene)?.node ?? chapter) - (scene > 0 ? 70 : 0)); /* under the header */ else { start(); jump(top + windowsFor(scene, shape) * window_); read(); shown = target; last = ''; } };
+  whereabouts.go = (scene) => { if (mode.flat) jump(topOf(spots.find((x) => x.scene === scene)?.node ?? chapter) - (scene > 0 ? 70 : 0)); /* under the header */ else { start(); jump(top + windowsFor(scene, shape) * window_); read(); shown = target; lit = awake(shown) ? 1 : 0; last = ''; } };
 
   if (mode.flat) {
     one('.open-up', pin).addEventListener('click', () => { travel(() => topOf(one('.igri', chapter))); }, { signal });
@@ -136,12 +124,7 @@ export const stage: Scene = ({ mode, signal }) => {
   const edge = parseFloat(getComputedStyle(one('.layers h2', pin)).left);
   function place(s: number) {
     if (!object) return;
-    const corners: Quad = ([[-1, 1], [1, 1], [1, -1], [-1, -1]] as const).map(([x, y]) => object?.project('glass', x * SCREEN.width / 2, y * SCREEN.height / 2, 0) ?? [0, 0]) as unknown as Quad;
-    const atRest = object.state.wake > .999, seen = facing(corners) > 1, matrix = atRest ? `translate(${screen.x}px, ${screen.y}px)` : matrixFor(screen.w, screen.h, corners);
-    under.style.transform = matrix ?? 'none'; under.style.visibility = seen && matrix ? 'visible' : 'hidden';
-    const { wake } = object.state;
-    page.style.clipPath = wake <= 0 ? CLIP.glass : wake >= .999 ? CLIP.screen : clipAt(wake, screen.w, screen.h);
-    under.classList.toggle('ready', atRest);
+    glass.lay(object, screen);
     // Each name hangs from its own plate.
     if (s > .3 && s < 1.7) names.forEach((li, i) => {
       const part = (['face', 'logic', 'data', 'base'] as const)[i];
@@ -152,17 +135,21 @@ export const stage: Scene = ({ mode, signal }) => {
   }
   function words(s: number) {
     hero.classList.toggle('gone', !present(s, SCENE.letter));
-    for (const { node, scene } of scenes) node.classList.toggle('gone', !present(s, scene));
+    for (const { node, scene } of scenes) node.classList.toggle('gone', !present(s, scene) || (scene >= SCENE.product && scene <= SCENE.data && Boolean(object) && (lit < WORDS || !awake(s))));
     for (const li of names) li.classList.toggle('gone', !named(s, shape));
     // The form stays while there is something to change: from the product to its data.
-    entry.classList.toggle('gone', !editable(s));
+    entry.classList.toggle('gone', !editable(s) || (Boolean(object) && lit < LIVE));
     const light = studioLight(s);
     dawn.style.opacity = lampUp(s).toFixed(3); dusk.style.opacity = (1 - light).toFixed(3); root.classList.toggle('dim', light < .5 && scrollY < top + chapter.offsetHeight - 60);
   }
   const pose = () => {
     if (!object) return;
-    if (inFooter) Object.assign(object.state, closingPose(footer, foot, touch, shape, seat), { trip: -1, rest: 0 });
-    else Object.assign(object.state, poseAt(shown, slots, touch, shape), { trip: trip.leg, rest: trip.rest, wake: lit * lit * (3 - 2 * lit) * .5 + lit * .5 });
+    if (inFooter) Object.assign(object.state, closingPose(footer, foot, touch, shape, seat), { trip: -1, rest: 0, pulse: 0 });
+    else {
+      const base = poseAt(shown, slots, touch, shape);
+      // A result that leaves for the next plate is seen in the frame's copper first.
+      Object.assign(object.state, base, opened(base, lit, shape), { trip: trip.leg, rest: trip.rest, pulse: trip.leg < 0 ? 0 : 1.1 * Math.max(0, 1 - Math.abs(trip.leg - 2.05) / .45) });
+    }
   };
 
   /* ----- pull, tilt, follow ----- */
@@ -186,8 +173,17 @@ export const stage: Scene = ({ mode, signal }) => {
     const dt = Math.min(ms, 40) / 1000;
     spring('pull', 120, 14, dt); spring('tiltX', 26, 8, dt); spring('tiltY', 26, 8, dt);
     // The scene follows the scroll with a little weight. The scroll itself is never touched.
+    const was = shown;
     shown += (target - shown) * (1 - Math.exp(-dt * (mode.tall ? 16 : 11))); if (Math.abs(target - shown) < .0006) shown = target;
-    const on = awake(shown) ? 1 : 0; lit = on > lit ? Math.min(1, lit + dt / TIME.wake) : Math.max(on, lit - dt / TIME.reveal);
+    // The machine finishes before the plates behind it move: a frame that is half open has nothing to hold them. The page itself scrolls on.
+    if (!inFooter) {
+      if (lit > 0) shown = clamp(shown, HOLD.from, HOLD.to);
+      if (lit < 1) shown = was < HOLD.from + .1 || (lit > 0 && was < 3) ? Math.min(shown, HOLD.open) : was > HOLD.to - .1 || lit > 0 ? Math.max(shown, HOLD.back) : shown;
+    }
+    // Somebody who is only passing, or has seen it, gets the same movement, faster.
+    const on = awake(shown) ? 1 : 0, passing = Math.abs(target - shown) > .6; lit = on > lit ? Math.min(1, lit + dt / (passing ? TIME.wakeFast : invited ? TIME.wakeAgain : TIME.wake)) : Math.max(on, lit - dt / (passing ? TIME.shutFast : TIME.shut));
+    // The frame is drawn again only when a number changed in its fourth place: the last step must not be smaller than that.
+    if (lit > .9995) lit = 1; else if (lit < .0005) lit = on ? .0005 : 0;
     if (lit === 1 && !invited) { invited = true; entry.classList.add('invite'); }
     const seated = inFooter && footer > .94 ? 1 : 0; if (inFooter) seat = seated ? Math.min(1, seat + dt / TIME.lock) : Math.max(0, seat - dt / TIME.settle);
     const free = inFooter || shown < 1.7 || shown > 4.05; // a screen that is being read does not follow the pointer
@@ -257,11 +253,12 @@ export const stage: Scene = ({ mode, signal }) => {
   gsap.ticker.add(tick);
 
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', (e) => { aim.tiltX = e.clientX / innerWidth * 2 - 1; aim.tiltY = e.clientY / innerHeight * 2 - 1; }, { passive: true, signal });
-  /** Apart at once, long enough to read the four names, then on to the product. */
+  /** Apart at once, long enough to read the four names, then on to the product. The second time there is nothing left to read. */
   const openUp = () => {
     const from = scrollY, at = (s: number) => top + windowsFor(s, shape) * window_, rest = (at(SCENE.apart) - from) / (at(SCENE.product) - from);
     if (rest <= 0 || rest >= 1) { goTo(SCENE.product, 1.6); return; }
-    travelTo(() => at(SCENE.product), 4.1, undefined, (t) => (t < .31 ? rest * (1 - (1 - t / .31) ** 2.4) : t < .52 ? rest : lerp(rest, 1, gsap.parseEase(EASE.travel)((t - .52) / .48))));
+    const [seconds, there, on] = invited ? [1.9, .36, .42] : [3, .3, .56];
+    travelTo(() => at(SCENE.product), seconds, undefined, (t) => (t < there ? rest * (1 - (1 - t / there) ** 2.4) : t < on ? rest : lerp(rest, 1, gsap.parseEase(EASE.travel)((t - on) / (1 - on)))));
   };
   const grab = one('.grab', pin);
   let from: number | null = null, moved = 0;
@@ -279,7 +276,7 @@ export const stage: Scene = ({ mode, signal }) => {
     if (!(t instanceof HTMLElement) || !t.matches(':focus-visible')) return;
     const scene = t.closest('.hero') ? 0 : t.closest('.behind, .entry') ? (shown > 1.95 && shown < 4.1 ? null : SCENE.product) : Number(t.closest<HTMLElement>('[data-scene]')?.dataset['scene'] ?? NaN);
     if (scene === null || Number.isNaN(scene) || Math.abs(shown - scene) < .06) return;
-    stopTravel(); scrollTo(0, top + windowsFor(scene, shape) * window_);
+    stopTravel(); whereabouts.go(scene); // at once, machine and all: what has the focus must be seen
   }, { signal });
 
   start(); measureFoot(); entrance();
@@ -290,7 +287,7 @@ export const stage: Scene = ({ mode, signal }) => {
     if (inChapter()) kept = target;
     set.append(canvas); // it may be in the footer
     gsap.ticker.remove(tick); ScrollTrigger.removeEventListener('refresh', start); root.classList.remove('dim', 'gl');
-    under.style.cssText = ''; page.style.clipPath = ''; dusk.style.opacity = dawn.style.opacity = '';
+    under.style.cssText = ''; page.style.filter = ''; page.style.clipPath = ''; dusk.style.opacity = dawn.style.opacity = '';
     for (const node of [hero, entry, ...names, ...scenes.map((x) => x.node)]) { node.classList.remove('gone'); node.style.transform = ''; }
     aim.pull = 0; touch.pull = 0;
   }, { once: true });

@@ -6,8 +6,9 @@
   position: absolute; inset: 0; container: board / size; color: var(--i-ink); --ring: var(--i-blue); font-family: 'Inter Board', system-ui, sans-serif;
 }
 /* 1u is a hundredth of the plate's height. The rows stand where the plate is engraved with rows. */
-.page { position: absolute; inset: 0; --u: 1cqh; background: var(--i-bg); clip-path: polygon(13.6% 0, 86.4% 0, 100% 12.6%, 100% 87.4%, 86.4% 100%, 13.6% 100%, 0 87.4%, 0 12.6%); }
-.bd-top { position: absolute; left: 13%; right: 13%; top: 3.6cqh; display: flex; align-items: center; justify-content: space-between; }
+.page { position: absolute; inset: 0; --u: 1cqh; background: var(--i-bg); --cx: 20.54%; --cy: 18.85%; /* the cut corner: DISPLAY in mechanism.ts */ clip-path: polygon(var(--cx) 0, calc(100% - var(--cx)) 0, 100% var(--cy), 100% calc(100% - var(--cy)), calc(100% - var(--cx)) 100%, var(--cx) 100%, 0 calc(100% - var(--cy)), 0 var(--cy)); }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) { .page { --cx: 22.32%; --cy: 20.49%; } }
+.bd-top { position: absolute; left: 17.5%; right: 17.5%; top: 3.6cqh; display: flex; align-items: center; justify-content: space-between; }
 .board .bd-title { order: -1; font: 400 7.4cqh/1.15 var(--i-anton); letter-spacing: .02em; text-transform: uppercase; }
 .bd-title::after { content: ''; display: block; width: 9cqh; height: .7cqh; margin-top: .5cqh; background: linear-gradient(90deg, var(--i-blue) 50%, var(--i-red) 50%); }
 .bd-brand { font: 400 2.9cqh/1 var(--i-anton); letter-spacing: .03em; text-transform: uppercase; color: var(--i-muted); }
@@ -34,9 +35,10 @@
 @media (hover: hover) { .bd tbody tr:hover { background: color-mix(in srgb, var(--i-blue) 6%, var(--i-paper)); } }
 .bd-note { position: absolute; left: 4.5%; right: 4.5%; top: 71.6cqh; font-size: max(12px, 1.72cqh); line-height: 1.35; color: var(--i-muted); }
 
-.entry { position: absolute; left: 4.5%; right: 4.5%; top: 77cqh; display: grid; grid-template-columns: auto auto 1fr auto; gap: 1cqh 2.6cqh; align-items: end; padding: 0 5%; font-size: max(13px, 2cqh); }
-.entry-who { grid-column: 1 / 5; font-weight: 500; color: var(--i-muted); }
+.entry { position: absolute; left: 4.5%; right: 4.5%; top: 76cqh; display: grid; grid-template-columns: auto auto 1fr auto; gap: 1cqh 2.6cqh; align-items: end; padding: 0 9%; font-size: max(13px, 2cqh); }
+.entry-who { grid-column: 1 / 4; font-weight: 500; color: var(--i-muted); }
 .entry-who b { color: var(--i-ink); font-weight: 700; }
+.entry :is(.step, .save) { grid-row: 2; }
 .step { display: grid; grid-template-columns: auto 2.6em auto; align-items: center; background: var(--i-paper); box-shadow: inset 0 0 0 1px var(--i-edge); }
 .step-name { grid-column: 1 / 4; font-size: max(12px, 1.7cqh); font-weight: 600; color: var(--i-muted); background: var(--i-bg); padding-bottom: 3px; }
 .step button { width: max(44px, 6.4cqh); height: max(44px, 6.4cqh); border: 0; background: none; color: inherit; font: inherit; font-weight: 500; font-size: 1.5em; line-height: 1; cursor: pointer; touch-action: manipulation; transition: background var(--t-response); }
@@ -64,7 +66,7 @@
 .save:hover { transform: translateY(-2px); }
 .save:active { transform: translateY(1px); transition-duration: var(--t-press); }
 .save:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--i-ink), inset 0 0 0 5px var(--i-paper); }
-.reset { align-self: center; justify-self: end; height: 44px; padding: 0 4px; border: 0; background: none; color: var(--i-muted); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.reset { grid-area: 1 / 4; margin-block: -14px; align-self: center; justify-self: end; height: 44px; padding: 0 4px; border: 0; background: none; color: var(--i-muted); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .entry.gone :is(button) { pointer-events: none; }
 
 /* What the plates behind it say: the sum, and the rows it is made from. */
@@ -81,13 +83,18 @@
 .rows :is(th, td):not(:first-child) { text-align: right; }
 .rows .new td { color: var(--steel-80); }
 
+/* A small window on a desk: the form moves up between the cut corners. */
+@container board (max-width: 500px) {
+  .bd-note { display: none; }
+  .entry { top: 71cqh; padding: 0 5%; gap: 2px 8px; }
+  .step { grid-template-columns: auto 2em auto; }
+  .save { margin: 0; padding: 0 10px; }
+}
 /* A small plate: the columns a phone needs, and the form under the thumb. */
 @container board (max-width: 440px) {
   .bd tr { grid-template-columns: 9% 1fr 13% 13% 15%; }
   .bd-m { display: none; }
   .bd { font-size: 14px; }
-  .bd-note { top: 71cqh; padding: 0 8%; line-height: 1.25; }
-  .entry { top: 78.4cqh; gap: 4px 10px; }
   /* Too narrow for both: the new number goes under the old. */
   .bd-p[data-next] { max-width: 2.2em; font-size: 12px; line-height: 1.15; } .bd-p[data-next]::after { margin: 1px 0 0; font-size: 14px; }
 }
@@ -96,13 +103,13 @@
 .page:not(:has(.entry)) .bd-note { top: 82.8cqh; }
 /* The smallest: four columns, and the page's own name once. */
 @container board (max-width: 300px) {
-  .bd tr { grid-template-columns: 9% 1fr 21% 27%; }
+  .bd { top: 15.6cqh; } .bd tr { grid-template-columns: 9% 1fr 23% 30%; } .bd thead tr { height: 9.4cqh; }
   .bd :is(.bd-b, th:nth-child(5)), .bd-brand { display: none; }
-  .bd thead th { font-size: 12px; }
+  .bd thead th { font-size: 11px; }
   .bd-no { font-size: 13px; }
   .bd-pick .vh-small { position: absolute; clip-path: inset(50%); }
   .bd-note { display: none; }
-  .page:not(:has(.entry)) .bd tbody tr { height: 17cqh; }
+  .page:not(:has(.entry)) .bd tbody tr { height: 14.2cqh; }
 }
 .entry-host .entry { position: absolute; z-index: 3; left: 0; right: 0; top: auto; bottom: 0; padding: 12px var(--pad) max(14px, env(safe-area-inset-bottom)); grid-template-columns: 1fr 1fr auto; gap: 6px 10px; --ring: var(--copper); background: var(--stone-24); color: var(--ivory); --i-paper: #ffffff; --i-bg: transparent; --i-muted: var(--ash); --i-ink: var(--ivory); --i-red-ink: #b92f28; font-family: 'Inter Board', system-ui, sans-serif; font-size: 15px; opacity: var(--on, 1); transform: translateY(calc((1 - var(--on, 1)) * 102%)); }
 .entry-host .why { grid-column: 1 / 4; min-height: 2.7em; font: 400 var(--fs-small)/1.35 var(--text); color: var(--stone-92); }
@@ -129,3 +136,10 @@
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) { .panel .sum dt { position: relative; } .panel .sum small { position: absolute; left: 0; top: 100%; margin: 0; line-height: 1.3; white-space: nowrap; } .panel .sum .total small { left: auto; right: 0; } }
 @media (max-width: 429px) { .entry-host .entry-who:has(.entry-state:not(:empty)) span { display: none; } }
 .entry-host .entry-state { color: var(--copper-83); } .entry-host [data-state=Saved] .entry-state { color: var(--ivory); }
+
+/* The display comes on: the column heads, then each row lights itself on the dark glass, then the page round them. --power is set by src/motion/machine.ts. */
+.booting { --p: var(--power, 1); }
+.booting .page { background: color-mix(in srgb, var(--i-bg) calc(clamp(0, var(--p) * 2.4 - 1.2, 1) * 100%), var(--black)); }
+.booting .bd thead { opacity: clamp(0, var(--p) * 5 - .3, 1); }
+.booting .bd tbody tr { opacity: clamp(0, var(--p) * 6 - .9 - var(--n, 0) * .75, 1); } .booting .bd tbody tr:nth-child(2) { --n: 1; } .booting .bd tbody tr:nth-child(3) { --n: 2; } .booting .bd tbody tr:nth-child(4) { --n: 3; }
+.booting :is(.bd-top, .bd-note, .page > .entry) { opacity: clamp(0, var(--p) * 4 - 2.8, 1); }

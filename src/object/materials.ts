@@ -161,6 +161,10 @@ export async function materials(phone: boolean) {
     steel: work(new MeshPhysicalMaterial({ color: 0x52647f, metalness: 1, roughness: .5, roughnessMap: tBrushed, bumpMap: tBrushed, bumpScale: .12, anisotropy: phone ? .3 : .5 }), 'steel', { edge: .12, side: .28, cutEdge: 2.2 }),
     graphite: work(new MeshStandardMaterial({ color: 0x5a5957, metalness: .9, roughness: .95, roughnessMap: tBlasted, bumpMap: tBlasted, bumpScale: .5 }), 'graphite', { edge: .3, side: .5, cutEdge: 1.5 }),
     polished: work(new MeshPhysicalMaterial({ color: 0xcfcac0, metalness: 1, roughness: .42, roughnessMap: tSmudge }), 'polished', { edge: .1, side: .2 }),
+    // What the joints run on: darker than the rim, light enough to be seen holding it.
+    bed: work(new MeshStandardMaterial({ color: 0x8b867d, metalness: 1, roughness: .7, roughnessMap: tBrushed }), 'bed', { edge: .26, side: .4, cutEdge: 1.4 }),
+    // Round the display: dark satin, with an edge that catches the lamp.
+    bezel: work(new MeshStandardMaterial({ color: 0x3a3a3b, metalness: 1, roughness: .55, roughnessMap: tBlasted }), 'bezel', { edge: .24, side: .4, cutEdge: 2.4 }),
     // The lining behind each plate. It takes no light, so the gap between two plates is a line of shadow and not a glow.
     gasket: new MeshStandardMaterial({ color: 0x0b0b0b, metalness: 0, roughness: 1, envMapIntensity: 0 }),
   };
@@ -189,28 +193,20 @@ export async function cut(base: MeshStandardMaterial, plate: Plate, phone: boole
   return { material, light };
 }
 
-export interface Glass { material: MeshPhysicalMaterial; /** 1 asleep, 0 clear. */ sleep: { value: number }; /** How far the light has crossed, 0 to 1. */ wake: { value: number } }
+export interface Glass { material: MeshPhysicalMaterial; /** 1 asleep, 0 clear. */ sleep: { value: number }; /** How strongly it reflects: a screen that is being read does less. */ shine: { value: number }; /** The window of the studio in a pane that is off: without it a dark display seen from the front is a hole. */ sheen: { value: number } }
 /**
  * Glass over the page. The canvas is transparent and lies above the product's HTML; where this material is drawn it writes its reflections
  * and an alpha of `sleep`, so the real page shows through and is still hidden by whatever stands in front of it in the scene.
- * `wiped`: it only exists where the light has already passed, which is how enamel turns into screen.
  */
-export function glass(wiped: boolean): Glass {
-  const sleep = { value: 1 }, wake = { value: 0 };
-  const material = new MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: wiped ? .34 : .16, specularIntensity: wiped ? .35 : 1, envMapIntensity: wiped ? .5 : 1.6 });
+export function glass(): Glass {
+  const sleep = { value: 1 }, shine = { value: 1 }, sheen = { value: 0 };
+  const material = new MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: .16, specularIntensity: 1, envMapIntensity: 1.6 });
   material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { sleep, wake });
-    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 onFace;\nvoid main() { onFace = position.xy;');
-    s.fragmentShader = s.fragmentShader
-      .replace('void main() {', 'uniform float sleep, wake; varying vec2 onFace;\nvoid main() {')
-      .replace('#include <opaque_fragment>', wiped ? `
-        float ahead = wake * 4.5 - 2.1 - (onFace.x * .9 + onFace.y * -.42), passed = smoothstep(0., .1, ahead);
-        if (ahead <= 0.) discard;
-        vec3 edge = vec3(1., .5, .24) * 3.2 * exp(-ahead * 26.) + vec3(1., .82, .62) * .5 * exp(-ahead * 7.);
-        gl_FragColor = vec4(totalSpecular + edge * (1. - smoothstep(.9, 1., wake)), (1. - passed) * .9);` : `
-        gl_FragColor = vec4(totalSpecular, sleep);`);
+    Object.assign(s.uniforms, { sleep, shine, sheen });
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float sleep, shine, sheen;\nvoid main() {').replace('#include <opaque_fragment>', `
+      float across = vViewPosition.x * .8 + vViewPosition.y * .45, pane = smoothstep(-.55, .1, across) * (1. - smoothstep(.55, .62, across)) + .5 * smoothstep(.74, .8, across) * (1. - smoothstep(.95, 1.02, across));
+      gl_FragColor = vec4(totalSpecular * shine + vec3(.0062, .0066, .0074) * sleep + vec3(.03, .033, .038) * pane * sheen, sleep);`);
   };
-  // three.js tells programs apart by the text of the function above, which is the same for both kinds.
-  material.customProgramCacheKey = () => (wiped ? 'awake' : 'asleep');
-  return { material, sleep, wake };
+  material.customProgramCacheKey = () => 'asleep';
+  return { material, sleep, shine, sheen };
 }

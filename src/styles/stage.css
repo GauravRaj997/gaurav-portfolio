@@ -11,11 +11,11 @@
 .gl .still.letter { visibility: hidden; transition: visibility 0s var(--t-response); }
 
 /* Where the object stands in each scene. The script reads these boxes and works out the camera. */
-.pin { --lx: 74vw; --ly: 52svh; --lh: min(80svh, 48vw); --sw: min(42vw, 79svh * .918); --sh: calc(var(--sw) / .918); }
+.pin { --lx: 74vw; --ly: 52svh; --lh: min(80svh, 48vw); --sw: min(37vw, 65svh * .918); --sh: calc(var(--sw) / .918); }
 .slot { position: absolute; visibility: hidden; width: 1px; transform: translate(-50%, -50%); }
 .slot-letter { left: var(--lx); top: var(--ly); height: var(--lh); }
 .slot-apart { left: 57vw; top: 57svh; height: min(54svh, 35vw); }
-.slot-screen { left: calc(var(--edge) + var(--sw) / 2 + 1vw); top: 51svh; height: var(--sh); width: var(--sw); }
+.slot-screen { left: calc(var(--edge) + var(--sw) * .625); top: calc(52.5svh - var(--sh) * .055); height: var(--sh); width: var(--sw); }
 .slot-together { left: 70vw; top: 53svh; height: min(52svh, 42vw); }
 
 /* ----- the letter ----- */
@@ -57,7 +57,7 @@
 .behind { position: absolute; left: 0; top: 0; z-index: 0; transform-origin: 0 0; width: var(--sw); height: var(--sh); }
 .js:not(.flat, .gl) .behind { visibility: hidden; }
 .panel { position: absolute; z-index: 2; left: 67vw; right: var(--edge); top: 51svh; max-width: 440px; transform: translateY(-50%); color: var(--ivory); --ring: var(--copper); opacity: var(--on); clip-path: inset(-20px calc((1 - var(--on)) * 100%) -20px -20px); }
-.p-product { left: calc(var(--edge) + var(--sw) + 7vw); max-width: 560px; }
+.p-product { left: calc(var(--edge) + var(--sw) * 1.31 + 3.4vw); max-width: 560px; }
 .panel h2 { font-size: var(--fs-invite-line); }
 .panel h3 { font-size: var(--fs-sub); margin-bottom: 18px; }
 .panel .lead { font-size: var(--fs-lead); line-height: 1.42; margin: 20px 0 14px; }
@@ -95,7 +95,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 /* Upright: phones and tablets. The same scenes in one column; the plates rise from a letter that lies on its back. */
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .stage { height: 474vh; height: 474svh; }
-  .pin { min-height: 0; --edge: 20px; --lx: 53vw; --lh: min(46svh, 90vw, 100svh - 76px - var(--fs-masthead) * 1.74 - 16px - 200px - 3.4svh); --ly: calc(76px + var(--fs-masthead) * 1.74 + 14px + var(--lh) / 2); --sh: min(98vw, max(36svh, (100svh - 372px) / 1.19)); --sw: calc(var(--sh) * .918); }
+  .pin { min-height: 0; --edge: 20px; --tp: clamp(58px, 8svh, 72px); --lx: 53vw; --lh: min(46svh, 90vw, 100svh - 76px - var(--fs-masthead) * 1.74 - 16px - 200px - 3.4svh); --ly: calc(76px + var(--fs-masthead) * 1.74 + 14px + var(--lh) / 2); --sh: min(81vw, max(31svh, (100svh - 372px) / 1.4)); --sw: calc(var(--sh) * .918); }
   .hero h1 { top: 76px; line-height: .87; }
   .who { right: var(--edge); width: auto; bottom: max(3.4svh, env(safe-area-inset-bottom)); }
   .role { font-size: var(--fs-role-tall); }
@@ -103,14 +103,14 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .who .btn .face { padding: 14px 18px 15px; font-size: var(--fs-body); }
   .hint { display: none; }
   .slot-apart { left: 67vw; top: 60svh; height: min(58svh, 90vw); }
-  .slot-screen { left: 50vw; top: calc(58px + var(--sh) / 2); }
+  .slot-screen { left: 50vw; top: calc(var(--tp) + var(--sh) * .6); }
   .slot-together { --th: min(36svh, 72vw, 100svh - 96px - 5svh - var(--fs-section-tall) * 1.9 - 262px); left: 50vw; top: calc(96svh - var(--th) / 2); height: var(--th); }
   .layers h2 { top: 70px; font-size: var(--fs-section-tall); max-width: none; }
   .layers li > * { transform: none; text-align: left; }
   .layers li h3 { bottom: 0; font-size: var(--fs-key); }
   .layers li p { top: 6px; bottom: auto; height: auto; }
   .layers li::before { display: none; }
-  .panel, .p-product { left: var(--edge); right: var(--edge); top: calc(58px + var(--sh) + 24px); transform: none; max-width: none; }
+  .panel, .p-product { left: var(--edge); right: var(--edge); top: calc(var(--tp) + var(--sh) * 1.3 + 12px); transform: none; max-width: none; }
   .panel h2 { font-size: var(--fs-plate-tall); }
   .panel h3 { font-size: var(--fs-role-tall); margin-bottom: 4px; }
   .panel .lead { font-size: var(--fs-note); margin: 8px 0 12px; }
@@ -120,7 +120,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .p-product .lead { line-height: 1.36; margin: 6px 0 9px !important; }
   .p-product .btn .face { padding: 12px 14px 13px; font-size: var(--fs-small); white-space: nowrap; }
   /* Under the plate that has come out, and above the form. The sum is read across, the rows close together. */
-  .p-logic, .p-data { top: calc(58px + var(--sh) * 1.19 + 12px); }
+  .p-logic, .p-data { top: calc(var(--tp) + var(--sh) * 1.4 + 8px); }
   .panel .sum { grid-template-columns: repeat(3, auto) 1fr; gap: 0 5vw; font-size: var(--fs-key); }
   .panel .sum div { flex-direction: column-reverse; justify-content: flex-end; gap: 1px; padding: 6px 0 0; }
   .panel .sum dt { font: 400 var(--fs-small)/1.3 var(--text); color: var(--stone-86); }
@@ -141,18 +141,18 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 
 @media (max-width: 599px) and (max-height: 859px) and (max-aspect-ratio: 1/1) { .p-data .built { display: none; } }
 @media (max-width: 379px) { .p-product .acts .btn .face { padding-inline: clamp(5px, 3.4vw - 5px, 10px); font-size: var(--fs-small); } .p-product .acts { gap: 6px !important; } }
-@media (max-width: 349px) and (max-height: 659px) { .js:not(.flat) .pin { --sh: 36svh; } .js:not(.flat) .p-logic { top: calc(58px + var(--sh) * 1.19 - 8px); } .js:not(.flat) .panel .sum { gap: 0 3vw; } .js:not(.flat) .panel .sum dt { white-space: nowrap; } }
+@media (max-width: 349px) and (max-height: 659px) { .js:not(.flat) .pin { --sh: 31svh; } .js:not(.flat) .p-logic { top: calc(var(--tp) + var(--sh) * 1.4 - 4px); } .js:not(.flat) .panel .sum { gap: 0 3vw; } .js:not(.flat) .panel .sum dt { white-space: nowrap; } }
 @media (max-width: 349px) { .index b { white-space: nowrap; } .index span { display: none; } }
 @media (max-width: 339px) { .p-product .acts { margin-inline: -6px; } }
 /* The smallest phones, and an iPhone SE with its bars showing. What the board shows and its answer come first. */
 @media (max-width: 599px) and (max-height: 659px) and (max-aspect-ratio: 1/1) {
   .js:not(.flat) :is(.layers li p, .p-product .lead) { display: none; }
-  .js:not(.flat) .pin { --sh: min(98vw, 39svh, 100svh - 347px); }
+  .js:not(.flat) .pin { --sh: min(81vw, 33svh, 100svh - 372px); }
   .js:not(.flat) .panel .sum small { display: none; } /* the board shows both numbers */
   .js:not(.flat) .slot-apart { top: 63svh; height: min(52svh, 84vw); }
   .js:not(.flat) .p-product h2 { margin-bottom: 9px; }
   .js:not(.flat) .p-logic h3 { position: absolute; clip-path: inset(50%); }
-  .js:not(.flat) .p-data { top: calc(58px + var(--sh) * 1.19 + 6px); }
+  .js:not(.flat) .p-data { top: calc(var(--tp) + var(--sh) * 1.4 + 2px); }
   .js:not(.flat) .p-data :is(h3, thead) { position: absolute; clip-path: inset(50%); }
   .js:not(.flat) .p-data tbody { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
   .js:not(.flat) .p-data tbody tr { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
@@ -160,7 +160,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 
 @media (min-width: 600px) and (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .slot-apart { left: 64vw; top: 60svh; height: min(55svh, 86vw); }
-  .pin { --edge: var(--pad); --sh: min(80vw, 53svh); --sw: calc(var(--sh) * .918); --ly: calc(84px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); }
+  .pin { --edge: var(--pad); --sh: min(66vw, 45svh); --sw: calc(var(--sh) * .918); --ly: calc(84px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); }
   .hero h1 { top: 84px; }
   .layers li h3 { font-size: var(--fs-role-tall); }
   .layers li::before { display: block; left: calc(100% + 118px); bottom: 9px; width: 9vw; height: 1px; transform: scaleX(var(--on)); transform-origin: 0 50%; }

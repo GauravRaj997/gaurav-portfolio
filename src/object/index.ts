@@ -1,16 +1,18 @@
-// The monogram: a square-shouldered G (its tongue is cut on the diagonal, the leg of an R), machined from four plates and four bolts, with
-// one piece of dark glass where the letter was cut out. Behind that glass is a real page: see glass() in materials.ts.
+// The monogram: a square-shouldered G (its tongue is cut on the diagonal, the leg of an R), machined from four plates and held by captive screws,
+// with a pane of dark glass under the first. Behind that glass is a real page: see glass() in materials.ts.
 import {
   AdditiveBlending, type BufferGeometry, Color, CylinderGeometry, DirectionalLight, Group, type Material, Mesh, MeshBasicMaterial,
-  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShadowMaterial, ShapeGeometry, SphereGeometry, SpotLight, Sprite, SpriteMaterial, Vector3, WebGLRenderer,
+  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Scene, ShadowMaterial, SphereGeometry, SpotLight, Sprite, SpriteMaterial, Vector3, WebGLRenderer,
 } from 'three';
 import { at, PLATES, PORT, type Point } from './engrave';
-import { BLOCK, BOLTS, circle, CORE, G, hole, inset, pathOf, shapeOf, slab } from './geometry';
+import { front } from './front';
+import { BOLTS, circle, G, hole, inset, pathOf, shapeOf, slab } from './geometry';
 import { breathe, cut, glass, type Look, LOOKS, materials, painted, soften, studio, warm } from './materials';
-import { CLOSED, HIDDEN, type ObjectState, type Part, PARTS } from './state';
+import { type Body, frameAt, PINS } from './mechanism';
+import { CLOSED, type ObjectState, type Part, PARTS } from './state';
 export { CLOSED };
 
-const THREAD = .55, FLOOR = -1.385, DISTANCE = 11.5;
+const FLOOR = -1.385, DISTANCE = 11.5;
 
 export interface MachinedObject {
   readonly state: ObjectState;
@@ -18,6 +20,8 @@ export interface MachinedObject {
   render(): void;
   /** Screen position of a point on a part, in canvas pixels. */
   project(part: Part, x: number, y: number, z?: number): Point;
+  /** Depth of the glass's front in its own part: the page lies there. */ plane(): number;
+  /** For the viewer. */ readonly inspect: { scene: Scene; renderer: WebGLRenderer; bodies: Record<Body, Group>; };
   /** Shaders and pictures reach the graphics card in small steps, so the page keeps scrolling meanwhile. */
   ready(): Promise<unknown>;
   /** For tests and the performance notes. */
@@ -47,7 +51,7 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
   const camera = new PerspectiveCamera(22, 1, .1, 90), root = new Group();
   scene.add(root);
 
-  const seg = phone ? 2 : 4, { grains, enamel, copper, steel, graphite, polished, gasket } = await materials(phone);
+  const seg = phone ? 2 : 4, shape = phone ? 'tall' : 'wide', { grains, enamel, copper, steel, graphite, polished, bed, bezel, gasket } = await materials(phone);
   /** Depths are given from the front of the part backwards, so a part's own zero is the face you see. */
   const add = (parent: Group, geometry: BufferGeometry, material: Material | Material[], front: number, thick: number, x = 0, y = 0) => {
     const m = new Mesh(geometry, material); m.position.set(x, y, front - thick); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
@@ -67,21 +71,17 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
   const cuts = [faceCut, logicCut, dataCut, baseCut] as const;
   await breathe();
 
-  // Interface: enamel, counterbored for the bolt heads, framed by one milled line. It can turn into a screen.
-  const face = new Group();
-  add(face, slab(shapeOf(G, [pathOf(inset(G, .088))]), .17, .02, seg + 1), enamel, 0, .17);
-  add(face, slab(shapeOf(inset(G, .092), drill(.105)), .1, .008, seg), [cuts[0].material, enamel], -.004, .1);
-  add(face, slab(shapeOf(inset(G, .045), drill(.06)), .06, .008, 1), enamel, -.11, .06);
-  lining(face, -.17);
-  const awake = glass(true), pane = new Mesh(new ShapeGeometry(shapeOf(inset(BLOCK, .084))), awake.material);
-  pane.position.z = .005; pane.renderOrder = 3; face.add(pane);
+  // Interface: nine bodies that make the letter and then the frame of the product. See front.ts.
+  const face = new Group(), asleep = glass(), machine = front({ polished, enamel, copper, graphite, bed, bezel, gasket }, cuts[0], asleep, seg, shape);
+  face.add(machine.plate);
 
   await breathe();
 
   // Logic: a thick copper block with one deep groove round its side.
-  const logic = new Group();
-  add(logic, slab(shapeOf(G, drill(.06)), .17, .016, seg), [cuts[1].material, copper], 0, .17);
-  add(logic, slab(shapeOf(inset(G, .05), drill(.06)), .06, .004, 1), copper, -.15, .06);
+  const logic = new Group(), [gx, gy] = PINS[2] ?? [0, 0]; // one of the display's guide posts passes through the copper
+  const guided = () => [...drill(.06), hole(gx, gy, .03, 16)];
+  add(logic, slab(shapeOf(G, guided()), .17, .016, seg), [cuts[1].material, copper], 0, .17);
+  add(logic, slab(shapeOf(inset(G, .05), guided()), .06, .004, 1), copper, -.15, .06);
   add(logic, slab(shapeOf(G, drill(.06)), .09, .014, seg), copper, -.2, .09);
   lining(logic, -.29);
 
@@ -100,22 +100,11 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
   add(base, slab(shapeOf(inset(G, -.03), [pathOf(inset(G, .07))]), .27, .016, seg), graphite, 0, .27);
   for (const [x, y] of BOLTS) add(base, slab(shapeOf(circle(x, y, .15, 24), [hole(x, y, .05)]), .26, .012, 1), graphite, 0, .26);
 
-  // The glass in the letter: a pane in a thin polished frame. At its open side it carries the piece of rim the letter does not have.
-  const heart = new Group(), asleep = glass(false), piece = inset(CORE, .012);
-  add(heart, slab(shapeOf(piece, [pathOf(inset(CORE, .034))]), .1, .008, 2), polished, 0, .1);
-  add(heart, slab(shapeOf(inset(CORE, .03)), .06, .002, 1), gasket, -.02, .06);
-  const eye = new Mesh(new ShapeGeometry(shapeOf(inset(CORE, .03))), asleep.material);
-  eye.position.z = -.006; eye.renderOrder = 2; heart.add(eye);
-  add(heart, slab(shapeOf([[1.112, .203], [1.2, .203], [1.2, .617], [1.112, .617]]), .12, .01, 2), enamel, .001, .12);
+  // Four posts on the base centre the plates above it.
+  const post = new CylinderGeometry(.038, .038, .52, 20).rotateX(Math.PI / 2);
+  for (const [x, y] of BOLTS) { const m = new Mesh(post, polished); m.position.set(x, y, .24); m.castShadow = true; base.add(m); }
 
-  // Socket-head bolts, seated flush in the face.
-  const bolts = new Group(), head = slab(shapeOf(circle(0, 0, .09, 32), [hole(0, 0, .045, 6)]), .09, .014, 3), shank = new CylinderGeometry(.038, .038, .86, 16).rotateX(Math.PI / 2);
-  const screws = BOLTS.map(([x, y]) => {
-    const one = new Group(), s = new Mesh(shank, polished); one.position.set(x, y, 0); s.position.z = -.5; s.castShadow = true; one.add(s); bolts.add(one);
-    add(one, head, polished, -.012, .09); return one;
-  });
-
-  const groups: Record<Part, Group> = { face, logic, data, base, glass: heart, bolts };
+  const groups: Record<Part, Group> = { face, logic, data, base };
   root.add(...Object.values(groups));
 
   // The studio's floor is the page's own ground; the object only brings its shadow.
@@ -166,9 +155,9 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
   bead.add(new Mesh(new SphereGeometry(.026, 12, 8), new MeshBasicMaterial({ color: new Color(6, 3.4, 1.8) })), halo);
   root.add(bead, lamp); // the lamp is always there, dark or lit: a light more or less means every program of every metal again
 
-  const state: ObjectState = { az: -.42, el: .1, span: 4.2, x: .5, y: .5, focus: [0, 0], last: 0, parts: { ...CLOSED }, pivot: .5, lay: 0, light: 0, gain: 1, key: 1, paint: 1, bench: 1, sleep: .92, wake: 0, trip: -1, rest: 0 };
+  const state: ObjectState = { az: -.42, el: .1, span: 4.2, x: .5, y: .5, focus: [0, 0], screws: 0, last: 0, parts: { ...CLOSED }, pivot: .5, lay: 0, light: 0, gain: 1, key: 1, paint: 1, bench: 1, sleep: .92, wake: 0, trip: -1, rest: 0, pulse: 0 };
   const v = new Vector3(), a = new Vector3(), b = new Vector3();
-  let width = 1, height = 1;
+  let width = 1, height = 1, sight = 0;
 
   function light() {
     const s = state, i = Math.min(TRIP.length - 1, Math.floor(s.trip)), t = s.trip - i, leg = TRIP[i];
@@ -191,13 +180,14 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
   function apply() {
     const s = state;
     for (const part of PARTS) { const [x, y, z, rx, ry, rz] = s.parts[part], g = groups[part]; g.position.set(x, y, z + s.pivot); g.rotation.set(rx, ry, rz); }
-    // They are screws: they turn while the thread holds them, and slide once it is clear.
-    const out = Math.min(THREAD, Math.max(0, s.parts.bolts[2])); screws.forEach((one, i) => { one.rotation.z = out * 15 + (i === 2 ? s.last * 7 : 0); one.position.z = i === 2 ? Math.max(0, s.last) * .2 : 0; });
-    groups.bolts.visible = s.parts.bolts[1] < HIDDEN;
     root.rotation.x = -Math.PI / 2 * s.lay;
     root.updateMatrixWorld();
     light();
-    asleep.sleep.value = s.sleep; awake.wake.value = s.wake; pane.visible = s.wake > 0;
+    const m = s.wake, f = frameAt(m, shape); sight = f.display;
+    machine.set({ ...f, charge: f.charge + s.pulse, run: f.run || (s.pulse > 0 ? 1 : 0) }, (i) => (m > 0 ? f.screws[i] ?? 0 : (i === 2 ? Math.max(s.screws, s.last) : s.screws)));
+    asleep.sleep.value = m > .5 ? f.dark : s.sleep + (1 - s.sleep) * f.dark;
+    asleep.shine.value = (1 - .8 * f.power) * (1 - .62 * f.dark); asleep.sheen.value = f.dark;
+    if (f.seam > 0 && s.trip < 0) { lamp.position.set(.2, 0, s.pivot + f.display - .3); lamp.intensity = f.seam * (phone ? 2.2 : 3.2); }
     for (const { m, material, part } of touch) { const [x, y, z] = s.parts[part]; m.position.set(x, FLOOR + .004, z + s.pivot - .1); material.opacity = .85 * s.bench * (1 - Math.min(1, Math.abs(y) * 2.5)); m.visible = material.opacity > .01; }
     PLATE_PART.forEach((part, i) => { plates.value[i] = s.parts[part][2] + s.pivot - .1; });
     floor.opacity = .36 * s.bench; bench.visible = s.bench > .01;
@@ -223,14 +213,14 @@ export async function mount(canvas: HTMLCanvasElement, { phone = false, look = L
     state,
     resize(w, h, dpr) { width = w; height = h; camera.aspect = w / h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); },
     render() { apply(); renderer.render(scene, camera); },
+    plane: () => sight, inspect: { scene, renderer, bodies: machine.bodies },
     project(part, x, y, z = 0) { v.set(x, y, z).applyMatrix4(groups[part].matrixWorld).project(camera); return [(v.x + 1) / 2 * width, (1 - v.y) / 2 * height]; },
     async ready() {
-      pane.visible = true;
       apply();
       const pictures = new Set(cuts.flatMap(({ material: m, light: l }) => [m.map, m.normalMap, m.roughnessMap, m.bumpMap, m.aoMap, l.route.value]));
       for (const t of pictures) if (t) { await breathe(); renderer.initTexture(t); }
       // Also what is hidden now, or its program is built in the middle of the first save.
-      apply(); pane.visible = bead.visible = bench.visible = groups.bolts.visible = true; await warm(renderer, scene, camera); apply(); await breathe();
+      apply(); bead.visible = bench.visible = true; await warm(renderer, scene, camera); apply(); await breathe();
     },
     cost: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, programs: renderer.info.programs?.length ?? 0 }),
   };

@@ -11,11 +11,14 @@ const { PUBLIC_SITE_URL, VERCEL_PROJECT_PRODUCTION_URL, VERCEL } = process.env;
 const site = PUBLIC_SITE_URL || (VERCEL_PROJECT_PRODUCTION_URL && `https://${VERCEL_PROJECT_PRODUCTION_URL}`) || (VERCEL ? '' : 'http://localhost:4351');
 if (!site) throw new Error('The site has no public address. Set PUBLIC_SITE_URL in the Vercel project, for example https://example.com, or turn on "Automatically expose System Environment Variables".');
 
+/** The object under a time control, for review on this machine: VIEWER=1. A release build has no such page and none of its code. */
+const viewer = { name: 'viewer', hooks: { 'astro:config:setup': ({ injectRoute }) => { if (process.env.VIEWER) injectRoute({ pattern: '/viewer', entrypoint: './scripts/viewer/viewer.astro' }); } } };
+
 export default defineConfig({
   site,
   // Pages are static. Only src/pages/api/contact.ts runs on demand. LOCAL_SERVER builds something that can be run and tested here.
   adapter: process.env.LOCAL_SERVER ? node({ mode: 'standalone' }) : vercel(),
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/viewer') }), viewer],
   // Written into every page as a <meta> tag, with a hash for each script and style Astro finds. frame-ancestors only works as a
   // response header, so it is in vercel.json. No 'unsafe-inline' anywhere: style="" attributes in the HTML are ignored too.
   security: {

@@ -30,9 +30,10 @@ export const ease = (s: number, a: number, b: number): number => { const t = cla
 const mix = (a: Place, b: Place, t: number): Place => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t), lerp(a[4], b[4], t), lerp(a[5], b[5], t)];
 const shift = (p: Place, x: number, y: number, z: number, ry = 0, rx = 0): Place => [p[0] + x, p[1] + y, p[2] + z, p[3] + rx, p[4] + ry, p[5]];
 
-const ORDER = ['bolts', 'face', 'glass', 'logic', 'data', 'base'] as const satisfies readonly Part[];
-/** Apart: equal steps between the four plates, the glass half-way behind the first, the bolts drawn right out. */
-const APART: Record<Part, number> = { bolts: 3.55, face: 2.2, glass: 1.45, logic: .72, data: -.72, base: -2.16 };
+/** Which leaves when: the screws first, then plate by plate. */
+const ORDER = [['face', 1], ['logic', 3], ['data', 4], ['base', 5]] as const satisfies readonly (readonly [Part, number])[];
+/** Apart: equal steps between the four plates. The display stays under the first, and so do the screws. */
+const APART: Record<Part, number> = { face: 2.2, logic: .72, data: -.72, base: -2.16 };
 /** Behind the screen the other three wait like sheets in a file, each showing its edge. */
 const FILED: Record<'logic' | 'data' | 'base', Place> = { logic: [.075, -.03, -.62, 0, 0, 0], data: [.15, -.06, -1.05, 0, 0, 0], base: [.225, -.09, -1.5, 0, 0, 0] };
 const OUT: Record<'wide' | 'tall', Place> = { wide: [.86, -.02, -.5, 0, -.3, 0], tall: [.08, -.46, -.5, .3, 0, 0] };
@@ -41,10 +42,8 @@ const CAMERA = {
 } as const;
 /** Height of the letter and of the screen in object units: how a box on the page becomes a distance. */
 const LETTER = 2.62, SCREEN_H = 2.44;
-/** Where the bolts are put away: above the picture. The object does not draw them from HIDDEN on. */
-const AWAY = 5.4;
 
-export type Pose = Omit<ObjectState, 'trip' | 'rest' | 'key' | 'paint'>;
+export type Pose = Omit<ObjectState, 'trip' | 'rest' | 'pulse' | 'key' | 'paint'>;
 
 export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 'tall'): Pose {
   const tall = shape === 'tall', apart = CAMERA.apart[shape];
@@ -52,21 +51,17 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
   const gone = (i: number) => ease(s + touch.pull * .62, .06 + i * .055, .72 + i * .055) , back = (i: number) => ease(s, 4.12 + (5 - i) * .06, 4.66 + (5 - i) * .06);
   const turn = ease(s, 1.02, 1.62), home = ease(s, 4.08, 4.92), onStage = turn * (1 - home);
   const parts = { ...CLOSED };
-  ORDER.forEach((part, i) => {
-    // Upright there is a heading above the bolts, so they are not drawn as far.
-    const far = tall && part === 'bolts' ? 2.72 : APART[part], closed = shift(CLOSED[part], 0, 0, touch.loose * APART[part] * .06), spread = shift(closed, 0, 0, far - CLOSED[part][2]);
+  for (const [part, i] of ORDER) {
+    const closed = shift(CLOSED[part], 0, 0, touch.loose * APART[part] * .06), spread = shift(closed, 0, 0, APART[part] - CLOSED[part][2]);
     let p = mix(closed, spread, gone(i));
-    if (part === 'face' || part === 'glass') p = mix(p, CLOSED.face, turn);
-    // Drawn out, then lifted away; never towards the camera. Laid on its back, the letter's own axis already points up.
-    else if (part === 'bolts') p = mix(p, tall ? [0, AWAY, 7, 0, 0, 0] : shift(p, 0, AWAY, 0), ease(s, 1, tall ? 1.34 : 1.4));
+    if (part === 'face') p = mix(p, CLOSED.face, turn);
     else {
       const out = part === 'logic' ? ease(s, 2.08, 2.96) * (1 - ease(s, 3.06, 3.8)) : part === 'data' ? ease(s, 3.1, 3.94) * (1 - ease(s, 4.02, 4.4)) : 0;
       p = mix(p, mix(FILED[part], OUT[shape], out), turn);
     }
-    // Coming home: everything returns along the axis it left by. The glass sinks back into the letter.
-    // The bolts are lowered in front of their holes, then go in.
-    parts[part] = s <= 4 ? p : part === 'bolts' ? mix(shift(closed, 0, AWAY * (1 - ease(s, 4.3, 4.66)), 1.5), closed, ease(s, 4.62, 4.96)) : mix(p, closed, back(i));
-  });
+    // Coming home: everything returns along the axis it left by.
+    parts[part] = s <= 4 ? p : mix(p, closed, back(i));
+  }
 
   const wideOpen = ease(s, .02, .98), from = CAMERA.letter, to = CAMERA.together;
   const az = lerp(lerp(lerp(from.az, apart.az, wideOpen), 0, turn), to.az, home), el = lerp(lerp(lerp(from.el, apart.el, wideOpen), 0, turn), to.el, home);
@@ -78,7 +73,7 @@ export function poseAt(s: number, slots: Slots, touch: Touch, shape: 'wide' | 't
     parts,
     az: az + touch.tiltX * .13 * free - .2 * touch.pull * (1 - wideOpen), el: el + touch.tiltY * .05 * free,
     span: lerp(lerp(lerp(span(slots.letter, LETTER), span(slots.apart, apart.units), wideOpen), span(slots.screen, SCREEN_H), turn), span(slots.together, LETTER), home) * (1 + .22 * touch.pull * (1 - wideOpen)),
-    x: at('x'), y: at('y'), focus: [0, 0], last: 0, gain: 1 + .95 * lampUp(s) * (1 - .75 * home) * (tall && s < 2 ? lay * lay : 1) - 2 * lay * (1 - lay), pivot: .5 * (1 - onStage),
+    x: at('x'), y: at('y'), focus: [0, 0], screws: Math.min(1, ease(s + touch.pull * .62, .02, .3) + touch.loose * .5) * (1 - ease(s, 4.66, 4.98)), last: 0, gain: 1 + .95 * lampUp(s) * (1 - .75 * home) * (tall && s < 2 ? lay * lay : 1) - 2 * lay * (1 - lay), pivot: .5 * (1 - onStage),
     lay,
     light: lerp(lerp(lerp(.35 - touch.glance, -.8, wideOpen), .1 + .55 * (s - 3) * onStage, turn), .15, home) + touch.tiltX * .1 * free,
     bench: tall ? Math.max(1 - ease(s, .05, .3), ease(s, 4.6, 5)) : Math.max(1 - ease(s, 1.08, 1.6), ease(s, 4.55, 5)),
@@ -112,12 +107,12 @@ export const awake = (s: number): boolean => s > 1.66 && s < 4.05;
  */
 export function closingPose(progress: number, box: Box, touch: Touch, shape: 'wide' | 'tall', seat = 1): Pose {
   const parts = { ...CLOSED }, near = ease(progress, .08, .98), tall = shape === 'tall';
-  ORDER.forEach((part, i) => { const late = ease(progress, .02 + (5 - i) * .06, .6 + (5 - i) * .062); parts[part] = shift(CLOSED[part], 0, 0, (APART[part] - CLOSED[part][2]) * .62 * (1 - late)); });
+  for (const [part, i] of ORDER) { const late = ease(progress, .02 + (5 - i) * .06, .6 + (5 - i) * .062); parts[part] = shift(CLOSED[part], 0, 0, (APART[part] - CLOSED[part][2]) * .62 * (1 - late)); }
   /** It is turned home, goes a hair too far, and settles. */
   const turned = seat < .8 ? 1 - ease(seat, 0, .8) : -.035 * Math.sin((seat - .8) / .2 * Math.PI);
   return {
     parts, az: lerp(tall ? .95 : 1.15, tall ? .34 : .5, near) + touch.tiltX * .1, el: lerp(.34, .07, near) + touch.tiltY * .04,
-    span: LETTER / box.h * lerp(tall ? 1.5 : 1.9, 1, near), x: box.x, y: box.y, focus: tall ? [lerp(0, .1, near), lerp(0, -.5, near)] : [0, 0], last: progress > .9 || seat < 1 ? turned : 0, pivot: .5,
+    span: LETTER / box.h * lerp(tall ? 1.5 : 1.9, 1, near), x: box.x, y: box.y, focus: tall ? [lerp(0, .1, near), lerp(0, -.5, near)] : [0, 0], screws: 1 - ease(progress, .72, .9), last: progress > .9 || seat < 1 ? turned : 0, pivot: .5,
     // The room is dark. One lamp crosses the edges as the bolt comes home.
     lay: 0, light: lerp(-.75, .55, seat) + touch.tiltX * .12, gain: lerp(.62, .86, seat), bench: .6 * ease(progress, .4, 1), sleep: .9, wake: 0,
   };

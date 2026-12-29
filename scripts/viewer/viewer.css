@@ -1,0 +1,24 @@
+/* The viewer's own controls. The stage uses the site's board.css. */
+body { background: var(--carbon); }
+.v-head { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline; justify-content: space-between; padding: 18px var(--pad); }
+.v-head h1 { font-size: 1.75rem; } .v-head nav { display: flex; flex-wrap: wrap; gap: 0 24px; } .v-head a { min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 5px; }
+.v-stage { display: grid; justify-items: center; }
+.v-room { position: relative; overflow: clip; background: radial-gradient(60% 70% at 34% 45%, var(--stone-29), var(--studio-3)); isolation: isolate; }
+.v-stage[data-shape=wide] .v-room { width: min(100vw, 125svh); aspect-ratio: 16 / 10; }
+.v-stage[data-shape=tall] .v-room { width: 390px; height: 844px; max-width: 100vw; }
+.v-room canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.v-room .behind { position: absolute; left: 0; top: 0; z-index: 0; transform-origin: 0 0; }
+.v-side { position: absolute; z-index: 2; left: 66%; right: 5%; top: 50%; transform: translateY(-50%); display: grid; gap: 28px; transition: opacity var(--t-move); opacity: 0; }
+.v-side.on { opacity: 1; }
+.v-side h2 { font-size: 1.6rem; margin-bottom: 8px; } .v-side .sum { font-size: 1.2rem; } .v-side .why { margin-top: 10px; color: var(--stone-86); }
+.v-stage[data-shape=tall] .v-side { left: 20px; right: 20px; top: 440px; transform: none; } .v-stage[data-shape=tall] .p-data { display: none; }
+.v-stage[data-shape=tall] .v-side .sum { font-size: 1rem; } .v-stage[data-shape=tall] .v-side .sum div { padding: 4px 0; } .v-stage[data-shape=tall] .v-side h2 { display: none; }
+.v-room .entry-host .entry { transition: opacity var(--t-move); } .v-room:not(.usable) .entry-host .entry { opacity: 0; pointer-events: none; }
+.v-names { position: absolute; inset: 0; z-index: 4; pointer-events: none; } .v-names span { position: absolute; transform: translate(-50%, -50%); padding: 2px 7px; background: var(--carbon); color: var(--ivory); font-size: .8125rem; white-space: nowrap; }
+.v-panel { padding: 18px var(--pad); display: grid; gap: 16px; background: var(--graphite); position: relative; z-index: 2; }
+.v-line { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; } .v-phase { font: 500 1.3rem/1.2 var(--display); min-width: 9em; } .v-at, .v-fps { font-variant-numeric: tabular-nums; color: var(--stone-86); }
+.v-panel button { min-height: 44px; padding: 0 16px; border: 0; background: var(--stone-41); cursor: pointer; } .v-panel button:hover { background: var(--stone-48); } .v-panel button[data-do=play] { background: var(--ivory); color: var(--ink); }
+.v-panel fieldset { border: 0; padding: 0; margin: 0 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .v-panel legend { float: left; margin-right: 8px; color: var(--ash); }
+.v-panel label { cursor: pointer; } .v-panel label input { position: absolute; opacity: 0; } .v-panel label span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; box-shadow: inset 0 0 0 1px var(--stone-48); } .v-panel label input:checked + span { background: var(--ivory); color: var(--ink); } .v-panel label input:focus-visible + span { outline: 2px solid var(--copper); outline-offset: 2px; }
+.v-marks { position: relative; height: 22px; font-size: .8125rem; color: var(--ash); } .v-marks li { position: absolute; top: 0; padding-left: 5px; border-left: 1px solid var(--stone-58); white-space: nowrap; }
+.v-stage[data-shape=tall] .v-room { --pad: 20px; } .v-names span:last-child { margin-top: 26px; } .v-marks { height: 42px; } .v-marks li:nth-child(even) { padding-top: 20px; }

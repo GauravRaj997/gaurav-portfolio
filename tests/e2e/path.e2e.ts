@@ -35,7 +35,8 @@ for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [390, 844]
   const seen = new Set<string>();
   for (let at = 0; at <= 4.5; at += STEP) {
     await page.evaluate((v) => { scrollTo(0, v * innerHeight); }, at);
-    await page.waitForFunction(() => { const s = (window as unknown as { probe: Probe }).probe.state(); return Math.abs(s.shown - s.target) < .002; }); await page.waitForTimeout(700);
+    await page.waitForFunction(() => { const s = (window as unknown as { probe: Probe }).probe.state(), { wake } = (window as unknown as { probe: Probe }).probe.object.state; return Math.abs(s.shown - s.target) < .002 && (wake === 0 || wake === 1); }); // a stop, not the machine in the middle of its work
+    await page.waitForTimeout(700);
     for (const name of await page.evaluate(() => ['.hero', '.layers', '.p-product', '.p-logic', '.p-data', '.p-together'].filter((s) => { const e = document.querySelector(s); return e && !e.classList.contains('gone') && getComputedStyle(e).getPropertyValue('--on').trim() !== '0'; }))) seen.add(name);
     const found = await faults(page); if (found.length) wrong.push(`${at.toFixed(2)} windows: ${found.slice(0, 4).join('; ')}`);
   }

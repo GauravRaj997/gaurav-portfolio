@@ -100,14 +100,18 @@ test.describe('desktop', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   });
 
-  test('about: his own words, the five versions before this one, and a list built from the projects', async ({ page }) => {
+  test('about: his own words, the six versions before this one, and a list built from the projects', async ({ page }) => {
     await open(page, '/about');
     await expect(page.locator('.who')).toContainText('a fan website for SoulCity');
     await expect(page.locator('.moments li')).toHaveCount(3);
-    await expect(page.locator('.versions img')).toHaveCount(5);
+    const pick = page.getByRole('group', { name: 'Portfolio version' }).getByRole('button'), shown = page.locator('.proofs figure:visible');
+    await expect(pick).toHaveCount(6); await expect(shown).toHaveCount(1); await expect(shown).toContainText('V3.3');
+    await pick.first().click(); await expect(pick.first()).toHaveAttribute('aria-pressed', 'true'); await expect(shown).toHaveCount(1); await expect(shown).toContainText('V1');
+    await page.getByRole('button', { name: 'Enlarge V1' }).click(); await expect(page.getByRole('dialog')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toBeHidden();
     for (const [i, id] of WORK.entries()) await expect(page.locator('.unlike a').nth(i)).toHaveAttribute('href', `/work/${id}`);
     await expect(page.locator('.parts-text')).toContainText('Claude and ChatGPT'); // he does not want it hidden (Brain.md, 2026-12-29)
     await page.getByRole('link', { name: "Try the swap on IGRI's page" }).click(); await expect(page.locator('#swap-h')).toBeInViewport(); await open(page, '/about');
+    await page.getByText('Explore the tools by project').click();
     await expect(page.getByRole('row', { name: /^TypeScript/ }).getByText('Used')).toHaveCount(3);
     await expect(page.locator('.plaque')).toContainText('MCA, IGNOU, Delhi');
     await expect(page.locator('.plaque')).toContainText('Finished in July 2026');
@@ -185,5 +189,6 @@ test.describe('without JavaScript', () => {
       await expect(page.locator('h1')).toBeVisible();
       await expect(page.locator('main input:visible, main button:not([disabled]):visible')).toHaveCount(0);
     }
+    await page.goto('/about'); await expect(page.locator('.proofs figure:visible')).toHaveCount(6); // nothing to choose with, so all are there
   });
 });

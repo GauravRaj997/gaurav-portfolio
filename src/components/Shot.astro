@@ -3,9 +3,10 @@ import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 interface Props { shot: { src: ImageMetadata; alt: string; caption: string } | undefined }
 const { shot } = Astro.props;
+const crop = shot?.src.src.match(/(match-results|rules-scoring|how-it-works|admin-activity-log|admin-enter-results|home-dark)\./)?.[1];
 const upright = shot && shot.src.width < shot.src.height;
 ---
 {shot && <figure class:list={['picture', upright && 'upright']}>
-  <div class:list={['frame', upright && 'phone']}><div class="shot"><Image src={shot.src} widths={upright ? [360, 640] : [720, 1200, 1920]} sizes={upright ? '(max-width: 899px) 62vw, 24vw' : '(max-width: 899px) 100vw, 64vw'} loading="lazy" alt={shot.alt} /></div></div>
+  <div class:list={['frame', upright && 'phone']}><a class="shot" data-focus={crop} href={shot.src.src} target="_blank" rel="noopener" aria-label={`View full image. ${shot.alt}`}><Image src={shot.src} widths={upright ? [360, 640] : [720, 1200, 1920]} sizes={upright ? '(max-width: 899px) 62vw, 24vw' : crop ? '(max-width: 899px) 126vw, 94vw' : '(max-width: 899px) 100vw, 74vw'} loading="lazy" alt={shot.alt} /></a></div>
   <figcaption>{shot.caption}</figcaption>
 </figure>}

@@ -124,3 +124,28 @@
 .large .tower { --p: min(24vw, 50svh); justify-self: start; } .large .tower span { padding-left: 12px; white-space: normal; font-size: min(1.125rem, 6vw); }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) { .large .tower { --p: min(58vw, 420px); } }
 .large :is(.simple, .moments, .unlike-text, .again) { grid-template-columns: minmax(0, 1fr); } .large .places p { height: auto; min-height: var(--h); flex-wrap: wrap; } .large .unlike a { flex-wrap: wrap; }
+.again {align-items:center;grid-template-columns: .8fr 1.35fr}
+.history {display:grid;gap:1.5em}
+.history a {text-underline-offset:.3em}
+.selector {display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--stone-41)}
+.selector button,.again dialog button,.parts summary {font:500 var(--fs-large)/1.2 var(--display);cursor:pointer;min-height:48px;color:inherit;background:none;border:0}
+.selector button[aria-pressed=true],.selector button:hover,.again dialog button {color:var(--ink);background:var(--ivory)}
+.proofs button {display:block;width:100%;border:none;padding:0;cursor:zoom-in;background:none}
+.proofs img,.again dialog img {display:block;width:100%;height:auto}
+.proofs figure {margin:0}
+/* Without JavaScript nothing can choose a version, so all of them show. */
+.nojs .proofs {display:grid;grid-template-columns:1fr 1fr;gap:1.5em}
+.nojs .proofs figure[hidden] {display:block !important} /* base.css hides with the same force */
+.proofs button:disabled {cursor:default}
+.proofs figcaption {padding-top:1em;color:var(--stone-86);min-height:4em}
+.again dialog {border:none;background:var(--carbon);padding:0;max-width:94vw}
+.again dialog::backdrop {background:var(--carbon);opacity:.92}
+.again dialog button {position:absolute;right:0;top:0;padding-inline:1em}
+.parts summary {border-block:1px solid var(--steel-80);padding-block:1em;margin-bottom:1em}
+.parts-text {position:static}
+@media (max-width:899px){
+ .again {grid-template-columns:minmax(0,1fr)}
+ .cut {padding-block:calc(var(--cut) + 4svh)}
+ .cut:not(:last-child){padding-bottom:calc(var(--cut) + 5svh)}
+ .history{gap:1em}
+}

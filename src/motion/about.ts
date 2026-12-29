@@ -45,19 +45,8 @@ const rule: Scene = ({ mode }) => {
   drive(mode, loupe, 'top 96%', 'top 34%').fromTo(loupe, { '--c': '33%', scale: .72 }, { '--c': '14%', scale: 1, ease: EASE.settle }, 0).fromTo(one('img', loupe), { scale: 1.5 }, { scale: 1, ease: EASE.settle }, 0);
 };
 
-/** One version after the other stands up on the shelf. */
-const again: Scene = ({ mode: { still, tall } }) => {
-  if (still) return;
-  wipe('.again h2', '.again h2');
-  const sheets = all('.versions img');
-  if (tall) for (const sheet of sheets) gsap.from(sheet, { clipPath: 'inset(100% 0% 0% 0%)', duration: TIME.reveal, ease: EASE.drop, scrollTrigger: { trigger: sheet, start: 'top 88%' } });
-  else gsap.from(sheets, { clipPath: 'inset(100% 0% 0% 0%)', duration: TIME.reveal, stagger: .16, ease: EASE.drop, scrollTrigger: { trigger: '.versions', start: 'top 82%' } });
+const again: Scene = ({mode}) => {
+  if (!mode.still) wipe('.again h2', '.again h2');
 };
 
-/** Each mark is pressed into its place in the list. */
-const parts: Scene = ({ mode: { still } }) => {
-  if (still) return;
-  for (const row of all('.parts tbody tr')) gsap.from(all('.mark-on', row), { scaleX: 0, transformOrigin: '0 50%', duration: TIME.settle, stagger: .06, ease: EASE.arrive, scrollTrigger: { trigger: row, start: 'top 90%' } });
-};
-
-void run([who, simple, unlike, rule, again, parts, footer, ...chrome]);
+void run([who, simple, unlike, rule, again, footer, ...chrome]);

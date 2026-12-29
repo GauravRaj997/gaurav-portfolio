@@ -4,6 +4,7 @@ import '~/styles/about.css';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import unsure from '~/assets/cuts/look-unsure.webp';
+import v33 from '~/assets/v33.jpg';
 import v1 from '../../assets/shots/portfolio/v1.webp';
 import v2 from '../../assets/shots/portfolio/v2.webp';
 import v31 from '../../assets/shots/portfolio/v3-1.webp';
@@ -25,8 +26,9 @@ const MOMENTS = [
 ] as const;
 const SUBJECTS = [['Ranking', 'IGRI', '/work/igri'], ['Scheduling', 'Winter Arc', '/work/winter-arc'], ['Seeing and deciding', 'GateGard', '/work/gategard'], ['Imperfect information', 'MedRead', '/work/medread']] as const;
 const VERSIONS = [
-  ['V1', v1, 'pale green, with a serif headline and a drawn rosette'], ['V2', v2, 'dark, with the name in capitals around a metal G'],
+  ['V1', v1, 'A serif headline and a drawn rosette. No metal yet.'], ['V2', v2, 'dark, with the name in capitals around a metal G'],
   ['V3', v3, 'a pale studio, the name in one line above the G'], ['V3.1', v31, 'the same studio, with a finer G'], ['V3.2', v32, 'a dark studio, the G large beside the name'],
+  ['V3.3', v33, 'I rewrote About in my own words. The first thing I built finally gets a mention.'],
 ] as const;
 const PLATES = [['Interface', face], ['Logic', logic], ['Data', data], ['Delivery', delivery]] as const;
 
@@ -40,7 +42,7 @@ const tools = [...new Set(work.flatMap((p) => p.data.stack))].map((tool) => ({ t
     <h1 id="who-h">I like the moment it starts working.</h1>
     <div class="who-text">
       <p class="lead">I am {NAME}, a software engineer, full stack.</p>
-      <p>What I enjoy most is not writing the code. It is having something in my head, building it, and watching it actually work. The first thing I made was a fan website for SoulCity.</p>
+      <p>The first thing I made was a fan website for SoulCity. I still like the same part of building something. One minute it’s just an idea in my head. Then I can click on it and see it work.</p>
     </div>
     <ul class="tower" aria-label="The four layers I build">
       {PLATES.map(([name, src]) => <li><Image src={src} widths={[420, 800, 1220]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 70vw, 36vw" loading="eager" alt="" /><span>{name}</span></li>)}
@@ -77,31 +79,23 @@ const tools = [...new Set(work.flatMap((p) => p.data.stack))].map((tool) => ({ t
   </section>
 
   <section class="again cut left" aria-labelledby="again-h">
-    <h2 id="again-h">The annoying part</h2>
-    <p class="again-text">I am a bit of a perfectionist, sometimes unnecessarily. Once a thing works, I keep thinking about how to make it better. You are looking at the sixth version of this site. These are the five before it.</p>
-    <ol class="versions">
-      {VERSIONS.map(([name, src, looks]) => <li><figure><Image src={src} widths={[360, 720, 1200]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 92vw, 27vw" loading="lazy" alt={`The homepage of ${name}: ${looks}.`} /><figcaption>{name}</figcaption></figure></li>)}
-    </ol>
-  </section>
-
-  <section class="parts cut" aria-labelledby="parts-h">
-    <div class="parts-text">
-      <h2 id="parts-h">What I build with</h2>
-      <p>I built all four layers of each project myself: interface, logic, data and delivery. Where I used someone else's work, like the models GateGard sees with, the project page says so.</p>
-      <p>I use Claude and ChatGPT to explore ideas, work faster, debug, review code and compare approaches. The most useful part is trying several approaches quickly and challenging my own decisions.</p>
-      <p>A copper mark means the project uses the tool.</p>
+    <div class="history"><h2 id="again-h">The annoying part</h2>
+    <p class="again-text">I never quite leave things alone. Take this site. It worked six versions ago.</p>
+    <div class="selector needs-js" role="group" aria-label="Portfolio version">
+    {VERSIONS.map(([name],i)=><button type="button" aria-pressed={i===5 ? 'true':'false'}>{name}</button>)}
     </div>
-    <table>
-      <thead><tr><th scope="col"><span class="vh">Tool</span></th>{work.map((p) => <th scope="col"><a href={`/work/${p.id}`}>{p.data.name}</a></th>)}</tr></thead>
-      <tbody>{tools.map(({ tool, used }) => <tr><th scope="row">{tool}</th>{used.map((yes) => <td>{yes && <span class="mark-on"><span class="vh">Used</span></span>}</td>)}</tr>)}</tbody>
-    </table>
+    <a href="/">Open the current G</a></div>
+    <div class="proofs" aria-live="polite">
+    {VERSIONS.map(([name,src,looks],i)=><figure hidden={i!==5}><button type="button" disabled aria-label={'Enlarge '+name}><Image src={src} alt={name+' portfolio'} loading="lazy" /></button><figcaption>{name} / {looks.charAt(0).toUpperCase()+looks.slice(1).replace(/\.$/,'')}.</figcaption></figure>)}
+    </div>
+    <dialog aria-label="Portfolio preview"><button>Close</button><img alt="Selected portfolio version" /></dialog>
   </section>
 
   <section class="plaque cut left" aria-labelledby="plaque-h">
     <div class="wants">
       <h2 id="plaque-h">What I want next</h2>
-      <p class="lead">To build products people actually use, and to take one from an idea all the way to production.</p>
-      <p>I'd like real ownership, a team that challenges each other's ideas, and better engineers to learn from.</p>
+      <p class="lead">I want to take a product from the first rough idea all the way to the people who use it.</p>
+      <p>I want teammates who question my decisions, let me question theirs and teach me things I couldn’t figure out on my own.</p>
       <p class="acts"><Btn href="/#work">See the work</Btn></p>
     </div>
     <dl>
@@ -109,5 +103,38 @@ const tools = [...new Set(work.flatMap((p) => p.data.stack))].map((tool) => ({ t
       <div><dt>Code</dt><dd><a href={GITHUB} target="_blank" rel="noopener">On GitHub since 2023</a></dd></div>
     </dl>
   </section>
+  <section class="parts cut" aria-labelledby="parts-h">
+    <div class="parts-text">
+      <h2 id="parts-h">What I build with</h2>
+      <p>I built all four layers of each project myself: interface, logic, data and delivery. Where I used someone else's work, like the models GateGard sees with, the project page says so.</p>
+      <p>I use Claude and ChatGPT to explore ideas, work faster, debug, review code and compare approaches. The most useful part is trying several approaches quickly and challenging my own decisions.</p>
+      <p>A copper mark means the project uses the tool.</p>
+    </div>
+    <details><summary>Explore the tools by project</summary><table>
+      <thead><tr><th scope="col"><span class="vh">Tool</span></th>{work.map((p) => <th scope="col"><a href={`/work/${p.id}`}>{p.data.name}</a></th>)}</tr></thead>
+      <tbody>{tools.map(({ tool, used }) => <tr><th scope="row">{tool}</th>{used.map((yes) => <td>{yes && <span class="mark-on"><span class="vh">Used</span></span>}</td>)}</tr>)}</tbody>
+    </table></details>
+  </section>
+
 </Base>
 <script>import '~/motion/about';</script>
+
+<script>
+  const archive = document.querySelector('.again');
+  if (archive) {
+    const buttons = archive.querySelectorAll<HTMLButtonElement>('.selector button');
+    const frames = archive.querySelectorAll('figure');
+    const dialog = archive.querySelector('dialog');
+    buttons.forEach((btn,i)=>btn.onclick=()=>{
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      frames.forEach((frame,j)=>frame.hidden=i!==j);
+    });
+    frames.forEach(frame=>{ const enlarge=frame.querySelector('button'); if(!enlarge) return;
+     enlarge.disabled=false; // disabled in the page: without this script it could do nothing
+     enlarge.addEventListener('click',()=>{
+      const photo=dialog?.querySelector('img');
+      if(photo && dialog){photo.src=frame.querySelector('img')?.currentSrc ?? '';dialog.showModal();}
+    }); });
+    dialog?.addEventListener('click',()=>dialog.close());
+  }
+</script>

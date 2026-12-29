@@ -79,7 +79,7 @@ test.describe('text at twice its size', () => {
     await page.addInitScript(() => { new MutationObserver((_, o) => { const root = document.querySelector('html'); if (root) { root.style.fontSize = '32px'; o.disconnect(); } }).observe(document, { childList: true }); });
     for (const path of ['/', '/about', '/contact', '/work/igri', '/work/winter-arc', '/work/gategard', '/work/medread']) {
       await open(page, path); await expect(page.locator('html')).toHaveClass(/\blarge\b/);
-      expect(await page.evaluate(() => { const w = document.documentElement.clientWidth, out = [...document.querySelectorAll('main :is(h1, h2, h3, p, a, li, button, td, th, dt, dd, label), footer :is(a, h2)')].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 1 && q.right > w + 2 && !e.closest('[aria-hidden], .vh'); }).map((e) => e.textContent.trim().slice(0, 40)); return { sideways: document.documentElement.scrollWidth - w, out }; }), path).toEqual({ sideways: 0, out: [] });
+      expect(await page.evaluate(() => { const w = document.documentElement.clientWidth, out = [...document.querySelectorAll('main :is(h1, h2, h3, p, a, li, button, td, th, dt, dd, label), footer :is(a, h2)')].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 1 && q.right > w + 2 && !e.closest('[aria-hidden], .vh, .phones') /* a rail that scrolls sideways */; }).map((e) => e.textContent.trim().slice(0, 40)); return { sideways: document.documentElement.scrollWidth - w, out }; }), path).toEqual({ sideways: 0, out: [] });
     }
   });
 });
