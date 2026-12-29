@@ -9,7 +9,8 @@ const NS = Array.from({ length: 21 }, (_, i) => String(i * 50).padStart(4, '0'))
 for (const s of ['wide', 'tall']) for (const n of NS) for (const [k, from] of [['a', `${PROTO}${s}`], ['b', `review/${s}`]]) await sharp(`${from}/${n}.jpg`).resize({ width: s === 'wide' ? 1200 : 390, withoutEnlargement: true }).jpeg({ quality: 82 }).toFile(`${OUT}/frames/${s}-${k}-${n}.jpg`);
 const shots = fs.existsSync('review/evidence') ? fs.readdirSync('review/evidence').filter((f) => /\.jpg$/.test(f)).sort() : []; for (const f of shots) fs.copyFileSync(`review/evidence/${f}`, `${OUT}/shots/${f}`);
 const NAMES = JSON.parse(fs.existsSync('review/evidence/names.json') ? fs.readFileSync('review/evidence/names.json', 'utf8') : '{}');
-const film = (id, name, note) => `<figure data-film="${id}"><video muted playsinline controls preload="metadata" data-src="films/${id}"></video><figcaption><b>${name}</b> ${note}</figcaption></figure>`;
+/** The final film also shows the page arriving: it starts 3 seconds in, so that every film presses the button at the same moment. */
+const film = (id, name, note) => `<figure data-film="${id}"><video data-start="${id === 'final' ? 3 : 0}" muted playsinline controls preload="metadata" data-src="films/${id}"></video><figcaption><b>${name}</b> ${note}</figcaption></figure>`;
 fs.writeFileSync(`${OUT}/index.html`, `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V3.4 review gallery</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#141412;color:#eeece4;font:16px/1.5 system-ui,sans-serif;padding:0 clamp(16px,4vw,56px) 80px}h1{font-size:1.7rem;margin:22px 0 4px}h2{font-size:1.3rem;margin:48px 0 12px}p{margin:0 0 12px;color:#b9b5aa;max-width:70ch}
 .bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;background:#141412ee}button{min-height:44px;padding:0 15px;border:1px solid #5d594f;background:#22221f;color:inherit;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#eeece4;color:#141412}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e6843f;outline-offset:2px}.bar span{width:12px}
@@ -24,10 +25,10 @@ fs.writeFileSync(`${OUT}/index.html`, `<!doctype html><html lang="en"><meta char
 <dialog><img alt=""></dialog><script>
 const q=(s)=>[...document.querySelectorAll(s)],one=(s)=>document.querySelector(s);let shape='wide',speed=1,at=0;const pad=(n)=>String(n*50).padStart(4,'0');
 const frame=()=>{one('output').textContent=at*5+' %';fa.src='frames/'+shape+'-a-'+pad(at)+'.jpg';fb.src='frames/'+shape+'-b-'+pad(at)+'.jpg'};
-const load=()=>{document.body.dataset.shape=shape;q('video').forEach(v=>{v.src=v.dataset.src+'-'+shape+'.mp4';v.playbackRate=v.defaultPlaybackRate=speed});frame()};
+const load=()=>{document.body.dataset.shape=shape;q('video').forEach(v=>{v.src=v.dataset.src+'-'+shape+'.mp4';v.onloadedmetadata=()=>{v.currentTime=+v.dataset.start};v.playbackRate=v.defaultPlaybackRate=speed});frame()};
 const seen=()=>q('#compare figure:not([hidden]) video'),press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',b===on));
 q('.bar [data-shape]').forEach(b=>b.onclick=()=>{shape=b.dataset.shape;press(q('.bar [data-shape]'),b);load()});q('[data-speed]').forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;press(q('[data-speed]'),b);q('video').forEach(v=>v.playbackRate=v.defaultPlaybackRate=speed)});
 q('[data-show]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);one('[data-film='+b.dataset.show+']').hidden=!on});
-one('[data-play]').onclick=()=>seen().forEach(v=>v.play());one('[data-pause]').onclick=()=>q('video').forEach(v=>v.pause());one('[data-replay]').onclick=()=>seen().forEach(v=>{v.currentTime=0;v.play()});
+one('[data-play]').onclick=()=>seen().forEach(v=>v.play());one('[data-pause]').onclick=()=>q('video').forEach(v=>v.pause());one('[data-replay]').onclick=()=>seen().forEach(v=>{v.currentTime=+v.dataset.start;v.play()});
 one('input').oninput=(e)=>{at=+e.target.value;frame()};q('.shots button').forEach(b=>b.onclick=()=>{one('dialog img').src=b.firstChild.src;one('dialog').showModal()});one('dialog').onclick=()=>one('dialog').close();load()</script></body></html>`);
 console.log('review/gallery', shots.length, 'pictures');
