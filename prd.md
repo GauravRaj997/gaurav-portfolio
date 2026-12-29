@@ -42,7 +42,7 @@ No `/work` index: three or four projects fit on the homepage. Add one at seven.
 **Signature interaction**
 - F4. The letter comes apart by scroll, by a button and by pulling it. Any scroll takes the page back at once.
 - F5. Each plate names a layer: interface, logic, data, delivery.
-- F6. The plate and the glass become IGRI's leaderboard, running its own scoring rule on sample teams. A change is worked out on the logic plate, and a saved one reaches the data plate. Two teams on one place are refused with the product's own message.
+- F6. The front plate of the letter comes apart and becomes the frame of IGRI's leaderboard, which runs its own scoring rule on sample teams. A change is worked out on the logic plate, and a saved one reaches the data plate. Two teams on one place are refused with the product's own message.
 - F6a. The plates return to the letter, and the page ends with it closed.
 - F7. All of it works by keyboard and touch. Without WebGL, with reduced motion and in low windows the same product stands in an ordinary page beside rendered stills.
 

@@ -1,6 +1,6 @@
 # Design system
 
-Status: V3.3 (About, approved 2026-12-29) on V3.2 (everything else, approved 2026-12-26). Describes the site in `src/`. Values live in `src/styles/tokens.css` and
+Status: V3.4 (the letter becomes its product, and the versions on About, approved 2026-12-29) on V3.3 (About) and V3.2 (everything else, approved 2026-12-26). Describes the site in `src/`. Values live in `src/styles/tokens.css` and
 `src/motion/tokens.ts`. Shades of a material are named by lightness there, such as `--stone-33` or `--copper-65`.
 
 Source: a precision workshop and its photo studio. Objects made of plates; a dark room with one lamp for the letter, darker still for a screen that shines.
@@ -56,8 +56,11 @@ Sentence case everywhere except the name, which is a wordmark. No label above a 
 
 ## The object
 
-- A letter of four thick plates: interface (ivory enamel over cast metal), logic (brushed copper), data (blued steel), delivery (cast graphite), held by four socket bolts. Its counter is dark glass.
-- Behind the glass, asleep from the first second, is IGRI's leaderboard: a real page, not a picture. When the letter comes apart the glass seats in the front plate, plate and glass become one rectangle, and the screen wakes.
+- A letter of four thick plates: interface (ivory enamel over cast metal), logic (brushed copper), data (blued steel), delivery (cast graphite), held by four captive socket screws. Under the first plate lies a pane of dark glass, seen through the letter's opening.
+- Behind the glass, asleep from the first second, is IGRI's leaderboard: a real page, not a picture. When the letter comes apart its front plate becomes the frame of that page, by moving: nothing is wiped, faded, swapped or scaled.
+- **The machine** (`src/object/mechanism.ts`). Nine bodies cut along seams that miss every engraved letter. Between them beds of dark metal with a copper conductor, and sleeves inside the rim that keep the outline whole. Four telescopic arms hold the display from the letter to the finished frame. The screws turn out 0.13 units, two turns, and never leave their collars. The frame stops a hair from home, then rails, corners and screws seat in that order, current climbs the copper, and the page comes on.
+- Every part has one job a reader could name. A new part needs one, and a row in the collision test.
+- The finished frame has no hole in its outline. On a phone its sides are 15% thinner than the first prototype's; the page gets the room.
 - One lamp (`LOOKS.lamp`): a warm key from the upper left with shadows, a warm rim from behind that draws the edge first, a cool window opposite that keeps blued steel blue, almost no fill, a lit patch of floor. ACES tone curve. It has to pass three tests: the lit edge and the shadow side both stand apart from the ground, titanium is grey and never brass, the glass never burns out. How it was chosen: `docs/v3.2-hero-studies.md`. No bloom, no particles, no glow without a source.
 - Each plate is engraved with a drawing of his own work. The only words in the metal are his name, small, on the front plate; the last frame of the homepage shows it large, with the whole letter. Copper is metal: few, wide cuts, never a glowing circuit board.
 - It appears in the opening chapter and in the footer, closed again. As stills on About and the 404. A case study ends close up on it, with that project's own screen behind the glass.
@@ -110,14 +113,15 @@ Easings and lengths are the two tables in `src/motion/tokens.ts` and the end of 
 |---|---|---|
 | Hero | the name rises letter by letter out of its own baseline, the text is uncovered; the closed letter seats itself once, as a hint that it opens | time, once per visit |
 | Opening chapter | plates part in equal steps, the front plate turns to face the reader, the others slide out behind it | scroll, followed with a little weight |
+| The letter becomes its product | unlock, structure, docking, closing, lock, power: see The object. The camera only ever comes closer | time, 2.1 s the first time, 1.5 s after that, 1.05 s for somebody passing; back 1.5 s or 0.9 s. It can turn round at any moment |
 | Studio light | goes down as the screen wakes, comes back as the letter closes | scroll |
 | Winter Arc | the day unrolls around the dial from the waking hour | time, once |
 | GateGard | the piece is lifted, carried and put down; the camera turns to it; only then the answer, and only an allow opens the gate | time, or the hand |
 | MedRead | the glass moves down the sheet and types each line as it passes; the line is underlined and a copper thread runs from it to its row, and moves with both | scroll, or the hand |
 | What I crossed out | each rule is read, struck out in copper, and a drawing shows why, and the other one is uncovered beside it | time, once |
-| Closing | the plates go home beside the last words; then the last bolt is turned in, a hair too far, and settles | scroll, then time |
+| Closing | the plates go home beside the last words; then the last screw is turned in, a hair too far, and settles | scroll, then time |
 | Case studies | IGRI: board and plates; Winter Arc: the dial unrolls; GateGard: the gate opens on the page; MedRead: the sheet is laid down. Problem text line by line, choices ruled before their cost is entered, checks ticked when reached | mixed |
-| About | results slide into their places, the refused one knocks and stays struck out; each subject comes out from behind its own rule; a loupe opens over GateGard's log; the five earlier homepages stand up on a shelf in order; marks are pressed into the parts list | time; the loupe with the scroll |
+| About | results slide into their places, the refused one knocks and stays struck out; each subject comes out from behind its own rule; a loupe opens over GateGard's log; one version of this site at a time, chosen by its name; marks are pressed into the parts list | time; the loupe with the scroll |
 | 404 | the copper plate hangs out of the stack; reaching for the homepage link puts it back | hand |
 | Mobile menu | plates swing in, 750 ms, 65 ms apart | time |
 | Page change | the instrument becomes the header of its case study, 600 ms, shared-element view transition | time |

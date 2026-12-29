@@ -99,3 +99,5 @@ This site's own earlier homepages, for About. Captured 2026-12-28 and 2026-12-29
 | `portfolio/v3.webp` | V3, commit `437471d` |
 | `portfolio/v3-1.webp` | V3.1, commit `6ff6788` |
 | `portfolio/v3-2.webp` | V3.2, commit `6bdd72e` |
+| `portfolio/v3-3.webp` | V3.3, commit `dc0f503`, its About page |
+| `portfolio/v3-4.webp` | V3.4, this version, the open G at 2160x1350 |

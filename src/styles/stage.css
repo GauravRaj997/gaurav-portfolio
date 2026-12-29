@@ -95,7 +95,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 /* Upright: phones and tablets. The same scenes in one column; the plates rise from a letter that lies on its back. */
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .stage { height: 474vh; height: 474svh; }
-  .pin { min-height: 0; --edge: 20px; --tp: clamp(58px, 8svh, 72px); --lx: 53vw; --lh: min(46svh, 90vw, 100svh - 76px - var(--fs-masthead) * 1.74 - 16px - 200px - 3.4svh); --ly: calc(76px + var(--fs-masthead) * 1.74 + 14px + var(--lh) / 2); --sh: min(81vw, max(31svh, (100svh - 372px) / 1.4)); --sw: calc(var(--sh) * .918); }
+  .pin { min-height: 0; --edge: 20px; --tp: clamp(58px, 8svh, 72px); --lx: 53vw; --lh: min(46svh, 90vw, 100svh - 76px - var(--fs-masthead) * 1.74 - 16px - 200px - 3.4svh); --ly: calc(76px + var(--fs-masthead) * 1.74 + 14px + var(--lh) / 2); --sh: min(83vw, max(31svh, (100svh - 372px) / 1.4)); --sw: calc(var(--sh) * .918); }
   .hero h1 { top: 76px; line-height: .87; }
   .who { right: var(--edge); width: auto; bottom: max(3.4svh, env(safe-area-inset-bottom)); }
   .role { font-size: var(--fs-role-tall); }

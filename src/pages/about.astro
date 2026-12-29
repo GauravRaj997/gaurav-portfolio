@@ -4,11 +4,12 @@ import '~/styles/about.css';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import unsure from '~/assets/cuts/look-unsure.webp';
-import v33 from '~/assets/v33.jpg';
 import v1 from '../../assets/shots/portfolio/v1.webp';
 import v2 from '../../assets/shots/portfolio/v2.webp';
 import v31 from '../../assets/shots/portfolio/v3-1.webp';
 import v32 from '../../assets/shots/portfolio/v3-2.webp';
+import v33 from '../../assets/shots/portfolio/v3-3.webp';
+import v34 from '../../assets/shots/portfolio/v3-4.webp';
 import v3 from '../../assets/shots/portfolio/v3.webp';
 import data from '~/assets/stills/plate-data.webp';
 import delivery from '~/assets/stills/plate-delivery.webp';
@@ -28,8 +29,10 @@ const SUBJECTS = [['Ranking', 'IGRI', '/work/igri'], ['Scheduling', 'Winter Arc'
 const VERSIONS = [
   ['V1', v1, 'A serif headline and a drawn rosette. No metal yet.'], ['V2', v2, 'dark, with the name in capitals around a metal G'],
   ['V3', v3, 'a pale studio, the name in one line above the G'], ['V3.1', v31, 'the same studio, with a finer G'], ['V3.2', v32, 'a dark studio, the G large beside the name'],
-  ['V3.3', v33, 'I rewrote About in my own words. The first thing I built finally gets a mention.'],
+  ['V3.3', v33, 'the About page, rewritten in my own words'],
+  ['V3.4', v34, 'this one. The metal of the G comes apart and becomes the frame of the leaderboard'],
 ] as const;
+const NOW = VERSIONS.length - 1;
 const PLATES = [['Interface', face], ['Logic', logic], ['Data', data], ['Delivery', delivery]] as const;
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
@@ -81,14 +84,17 @@ const tools = [...new Set(work.flatMap((p) => p.data.stack))].map((tool) => ({ t
   <section class="again cut left" aria-labelledby="again-h">
     <div class="history"><h2 id="again-h">The annoying part</h2>
     <p class="again-text">I never quite leave things alone. Take this site. It worked six versions ago.</p>
-    <div class="selector needs-js" role="group" aria-label="Portfolio version">
-    {VERSIONS.map(([name],i)=><button type="button" aria-pressed={i===5 ? 'true':'false'}>{name}</button>)}
+    <div class="selector needs-js" role="group" aria-label="Version of this site">
+      {VERSIONS.map(([name], i) => <button type="button" aria-pressed={i === NOW ? 'true' : 'false'}>{name}</button>)}
     </div>
     <a href="/">Open the current G</a></div>
     <div class="proofs" aria-live="polite">
-    {VERSIONS.map(([name,src,looks],i)=><figure hidden={i!==5}><button type="button" disabled aria-label={'Enlarge '+name}><Image src={src} alt={name+' portfolio'} loading="lazy" /></button><figcaption>{name} / {looks.charAt(0).toUpperCase()+looks.slice(1).replace(/\.$/,'')}.</figcaption></figure>)}
+      {VERSIONS.map(([name, src, looks], i) => <figure hidden={i !== NOW}>
+        <button type="button" disabled aria-label={`Enlarge ${name}`}><Image src={src} widths={[480, 960, 1440]} sizes="(max-width: 899px) 100vw, 58vw" loading="lazy" alt={`${name} of this site`} /></button>
+        <figcaption><b>{name}</b> {looks.charAt(0).toUpperCase() + looks.slice(1).replace(/\.$/, '')}.</figcaption>
+      </figure>)}
     </div>
-    <dialog aria-label="Portfolio preview"><button>Close</button><img alt="Selected portfolio version" /></dialog>
+    <dialog aria-label="Enlarged picture"><button type="button">Close</button><img alt="" /></dialog>
   </section>
 
   <section class="plaque cut left" aria-labelledby="plaque-h">
@@ -118,23 +124,3 @@ const tools = [...new Set(work.flatMap((p) => p.data.stack))].map((tool) => ({ t
 
 </Base>
 <script>import '~/motion/about';</script>
-
-<script>
-  const archive = document.querySelector('.again');
-  if (archive) {
-    const buttons = archive.querySelectorAll<HTMLButtonElement>('.selector button');
-    const frames = archive.querySelectorAll('figure');
-    const dialog = archive.querySelector('dialog');
-    buttons.forEach((btn,i)=>btn.onclick=()=>{
-      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-      frames.forEach((frame,j)=>frame.hidden=i!==j);
-    });
-    frames.forEach(frame=>{ const enlarge=frame.querySelector('button'); if(!enlarge) return;
-     enlarge.disabled=false; // disabled in the page: without this script it could do nothing
-     enlarge.addEventListener('click',()=>{
-      const photo=dialog?.querySelector('img');
-      if(photo && dialog){photo.src=frame.querySelector('img')?.currentSrc ?? '';dialog.showModal();}
-    }); });
-    dialog?.addEventListener('click',()=>dialog.close());
-  }
-</script>

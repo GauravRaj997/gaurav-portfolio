@@ -49,4 +49,15 @@ const again: Scene = ({mode}) => {
   if (!mode.still) wipe('.again h2', '.again h2');
 };
 
-void run([who, simple, unlike, rule, again, footer, ...chrome]);
+/** The versions of this site, one at a time. Without this script all of them show. */
+const archive: Scene = ({ signal }) => {
+  const box = one('.again'), names = all<HTMLButtonElement>('.selector button', box), sheets = all('figure', box), dialog = one<HTMLDialogElement>('dialog', box), large = one<HTMLImageElement>('img', dialog);
+  names.forEach((name, i) => { name.addEventListener('click', () => { names.forEach((b, k) => { b.setAttribute('aria-pressed', String(i === k)); }); sheets.forEach((s, k) => { s.hidden = i !== k; }); }, { signal }); });
+  for (const sheet of sheets) {
+    const enlarge = one<HTMLButtonElement>('button', sheet), small = one<HTMLImageElement>('img', sheet); enlarge.disabled = false;
+    enlarge.addEventListener('click', () => { large.src = small.src; large.alt = small.alt; dialog.showModal(); }, { signal }); // Escape and the way back to this button are the browser's own
+  }
+  dialog.addEventListener('click', () => { dialog.close(); }, { signal });
+};
+
+void run([who, simple, unlike, rule, again, archive, footer, ...chrome]);

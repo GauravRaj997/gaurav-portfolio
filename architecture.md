@@ -62,12 +62,13 @@ src/
   pages/                  index, work/[slug], about, contact, 404, robots.txt, api/contact.ts
 public/early.js           sets the mode before first paint and names the screen that travels between pages; a file, because the policy allows no inline scripts
 scripts/render-stills.ts  renders the letter, open and closed, for every place without a live object; scripts/parts.ts the stations and the blank plate
+scripts/viewer/           the object under a time control, and the tools that photograph and measure it: `npm run viewer`. Added to a build only by VIEWER=1
 scripts/bench.ts          the object's states on one sheet, for judging it
 scripts/capture.ts        scrolls a page and photographs it
 tests/
 ```
 
-`lib/`, `mechanisms/`, `motion/poses.ts` and `motion/yard.ts` never touch the DOM.
+`lib/`, `mechanisms/`, `object/mechanism.ts`, `motion/poses.ts` and `motion/yard.ts` never touch the DOM.
 
 ## Motion architecture
 
@@ -77,6 +78,13 @@ tests/
 - A turned phone or a resized window keeps its reader: `motion/place.ts` remembers what stood in the middle and returns to it after the new layout is measured.
 - A scene that throws is reported and the page falls back to its plain layout, `.flat`; the others, and the menu, still start. The contact form is not a scene: it starts once and no layout change touches it.
 - Content is in the HTML and visible by default. Hiding for a reveal happens only under a class that script adds.
+
+### The letter that becomes its product
+
+- `object/mechanism.ts` is pure: `frameAt(m, shape)` gives every rigid part its place for a number from 0 (the letter) to 1 (the finished frame). `tests/unit/mechanism.test.ts` checks at a hundred steps that no part passes through another, that every arm still reaches the glass, that screws stay in their holes and that no seam is open at the end.
+- `object/front.ts` builds the parts once and moves them. No geometry is made per frame, nothing is scaled.
+- `motion/machine.ts` adds the camera's part and lays the page on the glass. `motion/stage.ts` owns the clock (`lit`): time, not scroll, because a machine that is half shut has nothing to show. The page scrolls on meanwhile; the plates behind wait.
+- Wide and upright windows have their own frame (`SEATED`, `DISPLAY`). `--cx` and `--cy` in `board.css` repeat the display's cut corner.
 
 ### The product under the glass
 

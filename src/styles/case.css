@@ -455,5 +455,7 @@
 .picture .shot:focus-visible::after {content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 7px var(--ivory),inset 0 0 0 9px var(--ink)}
 .picture .shot[data-focus] img {width:var(--focus-width);max-width:none;margin-left:var(--focus-left)}
 .shot:is([data-focus="match-results"],[data-focus="rules-scoring"],[data-focus="how-it-works"],[data-focus="home-dark"]) {--focus-width:126%;--focus-left:-13%}
+/* This page is shorter than its window: below its footer there is nothing. */
+.shot[data-focus="match-results"] {aspect-ratio:1/.6;overflow:hidden}
 .shot[data-focus="admin-activity-log"] {--focus-width:118%;--focus-left:0%}
 .shot[data-focus="admin-enter-results"] {--focus-width:113%;--focus-left:0%}

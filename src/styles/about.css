@@ -54,12 +54,9 @@
 .loupe img { width: 100%; height: auto; }
 .rule figcaption { padding: 14px 0 0 14%; color: var(--ink-2); font-size: var(--fs-small); }
 
-/* The five homepages before this one, on one shelf, each larger than the last. */
+/* Every version of this site: choose one, look at it, open it large. */
 .again { display: grid; grid-template-columns: 1fr 1.15fr; gap: 9svh 6vw; align-items: end; background: linear-gradient(var(--graphite), var(--carbon)); }
 .again-text { max-width: 36em; color: var(--stone-86); }
-.versions { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1.4fr 1.5fr 1.65fr 1.85fr; gap: 1.4vw; align-items: end; }
-.versions img { width: 100%; height: auto; }
-.versions figcaption { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--stone-41); color: var(--stone-86); font: 500 var(--fs-large)/1.2 var(--display); }
 
 /* The parts list, as on a drawing. */
 .parts { overflow: visible; /* its text is sticky */ display: grid; grid-template-columns: 1fr 1.9fr; gap: 6svh 6vw; align-items: start; color: var(--steel-96); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--white) 2%, transparent) 0 1px, transparent 1px 3px, color-mix(in srgb, var(--black) 14%, transparent) 3px 4px, transparent 4px 7px), linear-gradient(112deg, var(--steel-33), var(--steel-39) 30%, var(--steel-33) 60%, var(--steel-29)); }
@@ -101,9 +98,7 @@
   .subject { font-size: min(11.4vw, 84px); }
   .rule { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
   .rule figure { margin: 6px calc(var(--pad) * -1) 0 0; padding: 0; }
-  .versions { grid-template-columns: 1fr 1fr; gap: 26px 14px; }
-  .versions li:last-child { grid-column: 1 / -1; }
-  .places b { width: 52px; } .places span { padding-inline: 14px; font-size: min(5.6vw, 34px); }
+      .places b { width: 52px; } .places span { padding-inline: 14px; font-size: min(5.6vw, 34px); }
   .parts { grid-template-columns: minmax(0, 1fr); }
   .parts-text { position: static; }
   .parts thead th { height: 124px; padding: 0 0 10px; }
@@ -127,7 +122,8 @@
 .again {align-items:center;grid-template-columns: .8fr 1.35fr}
 .history {display:grid;gap:1.5em}
 .history a {text-underline-offset:.3em}
-.selector {display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--stone-41)}
+.selector {display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--stone-41)}
+.selector button:last-child {grid-column:span 2}
 .selector button,.again dialog button,.parts summary {font:500 var(--fs-large)/1.2 var(--display);cursor:pointer;min-height:48px;color:inherit;background:none;border:0}
 .selector button[aria-pressed=true],.selector button:hover,.again dialog button {color:var(--ink);background:var(--ivory)}
 .proofs button {display:block;width:100%;border:none;padding:0;cursor:zoom-in;background:none}
@@ -137,6 +133,7 @@
 .nojs .proofs {display:grid;grid-template-columns:1fr 1fr;gap:1.5em}
 .nojs .proofs figure[hidden] {display:block !important} /* base.css hides with the same force */
 .proofs button:disabled {cursor:default}
+.proofs figcaption b {font:500 var(--fs-large)/1.2 var(--display);color:var(--ivory);margin-right:.4em}
 .proofs figcaption {padding-top:1em;color:var(--stone-86);min-height:4em}
 .again dialog {border:none;background:var(--carbon);padding:0;max-width:94vw}
 .again dialog::backdrop {background:var(--carbon);opacity:.92}

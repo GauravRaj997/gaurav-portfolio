@@ -13,7 +13,7 @@ const gap = (page: Page) => page.evaluate(() => {
   return Math.max(Math.abs(a[0] + box.left - r.left), Math.abs(a[1] + box.top - r.top), Math.abs(b[0] + box.left - r.right), Math.abs(b[1] + box.top - r.bottom));
 });
 /** Nothing of the machine outside the window. */
-const outside = (page: Page) => page.evaluate(() => { const { object } = (window as unknown as Probe).probe, box = document.querySelector('.set canvas')?.getBoundingClientRect(); if (!box) return 99; const pts = [[-1.38, 1.42], [1.38, 1.42], [-1.38, -1.69], [1.38, -1.69]].map(([x = 0, y = 0]) => object.project('face', x, y, 0)); return Math.max(...pts.flatMap(([x, y]) => [-x, x - box.width, -y, y - box.height])); });
+const outside = (page: Page) => page.evaluate(() => { const { object } = (window as unknown as Probe).probe, box = document.querySelector('.set canvas')?.getBoundingClientRect(); if (!box) return 99; const pts = [[-1.36, 1.445], [1.36, 1.445], [-1.36, -1.72], [1.36, -1.72]].map(([x = 0, y = 0]) => object.project('face', x, y, 0)); return Math.max(...pts.flatMap(([x, y]) => [-x, x - box.width, -y, y - box.height])); });
 
 const SIZES = [[1280, 720], [1366, 768], [1440, 900], [1536, 864], [1920, 1080], [2560, 1440], [2560, 1080], [1024, 768], [768, 1024], [320, 568], [360, 640], [375, 667], [390, 844], [393, 852], [412, 915], [430, 932]] as const;
 for (const [width, height] of SIZES) test(`fits and lands exactly at ${String(width)} by ${String(height)}`, async ({ page }) => {
@@ -23,7 +23,7 @@ for (const [width, height] of SIZES) test(`fits and lands exactly at ${String(wi
   const hit = await page.evaluate(() => { const plus = document.querySelector<HTMLElement>('.step[data-field=kills] [data-by="1"]'), save = document.querySelector<HTMLElement>('.save'); return [plus, save].map((b) => { const r = b?.getBoundingClientRect(); if (!r || !b) return false; const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(at); }); });
   expect(hit).toEqual([true, true]);
   // The words stand clear of the frame.
-  expect(await page.evaluate(() => { const { object } = (window as unknown as Probe).probe, box = document.querySelector('.set canvas')?.getBoundingClientRect(), h = document.querySelector('.p-product h2')?.getBoundingClientRect(); if (!box || !h) return false; const [x, y] = object.project('face', 1.38, -1.69, 0); return h.left > x + box.left || h.top > y + box.top; })).toBe(true);
+  expect(await page.evaluate(() => { const { object } = (window as unknown as Probe).probe, box = document.querySelector('.set canvas')?.getBoundingClientRect(), h = document.querySelector('.p-product h2')?.getBoundingClientRect(); if (!box || !h) return false; const [x, y] = object.project('face', 1.36, -1.72, 0); return h.left > x + box.left || h.top > y + box.top; })).toBe(true);
 });
 
 test.describe('the opening', () => {
