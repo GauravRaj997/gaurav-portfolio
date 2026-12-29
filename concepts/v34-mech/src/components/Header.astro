@@ -1,0 +1,19 @@
+---
+import { NAME, NAV } from '~/site';
+import Btn from './Btn.astro';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => (path === href || (href === '/#work' && path.startsWith('/work/')) ? 'page' : undefined);
+---
+<svg class="vh" aria-hidden="true"><symbol id="mark" viewBox="-1.22 -1.32 2.44 2.64"><path transform="scale(1 -1)" d="M1.2 .62V.96L.86 1.3H-.86L-1.2 .96V-.96L-.86-1.3H.86L1.2-.96V.2H-.02V-.16L.54-.72H-.44L-.6-.56V.56L-.44.72H.5L.6.62Z"/></symbol></svg>
+<header class="top">
+  <a class="brand" href={path === '/' ? '#top' : '/'} aria-label={`${NAME}, ${path === '/' ? 'back to top' : 'home'}`}><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span>{NAME}</span></a>
+  <nav class="rail" aria-label="Main">
+    <div class="rail-plate" aria-hidden="true"></div>
+    {NAV.map(({ label, href, to }) => <a href={href} data-to={to} aria-current={current(href)}>{label}</a>)}
+  </nav>
+  <Btn look="btn-menu needs-js" aria-haspopup="dialog">Menu</Btn>
+</header>
+<dialog class="menu" aria-label="Menu">
+  <button class="menu-close" type="button"><span>Close</span></button>
+  <nav aria-label="Mobile">{[{ label: 'Home', href: path === '/' ? '#top' : '/' }, ...NAV].map(({ label, href }) => <a href={href} aria-current={current(href)}><span>{label}</span></a>)}</nav>
+</dialog>

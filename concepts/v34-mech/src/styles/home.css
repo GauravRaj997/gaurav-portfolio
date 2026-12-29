@@ -1,0 +1,62 @@
+.building { background: linear-gradient(var(--carbon), var(--graphite)); padding: 13svh var(--pad) max(15svh, 112px); overflow: clip; }
+/* Milled into the bench. The scroll pours copper along the channel and it cools to ivory behind the pour. */
+.milled { position: relative; font-size: var(--fs-milled); line-height: .92; white-space: nowrap; letter-spacing: -.015em; margin-left: -.03em; color: var(--stone-15); text-shadow: 0 1.5px 0 var(--stone-42), 0 -1px 0 var(--black); }
+.melt { --p: 138%; position: absolute; left: 0; top: 0; color: transparent; text-shadow: none; background: linear-gradient(90deg, var(--ivory) calc(var(--p) - 34%), var(--copper-83) calc(var(--p) - 14%), var(--ember-73) calc(var(--p) - 3%), var(--copper-96b) calc(var(--p) - .6%), transparent var(--p)); -webkit-background-clip: text; background-clip: text; }
+.bench { display: grid; grid-template-columns: 1.62fr 1fr; gap: clamp(28px, 4vw, 72px); margin-top: 7svh; align-items: end; }
+.flare .shot { position: relative; overflow: hidden; clip-path: polygon(30px 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%, 0 30px); }
+.flare :is(img, video) { width: 100%; height: auto; transform: scale(1.17); transform-origin: 50% 100%; }
+.job-text { display: grid; gap: 12px; margin-top: 24px; max-width: 34em; }
+.job h3 { font-size: var(--fs-sub); }
+/* The blank on its fixture, lying across the end of the bench. */
+.fixture { width: 118%; max-width: none; height: auto; margin: 0 0 -1.5vw -13%; }
+/* Who made it: a sheet from the bench, with four rules struck out and a drawing of why. */
+.ivory { position: relative; z-index: 2; background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); color: var(--ink); clip-path: polygon(72px 0, 100% 0, 100% calc(100% - 72px), calc(100% - 72px) 100%, 0 100%, 0 72px); margin: -72px 0; }
+.background { display: grid; grid-template-columns: 1.24fr 1fr; gap: 8svh 6vw; padding: 17svh var(--pad) calc(14svh + 72px); align-items: end; }
+.bg-line { font-size: var(--fs-project); line-height: .92; letter-spacing: -.02em; max-width: 5em; }
+.background > .lead { font: 500 var(--fs-tool)/1.22 var(--display); letter-spacing: -.005em; max-width: 21em; }
+.flare .btn.quiet .face { padding-inline: 0; }
+.crossed, .bg-end { grid-column: 1 / 3; }
+.crossed li { display: grid; grid-template-columns: 1.05fr minmax(330px, .86fr) 1fr; gap: 0 clamp(24px, 4vw, 96px); padding: clamp(26px, 4.2svh, 52px) 0; border-top: 2px solid var(--ink); align-items: center; }
+.crossed p { max-width: none; }
+.crossed :is(.was, .now > p:first-child) { font: 600 var(--fs-crossed)/1.04 var(--display); letter-spacing: -.012em; text-wrap: balance; }
+.crossed .was { color: var(--stone-48); }
+/* An inline background runs on from line to line, so the stroke does too, however the words break. */
+.crossed del { --cut: 100%; text-decoration: none; background: linear-gradient(var(--copper-61), var(--copper-61)) 0 63% / var(--cut) .075em no-repeat; }
+.crossed ins { text-decoration: none; }
+.crossed .because { margin-top: 12px; color: var(--ink-2); font-size: var(--fs-large); line-height: 1.45; max-width: 30em; }
+.crossed .see a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -10px; color: var(--ink); font-size: var(--fs-large); text-underline-offset: 5px; }
+/* Drawn in ink, corrected in copper. */
+.sketch { width: 100%; max-width: 420px; height: auto; overflow: visible; }
+.sketch :is(.d, .h) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: square; }
+.sketch .h { stroke-width: 1; stroke: var(--stone-59); }
+.sketch .c { stroke: var(--copper-54); stroke-width: 2.6; } .sketch .dash { stroke-dasharray: 5 6; }
+.sketch .f { fill: var(--ink); } .sketch text { font: 400 15px var(--text); fill: var(--ink-2); }
+.sketch .b { font: 600 19px var(--display); fill: var(--ink); } .sketch .inv { fill: var(--ivory); } .sketch .faint { fill: var(--stone-48); }
+.sketch .m { text-anchor: middle; } .sketch .e { text-anchor: end; }
+.bg-end { display: grid; grid-template-columns: 1.7fr 1fr; gap: 4svh 6vw; align-items: end; padding-top: clamp(40px, 8svh, 90px); border-top: 2px solid var(--ink); }
+.common { font: 600 var(--fs-statement)/1.02 var(--display); letter-spacing: -.015em; max-width: 15em; text-wrap: balance; }
+.bg-text { display: grid; gap: 18px; }
+.bg-text p:not(.acts) { color: var(--ink-2); }
+/* A phone on its side: the rule across, the drawing and the answer under it. */
+@media (max-width: 959px) and (min-aspect-ratio: 1/1) { .crossed li { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; } .crossed .was { grid-column: 1 / 3; } .bg-line { font-size: var(--fs-section); } }
+/* A strip of the plate above lies over its first 72px: that much taller, the last frame is the letter's alone. */
+main:has(.stage) + .foot { padding-top: calc(15svh + 72px); min-height: calc(100svh + 72px); }
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .building { padding: 8svh var(--pad) 11svh; }
+  .bench { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 4svh; }
+  .flare .shot { margin: 0 calc(var(--pad) * -1) 0 0; }
+  /* The second one lies beside its words. */
+  .job.blank { display: grid; grid-template-columns: 2fr 3fr; gap: 0 16px; align-items: center; } .job.blank .job-text { margin-top: 0; }
+  .fixture { width: 124%; margin: 0 0 0 -20%; }
+  .ivory { margin: -34px 0; clip-path: polygon(34px 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%, 0 34px); }
+  .background { grid-template-columns: minmax(0, 1fr); padding: 9svh var(--pad) 9svh; gap: 20px; }
+  .bg-line { font-size: var(--fs-crossed-title); max-width: none; }
+  .background > .lead { font: 400 var(--fs-large)/1.45 var(--text); letter-spacing: 0; }
+  .crossed, .bg-end { grid-column: 1; }
+  .crossed li { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 0 10px; }
+  .sketch { max-width: 250px; } .sketch text { font-size: 20px; } .sketch .b { font-size: 22px; }
+  .crossed .because { margin-top: 6px; font-size: var(--fs-body); }
+  .bg-end { grid-template-columns: minmax(0, 1fr); padding-top: 34px; }
+  main:has(.stage) + .foot { padding-top: calc(11svh + 34px); }
+}

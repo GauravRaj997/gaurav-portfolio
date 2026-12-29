@@ -1,0 +1,5 @@
+---
+interface Props { of: readonly string[]; title?: string }
+const { of, title = 'What it does not do' } = Astro.props;
+---
+<div class="limits"><h2>{title}</h2><ul>{of.map((text) => <li>{text}</li>)}</ul></div>

@@ -1,0 +1,42 @@
+---
+import '~/styles/loupe.css';
+import { extractDosageDetails, findClosestMedicine } from '~/mechanisms/medread';
+// MedRead as an optical instrument. The sheet and what the reader made of it are invented; how a name is matched and when a person is asked
+// are the program's own rules. src/motion/instruments/loupe.ts moves the glass.
+/** What is written, and what a reader might return for it. */
+const LINES = [['Paracetamol 500 mg 1-0-1', 'Paracetmol 500 mg 1-0-1'], ['Cetirizine 10mg once daily', 'Cetrizine 10mg once daily'], ['Amoxicillin 250 mg 1-1-1', 'Amoxicilin 250 mg 1-1-1']] as const;
+const lines = LINES.map(([written, read]) => { const found = findClosestMedicine(read), { dosage, frequency } = extractDosageDetails(read); return { written, read, ...found, alike: Math.round(found.similarityScore * 100), details: [dosage, frequency].filter(Boolean).join(', ') }; });
+---
+<div class="reader">
+  <slot />
+  <svg class="trace" aria-hidden="true"><path /></svg>
+  <div class="sheet" data-screen="medread">
+    {/* The same sheet twice: as it lies there, and as the glass shows it. */}
+    {['paper', 'glass'].map((kind) => <div class={kind} {...(kind === 'paper' ? { role: 'img', 'aria-label': 'A handwritten prescription, made up for this page: three medicines from Dr Example at Sample Clinic.' } : { 'aria-hidden': 'true' })}><div class="ink">
+      <p class="letterhead"><b>Sample Clinic</b>Dr Example, Reg. No. 0000</p>
+      <p class="written who-for">A. Sample <span>Date 1/1/26</span></p>
+      <p class="rx">Rx</p>
+      {lines.map(({ written, match }) => { const [name, ...rest] = written.split(' '); return <p class="written line"><span class:list={[!match && 'smeared']}>{name}</span> {rest.join(' ')}</p>; })}
+      <p class="written sign">Example</p>
+      <p class="made-up">Made up for this page. Not a prescription.</p>
+    </div></div>)}
+    <div class="loupe needs-js" role="slider" tabindex="0" aria-label="Reading glass" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext={`Line 1. ${lines[0]?.written ?? ''}`}><i class="ring"></i><i class="grip"></i><i class="beam"></i></div>
+  </div>
+  <p class="by-hand needs-js">Take the glass by its handle, or tap a line of the copy.</p>
+  <div class="copy" data-state="clear">
+    <div class="copy-top"><p class="copy-title">Prescription summary</p><p class="badge">82% page confidence</p></div>
+    <ol>{lines.map((l, i) => <li data-line={i}>
+      <p class="name">{l.match ?? l.read}</p>
+      <p class="more">{l.details}</p>
+      <p class="how">{l.match ? `Read as “${l.read.split(' ')[0]}”. ${l.alike}% like ${l.nearest}.` : `No match: ${l.alike}% like ${l.nearest}, and it takes 60%. Shown as it was read.`}</p>
+    </li>)}</ol>
+    <p class="verdict"><b>Clear enough.</b> <span>The typed copy is released. One name found no match, so it stands as it was read.</span></p>
+    <div class="hold" aria-hidden="true"><p>A person looks first.</p></div>
+  </div>
+
+  <form class="certain needs-js" aria-label="How sure the reader is">
+    <label for="conf">How sure the reader is of the page</label><output for="conf" aria-live="off">82%</output>
+    <input id="conf" type="range" min="50" max="99" value="82" aria-valuetext="82%" />
+    <p class="vh" role="status"></p>
+  </form>
+</div>

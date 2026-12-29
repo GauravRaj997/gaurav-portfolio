@@ -1,0 +1,91 @@
+name: GateGard
+order: 3
+pitch: Software that watches a gate through a camera and decides who or what may come in, using rules you set.
+kind: Web app and vision service
+stack: [Python, FastAPI, YOLO, OpenCV, SQLite, React, TypeScript, Docker]
+availability: The source is private and there is no live version.
+
+problem: >-
+  A camera at a gate only records. Someone still has to watch it, know the rules, and act on them the same way every time. Software
+  that recognises objects can help, but it is sometimes unsure, and a gate should not open on a guess.
+solution: >-
+  You choose a camera, mark zones in its picture and write rules, such as "people may enter" or "no bicycles on the walkway".
+  GateGard compares each thing it sees with those rules and answers: allowed, denied, watch this, no rule for it, or not sure
+  enough. It can also compare what it sees with reference pictures you add. Every answer is saved with its reason. An allow opens
+  a simulated door and a deny sounds a simulated alarm.
+contribution: >-
+  I built all of it: the camera and detection pipeline, the rules and decisions, the event log, the operator's screens and the tests.
+  Detection and recognition use existing models. I did not train them.
+
+layers:
+  interface: Screens for the live picture, rules, zones, events and cameras. New events appear without a refresh.
+  logic: What was seen is matched to the rules, the rules settle on one decision, and only then does anything act on it.
+  data: Every decision is stored with its target, confidence, zone, rule and reason. Denied and watched ones keep the picture too.
+  delivery: One Python server runs the pipeline and serves the interface. It has run on my own machine only.
+
+path:
+  - { part: picture, title: Picture, body: "What the camera sees. The detector names each thing and says how sure it is." }
+  - { part: zone, title: Zone, body: "Where it stands, in the zones you marked." }
+  - { part: rules, title: Rules, body: "Every rule that fits it, highest priority first. On a tie, no wins." }
+  - { part: decision, title: Decision, body: "One of five answers, saved with its reason." }
+  - { part: door, title: Door, body: "Only an allow opens it. The door is simulated." }
+
+challenges:
+  - title: Two rules that disagree
+    body: >-
+      One rule allows bicycles and another bans them from the walkway. The rule with the higher priority wins. If both have the same
+      priority, the answer is no. A person can be let in a moment later, and that is easier to put right than the opposite mistake.
+  - title: A detector that is not sure
+    body: >-
+      A detection comes with a confidence score, and a low one is not a weak yes. Below 50 percent GateGard does not look at the rules
+      at all. It records "low confidence" as its own answer, and that answer can never open the door.
+  - title: A camera that never answers
+    body: >-
+      Opening a camera can hang, for example while the computer waits for permission. Left alone, that can freeze the whole server.
+      Opening is given four seconds and does not hold up the other cameras, and a test covers it.
+
+decisions:
+  - title: Seeing, deciding and acting are separate
+    body: >-
+      The detector only says what it saw. The rules only decide. The door and alarm only act. I can test the rules without a camera
+      and change the detector without touching them. The cost is more parts to follow for a small system.
+  - title: No rule is not the same as no
+    body: >-
+      Something no rule covers is recorded as unknown. The door stays shut, but no alarm sounds, and the log shows which rule is
+      missing. The cost is one more kind of answer for the operator to learn.
+  - title: The reason is stored with the answer
+    body: >-
+      Each event names the rule that decided it, so nobody has to work out later why the gate stayed shut. The cost is a log that
+      grows with every detection, because each one is an event.
+
+outcome:
+  - text: A fresh copy, with the interface built, passed 222 of 224 tests.
+    note: Run on 25 December 2026 at commit b8a8012. The two failures are health checks that expect free disk space, and the disk they ran on was over 95 percent full.
+    partial: true
+  - text: The same copy ran from a drawn scene with simulated detections. It gave all five answers, and saved each with its reason.
+    note: That is where these screenshots come from.
+
+limits:
+  - The door and the alarm are simulated. No hardware has been connected.
+  - I have not measured how accurate the detection or the recognition is. The screenshots test the rules, not the detector.
+  - Requiring several frames in a row before a decision is built and tested, but the running app has no setting for it yet and decides on one.
+  - Rules added on the screen are lost when the server restarts.
+  - Zones are typed in as coordinates, not drawn. Tying a rule to a zone works only through the API, because the rules screen has no field for it.
+  - It is not ready to be put on a network. Sign-in and permissions are not finished.
+
+cover:
+  src: ../../../assets/shots/gategard/live-view.webp
+  alt: GateGard's live view of a drawn gate with three zones. A bicycle on the walkway is boxed in red and marked denied, and the event feed beside it gives the reason.
+shots:
+  - src: ../../../assets/shots/gategard/rules.webp
+    alt: A table of seven rules with their priority, target, effect and confidence threshold. Two bicycle rules share priority 8, one allow and one deny.
+    caption: The rules, highest priority first. The two bicycle rules tie, so deny wins on the walkway. Sample rules.
+  - src: ../../../assets/shots/gategard/events.webp
+    alt: The event history, listing time, target, confidence, decision and reason. It shows allowed, denied, monitor and low confidence decisions.
+    caption: Every decision with its reason. Simulated detections on a drawn scene.
+  - src: ../../../assets/shots/gategard/event-detail.webp
+    alt: One event in detail. The saved picture of the drawn gate, with the bicycle, its zone, 86 percent confidence, the denied decision and the rule behind it.
+    caption: One denied event, with the picture saved at that moment. Simulated detection on a drawn scene.
+  - src: ../../../assets/shots/gategard/dashboard.webp
+    alt: The dashboard with one camera, seven rules, 10 denials and 58 events above the camera picture and a bar of allowed, denied and monitored decisions.
+    caption: The dashboard after a test run. The camera is a drawn scene and the detections are simulated.

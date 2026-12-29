@@ -1,0 +1,129 @@
+/* GateGard's instrument: a yard in metal, the rules it meets, and what they say. */
+.gate-tool { position: relative; display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(300px, 1fr); grid-template-rows: auto auto auto; gap: 0 clamp(24px, 3.4vw, 64px); padding: 0 var(--pad) 9svh; color: var(--ivory); }
+/* The model: first its picture, then the thing itself in the same place. */
+.gate-tool:not(.drawn) .camera { width: auto; margin: 0 0 0 calc(var(--pad) * -1); clip-path: none; aspect-ratio: 1.47; max-height: 88svh; touch-action: pan-y; }
+.yard, .yard-still, .yard-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* Its shadow must not end at the edge of a picture. An upright window lets the whole model run off the page instead. */
+@media (min-aspect-ratio: 1/1) { .yard, .yard-still { -webkit-mask: linear-gradient(90deg, var(--black) 90%, transparent); mask: linear-gradient(90deg, var(--black) 90%, transparent); } }
+.yard { opacity: 0; } .live .yard { opacity: 1; } .live .yard-still { visibility: hidden; }
+.yard.over { cursor: grab; } .yard.hand { cursor: grabbing; }
+.drawn :is(.yard, .yard-still, .outcome), .gate-tool:not(.drawn) :is(.camera svg, .gateway) { display: none; }
+.say .outcome { font: 600 clamp(56px, 8.2vw, 158px)/.9 var(--display); letter-spacing: -.02em; margin: 0 0 14px -.04em; white-space: nowrap; }
+.gate-tool:not(.drawn) .reason { min-height: 4.6em; padding: 0 0 18px; }
+.gate-tool > .camera { grid-area: 1 / 1; } .gate-tool > .ask { grid-row: 2; }
+/* What it is, said beside the front corner of the model, where the picture is empty. */
+.yard-note { grid-area: 1 / 1; align-self: end; justify-self: end; z-index: 1; width: 17em; margin: 0 0 6px; font-size: var(--fs-small); line-height: 1.4; color: var(--steel-77); pointer-events: none; }
+.drawn .yard-note { grid-row: 2; width: auto; justify-self: start; padding-top: 8px; }
+/* The answer has the colour of its lamp in the model. */
+[data-outcome=DENIED] .outcome { color: var(--ember-71); } [data-outcome=MONITOR] .outcome { color: var(--copper-85); } :is([data-outcome=UNKNOWN], [data-outcome=LOW_CONFIDENCE]) .outcome { color: var(--steel-80); }
+[data-outcome=ALLOWED] .rules .wins { background: linear-gradient(100deg, var(--white), var(--stone-89)); }
+/* While something is on its way the last answer is over and the next is not there yet. */
+.waiting .seen, .waiting .outcome { opacity: 0; } .waiting .reason { opacity: .2; } .outcome, .reason { transition: opacity var(--t-response); }
+.waiting .rules li { transform: none; background: linear-gradient(90deg, var(--steel-28), var(--steel-26)); color: var(--steel-77); }
+.live .seen { transition: opacity var(--t-press), border-color var(--t-response); }
+.camera { position: relative; margin: 0; clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); width: min(100%, 86svh); }
+.camera svg { display: block; width: 100%; height: auto; }
+/* The picture is the project's own, so its colours are too. */
+.camera { --g-sky: #7f949b; --g-wall: #aea591; --g-plank: #93906f; --g-roof: #7d745f; --g-yard: #686864; --g-post: #3f4b43; --g-shutter: #76897e; --g-slat: #4d5f55; --g-bay: #3c4452; --g-bay-in: #545b69; --g-wood: #57412f; --g-lit: #d3d2b6; --g-lane: #515964; --g-mark: #c9cdca;
+  --g-van: #c5ced0; --g-van-low: #a7aca9; --g-pane: #2c4257; --g-tyre: #1c2f31; --g-lamp: #dfe6e4; --g-bumper: #7d8580; --g-coat: #28607f; --g-legs: #1d3f40; --g-skin: #cf9c76; --g-fur: #4b4128; --g-frame: #a9432d; --g-bag: #a1702a; --g-pocket: #7c541d; --g-green: #18b887; --g-blue: #4b8ff5; --g-amber: #eaa21c; }
+.camera path, .camera circle { stroke: none; }
+.camera .sky { fill: var(--g-sky); } .camera .wall { fill: var(--g-wall); } .camera .roof { fill: var(--g-roof); } .camera .yard { fill: var(--g-yard); } .camera .post { fill: var(--g-post); } .camera .shutter { fill: var(--g-shutter); } .camera .bay { fill: var(--g-bay); } .camera .bay-in { fill: var(--g-bay-in); } .camera .post-brown { fill: var(--g-wood); } .camera .lit { fill: var(--g-lit); } .camera .lane { fill: var(--g-lane); }
+.camera .planks { stroke: var(--g-plank); stroke-width: 1.5; opacity: .6; } .camera .slats { stroke: var(--g-slat); stroke-width: 2; } .camera .dashes { stroke: var(--g-mark); stroke-width: 9; }
+.camera .van { fill: var(--g-van); } .camera .van-low { fill: var(--g-van-low); } .camera .pane { fill: var(--g-pane); } .camera .tyre-block, .camera .grille { fill: var(--g-tyre); } .camera .beam-lamp { fill: var(--g-lamp); } .camera .bumper { fill: var(--g-bumper); } .camera .coat { fill: var(--g-coat); } .camera .legs { fill: var(--g-legs); } .camera .skin { fill: var(--g-skin); } .camera .fur { fill: var(--g-fur); } .camera .bag { fill: var(--g-bag); } .camera .pocket { fill: var(--g-pocket); }
+.camera .tyre { fill: none; stroke: var(--g-tyre); stroke-width: 5; } .camera .frame { fill: none; stroke: var(--g-frame); stroke-width: 6; stroke-linejoin: round; } .camera .strap { fill: none; stroke: var(--g-pocket); stroke-width: 6; }
+.camera .zones path { --z: var(--g-green); stroke: var(--z); stroke-width: 2; stroke-dasharray: 7 6; vector-effect: non-scaling-stroke; fill: color-mix(in srgb, var(--z) 10%, transparent); transition: fill var(--t-response); }
+.zones [data-zone=lane] { --z: var(--g-blue) !important; } .zones [data-zone=service] { --z: var(--g-amber) !important; }
+.camera .zones path.on { fill: color-mix(in srgb, var(--z) 34%, transparent); }
+.tags path { fill: color-mix(in srgb, var(--black) 78%, transparent); } .tags text { font: 500 17px var(--text); fill: var(--white); }
+.things g { cursor: pointer; transition: opacity var(--t-response), filter var(--t-response); }
+@media (hover: hover) { .things g:hover { filter: brightness(1.22); opacity: 1 !important; } }
+/* The detector's own box: a frame and what it thinks it sees. */
+.seen { --c: var(--steel-77); position: absolute; pointer-events: none; border: 2.5px solid var(--c); transition: left var(--t-move) var(--out), top var(--t-move) var(--out), width var(--t-move) var(--out), height var(--t-move) var(--out), border-color var(--t-response); }
+.camera { display: block; } .camera > .seen { margin: 0; }
+.seen b { position: absolute; left: -2.5px; bottom: 100%; padding: 2px 9px 3px; background: var(--c); color: var(--steel-19); font-weight: 600; font-size: var(--fs-small); line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.seen.left b { left: auto; right: -2.5px; } .seen.under b { bottom: auto; top: 100%; }
+.seen[data-outcome=DENIED] { --c: var(--ember-71); }
+.seen[data-outcome=ALLOWED] { --c: var(--ivory); }
+.seen[data-outcome=MONITOR] { --c: var(--copper-85); }
+
+.ask { grid-column: 1; display: flex; flex-wrap: wrap; gap: 14px clamp(20px, 1.8vw, 44px); padding: 18px 0 22px; }
+.ask .sure { flex: 1 1 100%; }
+.ask legend { padding: 0 0 6px; font-size: var(--fs-small); color: var(--steel-77); }
+.ask fieldset { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.ask fieldset label { position: relative; cursor: pointer; }
+.ask input[type=radio] { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.ask fieldset span { display: flex; align-items: center; min-height: 44px; padding: 0 clamp(12px, .95vw, 18px); font-size: var(--fs-small); font-weight: 500; color: var(--steel-96); background: var(--steel-28); clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); transition: background var(--t-response), color var(--t-response), transform var(--t-response) var(--out); }
+@media (hover: hover) { .ask fieldset label:not(:has(:checked)):hover span { background: var(--steel-39); } }
+.ask input:checked + span { background: var(--ivory); color: var(--ink); }
+.ask input:active + span { transform: translateY(2px); transition-duration: var(--t-press); }
+.ask input:focus-visible + span { box-shadow: inset 0 0 0 3px var(--copper-61); }
+.sure { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 14px; font-size: var(--fs-small); }
+.sure output { font: 600 var(--fs-large)/1 var(--display); min-width: 2.8em; font-variant-numeric: tabular-nums; }
+
+.answer { grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: flex-end; }
+.rules { padding-bottom: 22px; }
+.rules-title { font: 500 var(--fs-small)/1.4 var(--text); letter-spacing: 0; color: var(--steel-77); padding-bottom: 8px; }
+.rules li { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: clamp(38px, 5svh, 48px); padding: 0 16px; margin-bottom: 3px; background: linear-gradient(90deg, var(--steel-28), var(--steel-26)); color: var(--steel-77); font-size: var(--fs-note); font-weight: 500; line-height: 1.25; transition: transform var(--t-move) var(--out), background var(--t-response), color var(--t-response), opacity var(--t-response); }
+.rules b { font-weight: 500; }
+.rules i { flex: none; width: 1.9em; font-style: normal; font-variant-numeric: tabular-nums; }
+.rules li > span { flex: 1; }
+/* A rule that fits is pulled out of the rack. The one that decides is lit. */
+.rules .applies { transform: translateX(-20px); background: var(--steel-42); color: var(--white); }
+.rules .wins { transform: translateX(-34px); background: linear-gradient(100deg, var(--copper-78), var(--copper-65)); color: var(--ink); }
+.rules .unread { opacity: .5; }
+.reason { min-height: 4.7em; padding-top: 16px; font-size: var(--fs-body); line-height: 1.5; color: var(--steel-96); max-width: 34em; }
+
+.gateway { grid-column: 1 / 3; position: relative; height: clamp(190px, 33svh, 380px); margin: 0 calc(var(--pad) * -1); overflow: hidden; container-type: size; background: linear-gradient(90deg, var(--stone-78), var(--stone-99) 30%, var(--white) 50%, var(--stone-99) 70%, var(--stone-78)); box-shadow: inset 0 18px 30px -12px color-mix(in srgb, var(--black) 60%, transparent); }
+.gateway p { position: absolute; margin: 0; top: 50%; left: 50%; transform: translate(-50%, -56%); font: 600 min(17.5cqw, 74cqh)/1 var(--display); letter-spacing: -.03em; white-space: nowrap; }
+.beyond { color: var(--ink); }
+.frame-l, .frame-r { position: absolute; inset: 0; width: 50%; }
+.frame-r { left: 50%; }
+.leaf { position: absolute; inset: 0; overflow: hidden; background:
+  linear-gradient(90deg, transparent calc(100% - 3px), var(--steel-67) 0) 0 0 / 100% 100%,
+  repeating-linear-gradient(90deg, color-mix(in srgb, var(--black) 34%, transparent) 0 2px, color-mix(in srgb, var(--steel-80) 26%, transparent) 2px 3px, transparent 3px 11.11%),
+  linear-gradient(var(--steel-52), var(--steel-39) 18%, var(--steel-33) 74%, var(--steel-22)); box-shadow: 0 0 34px color-mix(in srgb, var(--black) 60%, transparent); }
+.leaf.r { background:
+  linear-gradient(270deg, transparent calc(100% - 3px), var(--steel-67) 0) 0 0 / 100% 100%,
+  repeating-linear-gradient(90deg, color-mix(in srgb, var(--black) 34%, transparent) 0 2px, color-mix(in srgb, var(--steel-80) 26%, transparent) 2px 3px, transparent 3px 11.11%),
+  linear-gradient(var(--steel-52), var(--steel-39) 18%, var(--steel-33) 74%, var(--steel-22)); }
+/* One word across both leaves, painted as two halves, so it parts when they do. */
+.leaf.l .stamp { left: 100%; } .leaf.r .stamp { left: 0; }
+.stamp { color: var(--steel-96); }
+[data-outcome=DENIED] .stamp { color: var(--ember-71); }
+[data-outcome=UNKNOWN] .stamp, [data-outcome=LOW_CONFIDENCE] .stamp { color: var(--steel-80); }
+/* The bars that hold it shut. */
+.lock { position: absolute; left: 50%; top: 7%; width: 15cqw; height: 15px; margin-left: -7.5cqw; background: linear-gradient(var(--stone-92), var(--stone-59) 45%, var(--stone-33)); box-shadow: 0 5px 10px color-mix(in srgb, var(--black) 55%, transparent); }
+.lock.low { top: auto; bottom: 7%; }
+
+/* Narrower, there is no empty corner: it stands under the model. */
+@media (max-width: 1279px) { .yard-note { grid-row: 2; justify-self: start; width: auto; margin: 0; padding-top: 6px; } .gate-tool:not(.drawn) .ask { padding-top: 34px; } .gate-tool > .ask { grid-row: 3; } .answer { grid-row: 1 / 4; } }
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .gate-tool { grid-template-columns: minmax(0, 1fr); }
+  /* One column whatever stands in it: the drawing that replaces the model brings its own places. */
+  .gate-tool > *, .gate-tool .answer > * { grid-column: 1; } .gate-tool.drawn .yard-note { grid-row: 6; }
+  .camera, .ask { width: auto; }
+  .camera, .gate-tool:not(.drawn) .camera { margin: 0 calc(var(--pad) * -1); clip-path: none; }
+  /* What is chosen and what happens have to be on one screen: a lower picture, a short answer, and the choices right under it. */
+  .gate-tool:not(.drawn) .camera { aspect-ratio: auto; height: min(100vw, 44svh); max-height: none; }
+  .gate-tool { padding-bottom: 40px; }
+  .say .outcome { font-size: min(13vw, 84px); margin-bottom: 6px; }
+  .ask legend { padding: 0 0 4px; }
+  .tags { display: none; }
+  .camera { overflow: visible; }
+  .gate-tool > .ask, .gate-tool:not(.drawn) .ask { grid-row: 3; padding: 0 0 22px; gap: 10px; }
+  .sure input { grid-column: 1 / -1; }
+  .ask fieldset { gap: 6px; }
+  .ask fieldset span { padding: 0 13px; }
+  .answer { display: contents; }
+  .say { grid-row: 2; padding-top: 14px; }
+  .yard-note { grid-area: 6 / 1; padding: 0; }
+  .rules { padding-bottom: 16px; }
+  .rules li { min-height: 34px; font-size: var(--fs-small); padding: 0 12px; }
+  .rules .applies { transform: translateX(-6px); } .rules .wins { transform: translateX(-12px); }
+  .reason { font-size: var(--fs-note); } .gate-tool:not(.drawn) .reason { min-height: 4.2em; padding-bottom: 8px; }
+  .gateway { grid-column: 1; grid-row: 4; height: 24svh; min-height: 170px; margin-bottom: 34px; }
+  .rules { grid-row: 5; }
+  .lock { height: 11px; width: 26cqw; margin-left: -13cqw; }
+}
+@media (max-width: 899px) { .sure input { grid-column: 1 / -1; } }

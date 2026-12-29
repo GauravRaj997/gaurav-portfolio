@@ -1,0 +1,8 @@
+// node tools/study.mjs <concept> <wide|tall> <name> : the viewer's timeline drawn frame by frame at 60 a second, then backwards. Not a measurement of speed.
+import { chromium } from '@playwright/test'; import { spawn } from 'node:child_process';
+const [concept, shape, name] = process.argv.slice(2), tall = shape === 'tall', b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal'] }), p = await b.newPage({ viewport: tall ? { width: 390, height: 1000 } : { width: 1280, height: 1000 }, deviceScaleFactor: tall ? 2 : 1 });
+await p.goto(`http://127.0.0.1:4936/prototype/g-transformation?concept=${concept}&shape=${shape}`); await p.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 40000 }); await p.waitForTimeout(500);
+const out = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-crf', '21', '-preset', 'veryfast', '-movflags', '+faststart', `out/study-${name}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] });
+const clip = await p.locator('.v-room').boundingBox(), { length, lead } = await p.evaluate(() => ({ length: window.viewer.length, lead: window.viewer.lead })), at = async (t) => { await p.evaluate((x) => { window.viewer.seconds(x); }, t); const f = await p.screenshot({ clip, type: 'jpeg', quality: 90 }); out.stdin.write(f); return f; };
+for (let t = lead * .35; t < length; t += 1 / 30) await at(t); let last; for (let i = 0; i < 24; i++) last = await at(length); void last; for (let t = length; t > lead * .35; t -= .05) await at(t);
+out.stdin.end(); await new Promise((r) => out.on('close', r)); await b.close(); console.log(name);

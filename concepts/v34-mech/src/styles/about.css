@@ -1,0 +1,151 @@
+/* About. The four plates, then five plates in his own words, then the parts list and what comes next. */
+.who { position: relative; min-height: 100svh; padding: calc(82px + 6svh) var(--pad) max(14svh, 104px); display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr auto; gap: 5svh 4vw; background: var(--studio); --ring: var(--ivory); }
+.who h1 { font-size: var(--fs-project-wide); line-height: .88; max-width: 5.4em; align-self: end; }
+.who-text { display: grid; gap: 16px; max-width: 36em; color: var(--stone-86); }
+.who .lead { color: var(--ivory); }
+.tower { --p: min(35vw, 56svh); grid-column: 2; grid-row: 1 / 3; align-self: center; justify-self: center; width: var(--p); }
+.tower li { position: relative; }
+.tower li + li { margin-top: calc(var(--p) * -.575); }
+.tower li:nth-child(1) { z-index: 4; }
+.tower li:nth-child(2) { z-index: 3; }
+.tower li:nth-child(3) { z-index: 2; }
+.tower li:nth-child(4) { z-index: 1; }
+.tower img { width: 100%; height: auto; }
+.tower span { position: absolute; left: 91%; top: 40%; padding: 5px 0 0 34px; border-top: 1px solid var(--stone-63); font: 500 var(--fs-large)/1.2 var(--display); white-space: nowrap; }
+
+/* Each part is a plate laid over the one before, cut at one corner. */
+.cut { --cut: 72px; position: relative; margin-top: calc(var(--cut) * -1); padding: calc(var(--cut) + 9svh) var(--pad); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); overflow: clip; }
+.cut:not(:last-child) { padding-bottom: calc(var(--cut) + 10svh); }
+.cut.left { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut)); }
+.cut h2 { font-size: var(--fs-section); }
+.cut p a, .plaque dd a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+/* The logic plate: one correction, in three moments. */
+.simple { --ring: var(--ink); display: grid; grid-template-columns: 1fr 1.15fr; gap: 9svh 6vw; color: var(--black); background: var(--metal-copper); background-blend-mode: soft-light; }
+.simple h2 { max-width: 6em; }
+.simple-text { display: grid; gap: 14px; max-width: 36em; }
+.moments { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vw; }
+.places { display: grid; gap: 8px; }
+.places p { --h: clamp(64px, 9.5svh, 92px); display: flex; align-items: center; gap: 8px; height: var(--h); padding: 8px 8px 8px 0; color: var(--ash); background: var(--stone-15); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.places b { flex: none; width: clamp(40px, 4.6vw, 66px); text-align: center; font: 600 var(--fs-large)/1 var(--display); }
+.places span { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; padding: 0 clamp(8px, 1.1vw, 16px); font: 600 clamp(1.125rem, 2.2vw, 38px)/1 var(--display); color: var(--ink); background: linear-gradient(160deg, var(--stone-99), var(--stone-87)); box-shadow: inset 0 2px 0 var(--white), inset 0 -3px 0 var(--stone-64); clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
+/* Refused: it never becomes a plate, and is struck out like the rules on the homepage. */
+.places .refused { color: var(--ivory); background: none; box-shadow: inset 0 0 0 1px var(--stone-63); text-decoration: line-through 3px var(--copper); }
+.says { margin-top: 14px; max-width: 26em; }
+
+/* Four subjects, each the width of the page. */
+.unlike { background: linear-gradient(var(--stone-24), var(--carbon)); }
+.unlike-text { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px 6vw; align-items: end; margin-bottom: 7svh; color: var(--stone-86); }
+.unlike-text h2 { font-size: var(--fs-sub); color: var(--ivory); }
+.unlike-text p { max-width: 36em; }
+.unlike li { border-top: 1px solid var(--stone-41); }
+.unlike a { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 3vw; margin: 0 -14px; padding: 2.6svh 14px; text-decoration: none; outline-offset: -3px; }
+.subject { font: 600 var(--fs-project)/1 var(--display); letter-spacing: -.01em; }
+.of { flex: none; font-size: var(--fs-lead); color: var(--stone-86); text-decoration: underline 1px var(--stone-63); text-underline-offset: 5px; }
+@media (hover: hover) { .subject { transition: transform var(--t-move) var(--out); } .unlike a:hover .subject { transform: translateX(18px); } }
+
+/* On paper: the rule, and the screen that keeps it, held under a loupe with the page's own cut corners. */
+.rule { --ring: var(--ink); display: grid; grid-template-columns: repeat(12, 1fr); gap: 5svh 2vw; align-items: start; color: var(--ink); background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); }
+.rule h2 { grid-area: 1 / 1 / 2 / 8; z-index: 1; max-width: 8.4em; }
+.rule-text { grid-area: 2 / 1 / 3 / 6; display: grid; gap: 14px; color: var(--ink-2); }
+.rule figure { grid-area: 1 / 8 / 3 / 13; margin-right: calc(var(--pad) * -1); }
+.loupe, .loupe img { clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% calc(var(--c) * 1.5), 100% calc(100% - var(--c) * 1.5), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c) * 1.5), 0 calc(var(--c) * 1.5)); }
+.loupe { --c: 14%; padding: 3px; overflow: hidden; background: linear-gradient(120deg, var(--copper-91), var(--copper-57) 30%, var(--copper-33) 70%, var(--copper-78)); }
+.loupe img { width: 100%; height: auto; }
+.rule figcaption { padding: 14px 0 0 14%; color: var(--ink-2); font-size: var(--fs-small); }
+
+/* The five homepages before this one, on one shelf, each larger than the last. */
+.again { display: grid; grid-template-columns: 1fr 1.15fr; gap: 9svh 6vw; align-items: end; background: linear-gradient(var(--graphite), var(--carbon)); }
+.again-text { max-width: 36em; color: var(--stone-86); }
+.versions { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1.4fr 1.5fr 1.65fr 1.85fr; gap: 1.4vw; align-items: end; }
+.versions img { width: 100%; height: auto; }
+.versions figcaption { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--stone-41); color: var(--stone-86); font: 500 var(--fs-large)/1.2 var(--display); }
+
+/* The parts list, as on a drawing. */
+.parts { overflow: visible; /* its text is sticky */ display: grid; grid-template-columns: 1fr 1.9fr; gap: 6svh 6vw; align-items: start; color: var(--steel-96); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--white) 2%, transparent) 0 1px, transparent 1px 3px, color-mix(in srgb, var(--black) 14%, transparent) 3px 4px, transparent 4px 7px), linear-gradient(112deg, var(--steel-33), var(--steel-39) 30%, var(--steel-33) 60%, var(--steel-29)); }
+.parts-text { position: sticky; top: 14svh; display: grid; gap: 20px; }
+.parts table { width: 100%; border-collapse: collapse; }
+.parts tr { border-top: 1px solid color-mix(in srgb, var(--steel-80) 34%, transparent); }
+.parts thead tr { border-top: 0; }
+.parts th { font-weight: 500; text-align: left; }
+.parts thead th { padding: 0 0 14px; font: 500 var(--fs-large)/1.15 var(--display); text-align: center; vertical-align: bottom; }
+.parts thead a { display: inline-flex; align-items: flex-end; justify-content: center; min-height: 44px; min-width: 44px; text-underline-offset: 5px; text-decoration-thickness: 1px; text-decoration-color: var(--steel-59); }
+.parts tbody th { padding: 8px 12px 8px 0; }
+.mark-on { display: block; width: 100%; height: 18px; background: linear-gradient(100deg, var(--copper-78), var(--copper-61)); clip-path: polygon(6px 0, 100% 0, 100% 12px, calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.parts td { width: 15%; padding: 0 1.2vw; }
+
+.plaque { --ring: var(--ink); display: grid; grid-template-columns: 1.3fr 1fr; gap: 9svh 6vw; align-items: start; padding-bottom: calc(var(--cut) + 9svh); color: var(--ink); background: linear-gradient(170deg, var(--stone-96), var(--stone-89)); }
+.wants { display: grid; justify-items: start; gap: 18px; max-width: 46em; }
+.wants h2 { margin-bottom: 12px; }
+.wants p:not(.lead, .acts) { color: var(--ink-2); max-width: 36em; }
+.plaque dl { display: grid; gap: 30px; }
+.plaque dt { color: var(--ink-2); font-size: var(--fs-note); }
+.plaque dd { margin: 2px 0 0; font: 500 var(--fs-sub)/1.1 var(--display); }
+.plaque dd span { display: block; margin-top: 10px; font: 400 var(--fs-body)/1.5 var(--text); color: var(--ink-2); }
+.plaque dd a { text-decoration-color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+
+@media (max-width: 1180px) {
+  .tower { --p: min(31vw, 56svh); justify-self: start; }
+  .parts thead th { padding-inline: 4px; font-size: var(--fs-small); }
+}
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .who { min-height: 0; display: flex; flex-direction: column; gap: 26px; padding: 108px var(--pad) 12svh; }
+  .who h1 { font-size: var(--fs-project-wide-tall); align-self: start; }
+  .tower { --p: min(64vw, 420px); order: 3; align-self: flex-start; margin: 14px 0 0 -4vw; }
+  .cut { --cut: 34px; }
+  .cut h2 { font-size: var(--fs-section-tall); }
+  .simple, .unlike-text, .again, .moments { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .moments { gap: 34px; margin-top: 12px; }
+  .unlike-text { margin-bottom: 5svh; }
+  .subject { font-size: min(11.4vw, 84px); }
+  .rule { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
+  .rule figure { margin: 6px calc(var(--pad) * -1) 0 0; padding: 0; }
+  .versions { grid-template-columns: 1fr 1fr; gap: 26px 14px; }
+  .versions li:last-child { grid-column: 1 / -1; }
+  .places b { width: 52px; } .places span { padding-inline: 14px; font-size: min(5.6vw, 34px); }
+  .parts { grid-template-columns: minmax(0, 1fr); }
+  .parts-text { position: static; }
+  .parts thead th { height: 124px; padding: 0 0 10px; }
+  .parts thead a { writing-mode: vertical-rl; rotate: 180deg; justify-content: flex-start; align-items: center; white-space: nowrap; }
+  .parts td { width: 14%; }
+  .plaque { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  .who { padding-top: 92px; }
+  .tower { --p: min(32vw, 84svh, 44vw - 134px); justify-self: start; } /* the last: room for the names beside the plates */
+  .parts-text { position: static; }
+}
+@media (max-width: 359px) { .parts tbody th { font-size: var(--fs-small); padding-right: 4px; } } /* four marks of 44px beside the longest name */
+/* A browser set to larger text: the names of the projects stand upright over their columns, and the words beside the plates may wrap. */
+.large .parts { grid-template-columns: minmax(0, 1fr); } .large .parts-text { position: static; }
+.large .parts thead a { writing-mode: vertical-rl; align-items: center; } .large .parts tbody th { font-size: min(1.1rem, 5.6vw); padding-right: 4px; } .large .parts table { table-layout: fixed; } .large .parts td { width: auto; }
+.large .tower { --p: min(24vw, 50svh); justify-self: start; } .large .tower span { padding-left: 12px; white-space: normal; font-size: min(1.125rem, 6vw); }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) { .large .tower { --p: min(58vw, 420px); } }
+.large :is(.simple, .moments, .unlike-text, .again) { grid-template-columns: minmax(0, 1fr); } .large .places p { height: auto; min-height: var(--h); flex-wrap: wrap; } .large .unlike a { flex-wrap: wrap; }
+.again {align-items:center;grid-template-columns: .8fr 1.35fr}
+.history {display:grid;gap:1.5em}
+.history a {text-underline-offset:.3em}
+.selector {display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--stone-41)}
+.selector button,.again dialog button,.parts summary {font:500 var(--fs-large)/1.2 var(--display);cursor:pointer;min-height:48px;color:inherit;background:none;border:0}
+.selector button[aria-pressed=true],.selector button:hover,.again dialog button {color:var(--ink);background:var(--ivory)}
+.proofs button {display:block;width:100%;border:none;padding:0;cursor:zoom-in;background:none}
+.proofs img,.again dialog img {display:block;width:100%;height:auto}
+.proofs figure {margin:0}
+/* Without JavaScript nothing can choose a version, so all of them show. */
+.nojs .proofs {display:grid;grid-template-columns:1fr 1fr;gap:1.5em}
+.nojs .proofs figure[hidden] {display:block !important} /* base.css hides with the same force */
+.proofs button:disabled {cursor:default}
+.proofs figcaption {padding-top:1em;color:var(--stone-86);min-height:4em}
+.again dialog {border:none;background:var(--carbon);padding:0;max-width:94vw}
+.again dialog::backdrop {background:var(--carbon);opacity:.92}
+.again dialog button {position:absolute;right:0;top:0;padding-inline:1em}
+.parts summary {border-block:1px solid var(--steel-80);padding-block:1em;margin-bottom:1em}
+.parts-text {position:static}
+@media (max-width:899px){
+ .again {grid-template-columns:minmax(0,1fr)}
+ .cut {padding-block:calc(var(--cut) + 4svh)}
+ .cut:not(:last-child){padding-bottom:calc(var(--cut) + 5svh)}
+ .history{gap:1em}
+}

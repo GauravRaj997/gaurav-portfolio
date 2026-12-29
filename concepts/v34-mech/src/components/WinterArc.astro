@@ -1,0 +1,24 @@
+---
+import '~/styles/winter-arc.css';
+import Btn from './Btn.astro';
+import Dial from './Dial.astro';
+interface Props { pitch: string }
+const { pitch } = Astro.props;
+/** Never broken at its hyphen. */
+const [before, after] = pitch.split('90-day');
+---
+<article class="arc" id="winter-arc" aria-labelledby="arc-h">
+  <header>
+    <h2 id="arc-h">Winter Arc</h2>
+    <div class="arc-text">
+      <p class="lead">{before}<span class="whole">90-day</span>{after}</p>
+      <p class="acts"><Btn look="solid" href="/work/winter-arc">Read the case study</Btn></p>
+    </div>
+  </header>
+  <Dial>
+    <div class="arc-side">
+      <p class="turn">You set four times. The rest of the day follows. <span class="needs-js">Turn one.</span></p>
+      <p class="built">React Native, Expo, TypeScript. The dial and the list run the app's own schedule rule on a sample day.</p>
+    </div>
+  </Dial>
+</article>

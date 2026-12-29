@@ -1,0 +1,43 @@
+---
+import { EMAIL } from '~/site';
+import Btn from './Btn.astro';
+/** The names and limits are those of src/lib/contact.ts. Its states are driven by src/motion/scenes/form.ts. */
+interface Props { siteKey: string }
+const { siteKey } = Astro.props;
+const FIELDS = [
+  { name: 'name', label: 'Your name', autocomplete: 'name', type: 'text' },
+  { name: 'email', label: 'Your email', autocomplete: 'email', type: 'email' },
+  { name: 'subject', label: 'Subject', autocomplete: 'off', type: 'text' },
+] as const;
+---
+{/* method="dialog" sends nothing: until the script is ready, Enter must not put a message in the address bar. */}
+<form class="note" method="dialog" novalidate data-key={siteKey} aria-label="Message to Gaurav">
+  {FIELDS.map(({ name, label, autocomplete, type }) => <div class={`slot of-${name}`}>
+    <label for={name}>{label}</label>
+    <div class="edge"><input id={name} name={name} type={type} autocomplete={autocomplete} required aria-describedby={`${name}-bad`} /></div>
+    <p class="bad" id={`${name}-bad`}></p>
+  </div>)}
+  <div class="slot of-message">
+    <label for="message">What you need</label>
+    <div class="edge"><textarea id="message" name="message" rows="6" required aria-describedby="message-bad"></textarea></div>
+    <p class="bad" id="message-bad"></p>
+  </div>
+  <div class="vh" aria-hidden="true"><label for="extra">Leave this empty</label><input id="extra" name="extra" tabindex="-1" autocomplete="off" /></div>
+  <div class="slot of-token">
+    <div class="check" id="token" tabindex="-1" role="group" aria-label="Visitor check" aria-describedby="token-bad"></div>
+    <p class="bad" id="token-bad"></p>
+  </div>
+  <div class="send">
+    <Btn look="solid" type="submit">Send the message</Btn>
+    <p class="said" role="status"></p>
+  </div>
+</form>
+<div class="sent" hidden>
+  <h2 tabindex="-1">Your message is on its way.</h2>
+  <p>The mail service has accepted it. Any answer will come to <b class="sent-to"></b>.</p>
+  <p class="acts"><Btn data-again>Write another</Btn><Btn look="quiet" href="/#work">Back to the work</Btn></p>
+</div>
+<div class="failed" hidden role="alert">
+  <p class="why-not"></p>
+  <p><a class="by-email" href={`mailto:${EMAIL}`}>Open it in your email app instead</a></p>
+</div>

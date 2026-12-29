@@ -1,0 +1,121 @@
+/* The design tokens of design_system.md. Everything else uses these names; no component holds a raw colour, type size, time or easing. */
+:root {
+  /* Brand */
+  --carbon: #141412;
+  --graphite: #22221f;
+  --ivory: #eeece4;
+  --copper: #e66a36;
+  --ash: #a3a49b;
+  --ink: #1b1b18;
+  --ink-2: #55554d;
+  --line: #3c3b36;
+  --white: #ffffff;
+  --black: #000000;
+
+  /* Enamel, graphite and the unlit bench. The number is lightness. */
+  --stone-15: #0c0c0b; --stone-20: #171614; --stone-23: #1f1e1b; --stone-24: #201f1b; --stone-26: #262521;
+  --stone-29: #2c2b27; --stone-33: #37362f; --stone-38: #45433a; --stone-41: #4b4a44;
+  --stone-42: #4f4d46; --stone-44: #55534c; --stone-48: #5f5e55; --stone-53: #6d6b62; --stone-58: #7d7b71;
+  --stone-59: #807e75; --stone-63: #8f8a7c; --stone-64: #8d8c82; --stone-78: #b9b7ac; --stone-83: #c9c7bd;
+  --stone-86: #d3d1c7; --stone-87: #d9d5c6; --stone-89: #dddbd1; --stone-92: #e6e4da; --stone-96: #f4f2ea;
+  --stone-99: #fffaf4;
+
+  /* The studio: one lamp behind the letter, one pool of light on the floor, and dark. */
+  --studio-1: #57524a; --studio-2: #2b2925; --studio-3: #171614; --studio-lit: #6e6659; --studio-floor: #8a7f6c;
+
+  /* Bare copper, from the bottom of a cut to its lit edge. */
+  --copper-18: #1c0d06; --copper-26: #3d1606;
+  --copper-33: #5a240e; --copper-34: #5b2610; --copper-42: #7a3617; --copper-47: #8f431f;
+  --copper-52: #a84420; --copper-54: #a5552f; --copper-57: #b45a31; --copper-61: #cf5826;
+  --copper-65: #cf744a; --copper-67: #cf7c54; --copper-70: #d88659; --copper-71: #e08a5e; --copper-75: #e79a72;
+  --copper-78: #ff9a68; --copper-83: #ffb27a; --copper-85: #f6c3a5; --copper-86: #ffc3a0; --copper-91: #ffd9c4;
+  --copper-96: #fff0d8; --copper-96b: #fff0e6;
+
+  /* Copper that is hot. */
+  --ember-71: #ef7d4b; --ember-73: #ff7d40;
+
+  /* Blued steel. */
+  --steel-19: #0b1521; --steel-22: #101c29; --steel-26: #1a2430; --steel-28: #1b2b3b; --steel-29: #1d2d3e;
+  --steel-33: #24384d; --steel-39: #35475c; --steel-42: #35506c; --steel-46: #3f5b78; --steel-52: #4d6b8a;
+  --steel-59: #64809e; --steel-67: #7e98b5; --steel-77: #9fb8d2; --steel-80: #a9c2dc; --steel-96: #eef3f8;
+
+  /* Type */
+  --display: 'Clash Display', 'Clash stand-in', sans-serif;
+  --text: 'General Sans', 'General stand-in', system-ui, sans-serif;
+
+  --fs-small: 0.9375rem;
+  --fs-note: 1rem;
+  --fs-body: 1.0625rem;
+  --fs-large: 1.125rem;
+  --fs-button-large: 1.25rem;
+  --fs-key: 24px;
+
+  --fs-crossed-title: min(12.6vw, 88px);
+  --fs-role-tall: min(32px, 8.3vw);
+
+  --fs-plate-tall: 34px;
+
+  /* The opening: name, role, sentence are 1 to .39 to .18, so that the second and third are read too. */
+  --fs-masthead: min(8.5vw, 17.4svh);
+  --fs-pitch: clamp(1.125rem, min(1.55vw, 2.8svh), 1.75rem);
+  --fs-role: clamp(30px, min(3.3vw, 6svh), 72px);
+  --fs-section: clamp(44px, min(5.6vw, 10.4svh), 104px);
+  --fs-invite-line: clamp(38px, min(4.5vw, 8.4svh), 84px);
+  --fs-plate: clamp(26px, 2.35vw, 44px);
+  --fs-project: clamp(52px, 7.4vw, 140px);
+  --fs-lead: clamp(1.125rem, 1.45vw, 1.5rem);
+  --fs-project-wide: clamp(56px, 8.4vw, 168px);
+  --fs-project-full: clamp(64px, 12.6vw, 250px);
+  --fs-tool: clamp(24px, 2.2vw, 38px);
+  --fs-milled: clamp(34px, 11.35vw, 236px);
+  --fs-close: clamp(48px, min(7.4vw, 13.5svh), 156px);
+
+  --fs-section-tall: clamp(28px, 9.1vw, 72px);
+  --fs-project-tall: clamp(52px, 17.6vw, 150px);
+  --fs-project-full-tall: clamp(44px, 16vw, 150px);
+  --fs-project-wide-tall: clamp(50px, 15.4vw, 130px);
+  --fs-invite-tall: clamp(50px, 15vw, 120px);
+
+  --fs-sub: clamp(30px, 2.8vw, 52px);
+  --fs-menu: clamp(40px, 12.5vw, 64px);
+  --fs-caption: clamp(1rem, 1.35vw, 1.375rem);
+
+  --fs-verdict: clamp(1.25rem, 1.7vw, 1.75rem);
+  --fs-crossed: clamp(27px, 2.75vw, 52px);
+  --fs-statement: clamp(28px, 3.6vw, 68px);
+  --fs-problem: clamp(25px, 3.1vw, 58px);
+  --fs-proof: clamp(1.125rem, 1.45vw, 1.625rem);
+  --fs-address: clamp(26px, 3.55vw, 68px);
+  --fs-address-tall: min(7.6vw, 56px); /* the part before the at sign fits its plate from 320px on */
+  --fs-fact: clamp(1.3125rem, 1.75vw, 2rem);
+
+  /* Time and easing; src/motion/tokens.ts holds the same numbers for scripted movement. */
+  --t-press: 60ms; --t-response: 280ms; --t-move: 500ms; --t-screen: 600ms; --t-reveal: 800ms; --t-glint: 850ms;
+  --out: cubic-bezier(.16, 1, .3, 1);
+  --in-out: cubic-bezier(.7, 0, .2, 1);
+  --glint: cubic-bezier(.4, 0, .3, 1);
+
+  /* Space and cut corners */
+  --pad: clamp(20px, 4vw, 72px);
+  --ch: 12px;
+
+  /* Film grain. One small tile, never repainted. It also hides banding in the light falloff. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .6 0 0 0 0 .58 0 0 0 1.4 -.3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  :root { --fs-masthead: min(16.2vw, 10.4svh); }
+}
+
+/* Every page opens and closes in this room. */
+:root { --studio: radial-gradient(60vw 16svh at 72% 95%, color-mix(in srgb, var(--studio-floor) 60%, transparent), transparent 74%), radial-gradient(46vw 66svh at 72% 42%, var(--studio-1), var(--studio-2) 56%, transparent), var(--studio-3); }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  :root { --studio: radial-gradient(120vw 9svh at 55% 66%, color-mix(in srgb, var(--studio-floor) 58%, transparent), transparent 74%), radial-gradient(110vw 40svh at 60% 44%, var(--studio-1), var(--studio-2) 60%, transparent), var(--studio-3); }
+}
+
+/* Brushed plate: the grain is a rendered picture (scripts/render-stills.ts), the light on it is the letter's, a bright band that falls off. */
+:root {
+  --brush: url('../assets/stills/grain.webp') 0 0 / 900px 450px;
+  --metal-copper: var(--brush), linear-gradient(104deg, var(--copper-61) 0 10%, var(--copper-75) 34%, var(--copper-67) 50%, var(--copper-61) 80%, var(--copper-57));
+  --metal-steel: var(--brush), linear-gradient(104deg, var(--steel-29) 0 10%, var(--steel-42) 34%, var(--steel-33) 50%, var(--steel-28) 80%, var(--steel-26));
+}

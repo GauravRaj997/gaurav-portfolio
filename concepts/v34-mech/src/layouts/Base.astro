@@ -1,0 +1,55 @@
+---
+import '~/styles/tokens.css';
+import '~/styles/base.css';
+import '~/styles/button.css';
+import '~/styles/chrome.css';
+import '~/styles/studio.css';
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import card from '~/assets/stills/letter.webp';
+import Footer from '~/components/Footer.astro';
+import Header from '~/components/Header.astro';
+import { NAME } from '~/site';
+
+interface Props { title: string; description: string; /** Picture shown when the page is shared. */ image?: ImageMetadata; /** Structured data. */ facts?: object }
+const { title, description, image = card, facts } = Astro.props;
+const TYPE = ['clash-display@500,600', 'general-sans@400,500,600'].map((family) => `https://api.fontshare.com/v2/css?f[]=${family}&display=swap`);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const shared = await getImage({ src: image, width: 1200, height: 630, fit: 'contain', background: image === card ? '#24221f' : '#141412', format: 'jpg' });
+---
+<!doctype html>
+<html lang="en" class="nojs still flat">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={NAME} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(shared.src, Astro.site)} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#141412" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+  <!-- One request per family: asked for two at once, Fontshare has answered with only the first. -->
+  <!-- Fetched at once, applied by early.js when they arrive: as ordinary stylesheets they would hold back the first paint for as long as Fontshare takes. -->
+  {TYPE.map((href) => <link rel="preload" as="style" href={href} data-type />)}
+  <noscript>{TYPE.map((href) => <link rel="stylesheet" href={href} />)}</noscript>
+  <script is:inline src="/early.js"></script>
+  {facts && <script type="application/ld+json" set:html={JSON.stringify(facts).replaceAll('<', '\\u003c')} />}
+  <slot name="head" />
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <Header />
+  <main id="main"><slot /></main>
+  <Footer />
+</body>
+</html>

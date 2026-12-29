@@ -1,0 +1,58 @@
+---
+// Not part of the site: astro.config.mjs adds this page only when PROTOTYPE=1. Plays the same object, poses and page as the homepage, under a time control.
+import '~/styles/tokens.css';
+import '~/styles/base.css';
+import '~/styles/button.css';
+import '~/styles/board.css';
+import './viewer.css';
+import Board from '~/components/Board.astro';
+import Sum from '~/components/Sum.astro';
+import { PHASES } from '~/object/mechanism';
+const films = import.meta.glob<string>('./media/*.mp4', { query: '?url', import: 'default', eager: true });
+const film = (name: string) => films[`./media/${name}.mp4`];
+const TYPE = ['clash-display@500,600', 'general-sans@400,500,600'].map((f) => `https://api.fontshare.com/v2/css?f[]=${f}&display=swap`);
+const COMPARE = [['v33', 'V3.3', 'Diagonal light wipe over a letter that never moves.'], ['v34', 'Earlier V3.4', 'Two shutters open from the middle. The letter still does not move.']] as const;
+---
+<!doctype html>
+<html lang="en" class="js">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>G transformation, prototype viewer</title>{TYPE.map((href) => <link rel="stylesheet" href={href} />)}</head>
+<body>
+  <header class="v-head"><h1>G transformation</h1><nav aria-label="Pages"><a href="/">Homepage with the new opening</a><a href="#compare">Compare with before</a></nav></header>
+  <main>
+    <section class="v-stage" data-shape="wide" aria-label="Live prototype">
+      <div class="v-room">
+        <div class="behind"><Board under={1} /></div>
+        <canvas aria-hidden="true"></canvas>
+        <div class="v-side">
+          <div class="p-logic"><h2>Logic</h2><dl class="sum"><Sum /></dl><p class="why" role="status"></p></div>
+          <div class="p-data"><h2>Data</h2><table class="rows"><caption>Match 2, as it would be stored</caption><thead><tr><th scope="col">Team</th><th scope="col">Place</th><th scope="col">Kills</th></tr></thead><tbody><Sum rows /></tbody></table></div>
+        </div>
+        <div class="entry-host"></div>
+        <div class="v-names" aria-hidden="true" hidden></div>
+      </div>
+    </section>
+    <section class="v-panel" aria-label="Controls">
+      <div class="v-line"><output class="v-phase"></output><output class="v-at"></output><output class="v-fps"></output></div>
+      <div class="v-scrub"><input type="range" min="0" max="1000" step="1" value="0" aria-label="Timeline" /><ol class="v-marks">{PHASES.map(([name, at]) => <li data-at={at}><span>{name}</span></li>)}</ol></div>
+      <div class="v-line v-play">
+        <button type="button" data-do="play">Play</button><button type="button" data-do="pause">Pause</button><button type="button" data-do="replay">Replay</button><button type="button" data-do="reverse">Reverse</button><button type="button" data-do="reset">Reset</button>
+        <button type="button" data-do="back">Previous phase</button><button type="button" data-do="next">Next phase</button>
+      </div>
+      <div class="v-line">
+        <fieldset><legend>Speed</legend>{[.25, .5, 1].map((s) => <label><input type="radio" name="speed" value={s} checked={s === 1} /><span>{s}×</span></label>)}</fieldset>
+        <fieldset><legend>Preview</legend>{[['wide', 'Desktop'], ['tall', 'Mobile']].map(([v, n], i) => <label><input type="radio" name="shape" value={v} checked={i === 0} /><span>{n}</span></label>)}</fieldset>
+        <fieldset><legend>Mechanism</legend>{[['chassis', 'A, expanding chassis'], ['nested', 'B, sliding slats'], ['folding', 'C, folding leaves']].map(([v, n], i) => <label><input type="radio" name="concept" value={v} checked={i === 0} /><span>{n}</span></label>)}</fieldset>
+        <fieldset><legend>Inspect</legend>{[['names', 'Name the parts'], ['tint', 'Colour the parts'], ['edges', 'Edges'], ['wire', 'Wireframe'], ['plane', 'Display plane']].map(([v, n]) => <label><input type="checkbox" name="inspect" value={v} /><span>{n}</span></label>)}</fieldset>
+      </div>
+    </section>
+    <section class="v-compare" id="compare" aria-labelledby="cmp-h">
+      <div class="v-line"><h2 id="cmp-h">Before and after</h2><button type="button" data-do="together">Play all three together</button></div>
+      <div class="v-three">
+        {COMPARE.map(([id, name, what]) => <figure>{film(id) && <video src={film(id)} muted playsinline preload="auto"></video>}<figcaption><b>{name}</b> {what} <i>Recording</i></figcaption></figure>)}
+        <figure>{film('new') && <video src={film('new')} muted playsinline preload="auto"></video>}<figcaption><b>New V3.4</b> The metal itself moves and becomes the frame. <i>Recording. The live one is above.</i></figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <script>import './viewer';</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+---
+// Who he is, in his own words: every personal line comes from "Said by Gaurav for About" in Brain.md.
+import '~/styles/about.css';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import unsure from '~/assets/cuts/look-unsure.webp';
+import v33 from '~/assets/v33.jpg';
+import v1 from '../../assets/shots/portfolio/v1.webp';
+import v2 from '../../assets/shots/portfolio/v2.webp';
+import v31 from '../../assets/shots/portfolio/v3-1.webp';
+import v32 from '../../assets/shots/portfolio/v3-2.webp';
+import v3 from '../../assets/shots/portfolio/v3.webp';
+import data from '~/assets/stills/plate-data.webp';
+import delivery from '~/assets/stills/plate-delivery.webp';
+import face from '~/assets/stills/plate-interface.webp';
+import logic from '~/assets/stills/plate-logic.webp';
+import Btn from '~/components/Btn.astro';
+import Base from '~/layouts/Base.astro';
+import { GITHUB, NAME, PERSON } from '~/site';
+
+/** The correction IGRI has to make when first and second were entered the wrong way round: how it starts, what goes wrong, what works. */
+const MOMENTS = [
+  { rows: [['1st', ['Bravo']], ['2nd', ['Alpha']]], says: 'Entered the wrong way round. Alpha should be first.' },
+  { rows: [['1st', ['Bravo', 'Alpha']], ['2nd', []]], says: 'Move Alpha first and both teams are 1st. The database refuses it.' },
+  { rows: [['1st', ['Alpha']], ['2nd', ['Bravo']]], says: 'Take both out, put both back, in one step. Now it saves.' },
+] as const;
+const SUBJECTS = [['Ranking', 'IGRI', '/work/igri'], ['Scheduling', 'Winter Arc', '/work/winter-arc'], ['Seeing and deciding', 'GateGard', '/work/gategard'], ['Imperfect information', 'MedRead', '/work/medread']] as const;
+const VERSIONS = [
+  ['V1', v1, 'A serif headline and a drawn rosette. No metal yet.'], ['V2', v2, 'dark, with the name in capitals around a metal G'],
+  ['V3', v3, 'a pale studio, the name in one line above the G'], ['V3.1', v31, 'the same studio, with a finer G'], ['V3.2', v32, 'a dark studio, the G large beside the name'],
+  ['V3.3', v33, 'I rewrote About in my own words. The first thing I built finally gets a mention.'],
+] as const;
+const PLATES = [['Interface', face], ['Logic', logic], ['Data', data], ['Delivery', delivery]] as const;
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+/** Every tool in the projects' own lists, the most used first. */
+const tools = [...new Set(work.flatMap((p) => p.data.stack))].map((tool) => ({ tool, used: work.map((p) => p.data.stack.includes(tool)) }))
+  .sort((a, b) => b.used.filter(Boolean).length - a.used.filter(Boolean).length);
+---
+<Base title={`About ${NAME}`} description="Software engineer, full stack. What I like building, how I decide, and what I want to build next." facts={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: PERSON }}>
+  <section class="who" aria-labelledby="who-h">
+    <h1 id="who-h">I like the moment it starts working.</h1>
+    <div class="who-text">
+      <p class="lead">I am {NAME}, a software engineer, full stack.</p>
+      <p>The first thing I made was a fan website for SoulCity. I still like the same part of building something. One minute it’s just an idea in my head. Then I can click on it and see it work.</p>
+    </div>
+    <ul class="tower" aria-label="The four layers I build">
+      {PLATES.map(([name, src]) => <li><Image src={src} widths={[420, 800, 1220]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 70vw, 36vw" loading="eager" alt="" /><span>{name}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="simple cut" aria-labelledby="simple-h">
+    <h2 id="simple-h">It only looks simple</h2>
+    <div class="simple-text">
+      <p class="lead">I like problems that look simple on the screen and have a lot going on underneath.</p>
+      <p>Take a leaderboard: add the points, sort the teams. Then two teams have to swap places. In IGRI the old results come out and the corrected ones go in as a single step. Either all of it saves or none of it does.</p>
+      <p><a href="/work/igri#swap-h">Try the swap on IGRI's page</a></p>
+    </div>
+    <ol class="moments">
+      {MOMENTS.map(({ rows, says }) => <li>
+        <div class="places">{rows.map(([place, teams]) => <p><b>{place}</b>{teams.map((team, i) => <span class:list={[i > 0 && 'refused']}>{team}</span>)}</p>)}</div>
+        <p class="says">{says}</p>
+      </li>)}
+    </ol>
+  </section>
+
+  <section class="unlike cut left" aria-labelledby="unlike-h">
+    <div class="unlike-text"><h2 id="unlike-h">Never the same app twice</h2><p>I don't enjoy building the same kind of app again and again. Each project was a chance to explore something else.</p></div>
+    <ul>{SUBJECTS.map(([subject, name, href]) => <li><a href={href}><span class="subject">{subject}</span><span class="of">{name}</span></a></li>)}</ul>
+  </section>
+
+  <section class="rule cut" aria-labelledby="rule-h">
+    <h2 id="rule-h">A confident wrong answer is more dangerous than no answer.</h2>
+    <div class="rule-text">
+      <p>If the camera is not sure who is there, why open the gate? If the medicine's name is not clear, why guess? The software should say it does not know, and ask a person to check.</p>
+      <p><a href="/work/gategard">See how GateGard decides</a></p>
+    </div>
+    <figure><div class="loupe"><Image src={unsure} widths={[480, 800, 1296]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 92vw, 40vw" loading="lazy" alt="GateGard's event log. A person seen with 41 percent confidence is marked low confidence, because it is below the threshold of 0.50." /></div><figcaption>GateGard's event log. Simulated detections.</figcaption></figure>
+  </section>
+
+  <section class="again cut left" aria-labelledby="again-h">
+    <div class="history"><h2 id="again-h">The annoying part</h2>
+    <p class="again-text">I never quite leave things alone. Take this site. It worked six versions ago.</p>
+    <div class="selector needs-js" role="group" aria-label="Portfolio version">
+    {VERSIONS.map(([name],i)=><button type="button" aria-pressed={i===5 ? 'true':'false'}>{name}</button>)}
+    </div>
+    <a href="/">Open the current G</a></div>
+    <div class="proofs" aria-live="polite">
+    {VERSIONS.map(([name,src,looks],i)=><figure hidden={i!==5}><button type="button" disabled aria-label={'Enlarge '+name}><Image src={src} alt={name+' portfolio'} loading="lazy" /></button><figcaption>{name} / {looks.charAt(0).toUpperCase()+looks.slice(1).replace(/\.$/,'')}.</figcaption></figure>)}
+    </div>
+    <dialog aria-label="Portfolio preview"><button>Close</button><img alt="Selected portfolio version" /></dialog>
+  </section>
+
+  <section class="plaque cut left" aria-labelledby="plaque-h">
+    <div class="wants">
+      <h2 id="plaque-h">What I want next</h2>
+      <p class="lead">I want to take a product from the first rough idea all the way to the people who use it.</p>
+      <p>I want teammates who question my decisions, let me question theirs and teach me things I couldn’t figure out on my own.</p>
+      <p class="acts"><Btn href="/#work">See the work</Btn></p>
+    </div>
+    <dl>
+      <div><dt>Education</dt><dd>MCA, IGNOU, Delhi <span>Master of Computer Applications, Indira Gandhi National Open University, Delhi. Finished in July 2026.</span></dd></div>
+      <div><dt>Code</dt><dd><a href={GITHUB} target="_blank" rel="noopener">On GitHub since 2023</a></dd></div>
+    </dl>
+  </section>
+  <section class="parts cut" aria-labelledby="parts-h">
+    <div class="parts-text">
+      <h2 id="parts-h">What I build with</h2>
+      <p>I built all four layers of each project myself: interface, logic, data and delivery. Where I used someone else's work, like the models GateGard sees with, the project page says so.</p>
+      <p>I use Claude and ChatGPT to explore ideas, work faster, debug, review code and compare approaches. The most useful part is trying several approaches quickly and challenging my own decisions.</p>
+      <p>A copper mark means the project uses the tool.</p>
+    </div>
+    <details><summary>Explore the tools by project</summary><table>
+      <thead><tr><th scope="col"><span class="vh">Tool</span></th>{work.map((p) => <th scope="col"><a href={`/work/${p.id}`}>{p.data.name}</a></th>)}</tr></thead>
+      <tbody>{tools.map(({ tool, used }) => <tr><th scope="row">{tool}</th>{used.map((yes) => <td>{yes && <span class="mark-on"><span class="vh">Used</span></span>}</td>)}</tr>)}</tbody>
+    </table></details>
+  </section>
+
+</Base>
+<script>import '~/motion/about';</script>
+
+<script>
+  const archive = document.querySelector('.again');
+  if (archive) {
+    const buttons = archive.querySelectorAll<HTMLButtonElement>('.selector button');
+    const frames = archive.querySelectorAll('figure');
+    const dialog = archive.querySelector('dialog');
+    buttons.forEach((btn,i)=>btn.onclick=()=>{
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      frames.forEach((frame,j)=>frame.hidden=i!==j);
+    });
+    frames.forEach(frame=>{ const enlarge=frame.querySelector('button'); if(!enlarge) return;
+     enlarge.disabled=false; // disabled in the page: without this script it could do nothing
+     enlarge.addEventListener('click',()=>{
+      const photo=dialog?.querySelector('img');
+      if(photo && dialog){photo.src=frame.querySelector('img')?.currentSrc ?? '';dialog.showModal();}
+    }); });
+    dialog?.addEventListener('click',()=>dialog.close());
+  }
+</script>

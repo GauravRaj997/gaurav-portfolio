@@ -1,0 +1,40 @@
+---
+// With a Turnstile key the plate holds the form. Without one nothing could be sent, so the same plate holds the address instead.
+import '~/styles/contact.css';
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+import Btn from '~/components/Btn.astro';
+import ContactForm from '~/components/ContactForm.astro';
+import Base from '~/layouts/Base.astro';
+import { EMAIL, GITHUB, LINKEDIN, NAME, PERSON } from '~/site';
+const [user] = EMAIL.split('@');
+const OPENERS = ['A product to build', 'Something that needs fixing', 'A role on a team'];
+---
+<Base title={`Write to ${NAME}`} description={`Tell ${NAME} what you need built. ${PUBLIC_TURNSTILE_SITE_KEY ? 'Use the form or write by email.' : 'Write by email.'}`} facts={{ '@context': 'https://schema.org', '@type': 'ContactPage', mainEntity: PERSON }}>
+  <div class="write">
+    <div class="write-text">
+      <h1>Tell me what you need built.</h1>
+      <p class="lead">A few lines are enough: what it is for, who will use it, and when you need it.</p>
+      <ul class="ways">
+        {PUBLIC_TURNSTILE_SITE_KEY && <li><a href={`mailto:${EMAIL}`}>{user}<wbr />@gmail.com</a></li>}
+        <li><a href={GITHUB} target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div class="recess">
+      <div class:list={['letter light', PUBLIC_TURNSTILE_SITE_KEY && 'needs-js']}>
+        {PUBLIC_TURNSTILE_SITE_KEY ? <ContactForm siteKey={PUBLIC_TURNSTILE_SITE_KEY} /> : <div class="address">
+          <h2>Write to me directly</h2>
+          <p class="engraved"><a href={`mailto:${EMAIL}`}><span class="cold">{user}<wbr />@gmail.com</span><span class="melt" aria-hidden="true">{user}<wbr />@gmail.com</span></a></p>
+          <p class="acts"><Btn look="solid" href={`mailto:${EMAIL}`}>Write an email</Btn><Btn look="needs-js" data-copy={EMAIL}>Copy the address</Btn></p>
+          <p class="vh" role="status"></p>
+          <div class="openers">
+            <h3>Or start with the subject filled in</h3>
+            <ul>{OPENERS.map((subject) => <li><a href={`mailto:${EMAIL}?subject=${encodeURIComponent(subject)}`}>{subject}</a></li>)}</ul>
+          </div>
+        </div>}
+      </div>
+      {PUBLIC_TURNSTILE_SITE_KEY && <p class="only-nojs">The form needs JavaScript. Email works without it: <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>}
+    </div>
+  </div>
+</Base>
+<script>import '~/motion/contact';</script>

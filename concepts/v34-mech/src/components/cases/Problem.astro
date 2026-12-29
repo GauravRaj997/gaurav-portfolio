@@ -1,0 +1,8 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { p: CollectionEntry<'work'>['data'] }
+const { p } = Astro.props;
+---
+<h2 class="small">The problem</h2>
+<p class="problem">{p.problem}</p>
+<div class="made"><h2 class="small">What I made</h2><p>{p.solution}</p><p class="mine">{p.contribution}</p></div>

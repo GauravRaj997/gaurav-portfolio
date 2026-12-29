@@ -1,0 +1,50 @@
+---
+import '~/styles/board.css';
+import type { CollectionEntry } from 'astro:content';
+import Board from '../Board.astro';
+import Sum from '../Sum.astro';
+import Plates from '../Plates.astro';
+import Shot from '../Shot.astro';
+import Checked from './Checked.astro';
+import Choices from './Choices.astro';
+import Facts from './Facts.astro';
+import Limits from './Limits.astro';
+import Problem from './Problem.astro';
+import Swap from './Swap.astro';
+// The scoreboard stays in view while the plates behind it are explained: change a result at any moment and both answer.
+interface Props { p: CollectionEntry<'work'>['data'] }
+const { p } = Astro.props, [level, swap, race] = p.challenges;
+---
+<header class="opening ground carbon">
+  <div class="op-text"><h1 id="case-h">{p.name}</h1><p class="lead">{p.pitch}</p><Facts p={p} /></div>
+  <div class="rim-hold" data-screen="igri"><div class="rim"><Board under={1} /></div></div>
+  <div class="entry-host"></div>
+  <div class="slab p-logic" role="group" aria-labelledby="logic-h">
+    <h2 id="logic-h">Behind it, a sum</h2>
+    <dl class="sum"><Sum /></dl><p class="why" role="status"></p>
+    <p class="note">First to tenth place earn 15, 12, 10, 8, 6, 5, 4, 3, 2 and 1. Every kill earns 1.</p>
+  </div>
+  <div class="slab p-data" role="group" aria-labelledby="data-h">
+    <h2 id="data-h">Behind that, four rows</h2>
+    <table class="rows"><caption>Match 2, as it would be stored</caption><thead><tr><th scope="col">Team</th><th scope="col">Place</th><th scope="col">Kills</th></tr></thead><tbody><Sum rows /></tbody></table>
+    <p class="note">A model of IGRI's database on sample teams, in this page only. Nothing is sent.</p>
+  </div>
+</header>
+
+<section class="ground paper light the-problem" aria-label="The problem and what I made"><Problem p={p} /><Shot shot={p.shots[0]} /></section>
+
+<section class="ground carbon swapping" aria-labelledby="swap-h">
+  <div class="tell"><h2 id="swap-h">{swap?.title}</h2><p>{swap?.body}</p></div>
+  <Swap />
+</section>
+
+<section class="ground carbon joined pair" aria-label="Two more hard parts">
+  <article><h2>{level?.title}</h2><p>{level?.body}</p><Shot shot={p.shots[3]} /></article>
+  <article><Shot shot={p.shots[1]} /><h2>{race?.title}</h2><p>{race?.body}</p></article>
+</section>
+
+<section class="ground copper chose" aria-labelledby="chose-h"><h2 id="chose-h">Four choices, and what each one costs</h2><Choices of={p.decisions} /></section>
+
+<section class="ground carbon" aria-labelledby="built-h"><h2 id="built-h">How it is built</h2><Plates texts={p.layers} /></section>
+
+<section class="ground paper light proof" aria-label="Results and limits"><Checked p={p} title="Checked while it was online" /><Shot shot={p.shots[4]} /><Shot shot={p.shots[2]} /><Limits of={p.limits} /></section>

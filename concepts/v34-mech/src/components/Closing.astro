@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import hook from '../../assets/shots/gitflare/buzzword-warning.webp';
+import blank from '../assets/stills/part-blank.webp';
+import Btn from './Btn.astro';
+import Sketch from './Sketch.astro';
+// The picture under the video stands in for its poster, which browsers load at once however far down the page it is.
+/** Four rules that do not hold, and what he does instead: `challenges` and `decisions` in src/content/work, shortened. Nothing here is not said there. */
+const CROSSED = [
+  ['swap', 'Repair a doubtful result.', 'Refuse it, and say why.', 'Two teams in one place. Only the organiser knows which entry is wrong.', 'IGRI Season 2', '/work/igri'],
+  ['rep', 'Add the extra rep by itself.', 'Suggest it, and leave it to you.', 'The app cannot know that your shoulder hurts.', 'Winter Arc', '/work/winter-arc'],
+  ['guess', 'Take a weak reading as a maybe.', 'Under 50 percent, do not read the rules.', 'A gate should not open on a guess.', 'GateGard', '/work/gategard'],
+  ['name', 'Show the nearest medicine name.', 'Show what was read.', 'A wrong guess about a medicine is worse than no answer.', 'MedRead', '/work/medread'],
+] as const;
+---
+<section class="building" id="building" data-nav="work" aria-labelledby="building-h">
+  <h2 id="building-h" class="milled"><span>Still on the bench</span><span class="melt" aria-hidden="true">Still on the bench</span></h2>
+  <div class="bench">
+    <article class="job flare">
+      <div class="shot"><Image src={hook} widths={[640, 1280]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 96vw, 56vw" quality={78} loading="lazy" alt="" /><video src="/shots/gitflare-hook.mp4" width="1280" height="800" muted loop playsinline preload="none" aria-label="Typing hype into GitFlare lowers the score, removing it raises the score"></video></div>
+      <div class="job-text">
+        <h3>GitFlare</h3>
+        <p>Drafts posts, résumé bullets and READMEs from real commits, and marks down buzzwords.</p>
+        <p class="built">In progress. Next.js, Gemini.</p>
+        <p class="acts"><Btn look="quiet needs-js" data-video=".flare video">Pause video</Btn></p>
+      </div>
+    </article>
+    <article class="job blank">
+      <Image class="fixture" src={blank} widths={[480, 870]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 96vw, 44vw" loading="lazy" alt="" />
+      <div class="job-text">
+        <h3>QA Sentinel</h3>
+        <p>The groundwork for a tool that checks other software: how it will record what it saw, and test apps with known faults to try it on.</p>
+        <p class="built">In progress. TypeScript, SQLite.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="ivory background" id="background" data-nav="about" aria-labelledby="bg-h">
+  <h2 id="bg-h" class="bg-line">What I crossed out</h2>
+  <p class="lead">I am Gaurav, a full-stack software engineer. I built every layer of these four projects, so every rule in them was mine to choose. Here are four I decided against.</p>
+  <ol class="crossed">{CROSSED.map(([sketch, was, now, why, name, href]) => <li>
+    <p class="was"><span class="vh">Crossed out: </span><del>{was}</del></p>
+    <Sketch of={sketch} />
+    <div class="now"><p><span class="vh">Instead: </span><ins>{now}</ins></p><p class="because">{why}</p><p class="see"><a href={href}>{name}</a></p></div>
+  </li>)}</ol>
+  <div class="bg-end">
+    <p class="common">When the software does not know, it does not guess.</p>
+    <div class="bg-text">
+      <p>That is what the four have in common. My code has been on GitHub since 2023, and I finished my MCA in July 2026, at Indira Gandhi National Open University, Delhi.</p>
+      <p class="acts"><Btn href="/about">More about how I work</Btn></p>
+    </div>
+  </div>
+</section>

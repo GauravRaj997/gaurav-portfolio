@@ -1,0 +1,27 @@
+---
+import '~/styles/lost.css';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import data from '~/assets/stills/plate-data.webp';
+import delivery from '~/assets/stills/plate-delivery.webp';
+import face from '~/assets/stills/plate-interface.webp';
+import logic from '~/assets/stills/plate-logic.webp';
+import Btn from '~/components/Btn.astro';
+import Base from '~/layouts/Base.astro';
+import { NAME } from '~/site';
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const PLATES = [['face', face], ['gone', logic], ['data', data], ['base', delivery]] as const;
+---
+<Base title={`Page missing, ${NAME}`} description="There is no page at this address.">
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="lost" aria-labelledby="lost-h">
+    <div class="lost-text">
+      <h1 id="lost-h">One plate is missing.</h1>
+      <p class="lead">There is no page at this address. It may have moved, or the link may have a mistake in it.</p>
+      <p class="acts"><Btn look="solid home" href="/">Go to the homepage</Btn></p>
+      <nav aria-label="Projects"><h2>Or open a project</h2><ul>{work.map((p) => <li><a href={`/work/${p.id}`}>{p.data.name}</a></li>)}</ul></nav>
+    </div>
+    <div class="broken" aria-hidden="true">{PLATES.map(([part, src]) => <Image class={part} src={src} widths={[420, 800, 1220]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 76vw, 44vw" loading="eager" alt="" />)}</div>
+  </section>
+</Base>
+<script>import '~/motion/lost';</script>

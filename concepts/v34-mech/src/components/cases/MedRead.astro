@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Loupe from '../Loupe.astro';
+import Shot from '../Shot.astro';
+import Way from '../Way.astro';
+import Checked from './Checked.astro';
+import Checks from './Checks.astro';
+import Choices from './Choices.astro';
+import Facts from './Facts.astro';
+import Limits from './Limits.astro';
+import Problem from './Problem.astro';
+// A light table. It reads medicines, so what it is not for is said at the top, and everything it does not do at the end.
+interface Props { p: CollectionEntry<'work'>['data'] }
+const { p } = Astro.props, [slow, deleting, readers] = p.challenges;
+---
+<header class="opening ground table light">
+  <h1 id="case-h">{p.name}</h1>
+  <div class="op-text"><p class="lead">{p.pitch}</p><p class="note">The sheet is made up and nothing is being read here. The name matching and the 75% rule are MedRead's own. It is not for clinical use.</p></div>
+  <Loupe />
+</header>
+
+<section class="ground table light joined the-problem" aria-label="The problem and what I made"><Problem p={p} /><Facts p={p} /></section>
+
+<section class="ground carbon screens" aria-label="The public site">
+  <figure class="picture"><div class="frame"><div class="shot"><Image src={p.cover.src} widths={[720, 1200, 1920]} sizes="(max-width: 899px) 100vw, 74vw" loading="lazy" alt={p.cover.alt} /></div></div></figure>
+  <Shot shot={p.shots[2]} />
+</section>
+
+<section class="ground carbon joined checking" aria-labelledby="checks-h">
+  <h2 id="checks-h">Three checks, then a copy</h2>
+  <p class="lead">A photo has to pass all of them. The first one it fails sends it to a person, with the reason attached.</p>
+  <Checks />
+</section>
+
+<section class="ground carbon joined" aria-labelledby="built-h"><h2 id="built-h">What one photo goes through</h2>{p.path && <Way path={p.path} layers={p.layers} />}</section>
+
+<section class="ground table light hard" aria-label="What was hard">
+  {[deleting, slow, readers].map((c) => <article class="loud"><h2>{c?.title}</h2><p>{c?.body}</p></article>)}
+</section>
+
+<section class="ground copper chose" aria-labelledby="chose-h"><h2 id="chose-h">Where it holds back</h2><Choices of={p.decisions} look="quarters" /></section>
+
+<section class="ground carbon proof" aria-label="Results and limits"><Checked p={p} /><Shot shot={p.shots[0]} /><Shot shot={p.shots[1]} /><Limits of={p.limits} /></section>

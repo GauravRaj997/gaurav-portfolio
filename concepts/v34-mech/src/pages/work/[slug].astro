@@ -1,0 +1,42 @@
+---
+// The words come from src/content/work. Each project has its own arrangement of them, in src/components/cases.
+import '~/styles/case.css';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import GateGard from '~/components/cases/GateGard.astro';
+import Igri from '~/components/cases/Igri.astro';
+import MedRead from '~/components/cases/MedRead.astro';
+import WinterArc from '~/components/cases/WinterArc.astro';
+import Base from '~/layouts/Base.astro';
+import { NAME, PERSON } from '~/site';
+
+/** Each page and the ground it opens on, for the page before it to end on. */
+const PAGES = { igri: 'carbon', 'winter-arc': 'ivory light', gategard: 'night', medread: 'table light' } as const;
+
+export async function getStaticPaths() {
+  const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return work.map((project, i) => ({ params: { slug: project.id }, props: { project, next: work[(i + 1) % work.length] ?? project, previous: work.at(i - 1) ?? project } }));
+}
+const { project: { id, data: p }, next, previous } = Astro.props;
+const has = (key: string): key is keyof typeof PAGES => key in PAGES;
+if (!has(id) || !has(next.id)) throw new Error(`${id} or ${next.id} needs an entry in PAGES and a component in src/components/cases`);
+const upright = next.data.cover.src.width < next.data.cover.src.height;
+const facts = { '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.name, description: p.pitch, author: { '@type': PERSON['@type'], name: NAME } };
+---
+<Base title={`${p.name}, by ${NAME}`} description={p.pitch} image={p.cover.src} facts={facts}>
+  <article class="case" data-project={id} aria-labelledby="case-h">
+    {id === 'igri' && <Igri p={p} />}
+    {id === 'winter-arc' && <WinterArc p={p} />}
+    {id === 'gategard' && <GateGard p={p} />}
+    {id === 'medread' && <MedRead p={p} />}
+    <nav class:list={['onward ground', PAGES[next.id]]} aria-label="More projects">
+      <a class="next" href={`/work/${next.id}`}>
+        <span class="next-say">Next project</span>
+        <span class="next-name">{next.data.name}</span>
+        <span class:list={['next-cover', upright && 'upright']} data-screen={next.id}><Image src={next.data.cover.src} widths={[640, 1200]} sizes={upright ? '(max-width: 899px) 58vw, 24vw' : '(max-width: 899px) 96vw, 60vw'} loading="lazy" alt="" /></span>
+      </a>
+      <p class="others"><a href={`/work/${previous.id}`}>Back to {previous.data.name}</a> <a href="/#work">All projects</a></p>
+    </nav>
+  </article>
+</Base>
+<script>import '~/motion/case';</script>

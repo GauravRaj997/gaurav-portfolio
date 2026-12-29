@@ -1,0 +1,24 @@
+---
+import '~/styles/home.css';
+import { getCollection } from 'astro:content';
+import Closing from '~/components/Closing.astro';
+import GateGard from '~/components/GateGard.astro';
+import Stage from '~/components/Stage.astro';
+import MedRead from '~/components/MedRead.astro';
+import WinterArc from '~/components/WinterArc.astro';
+import Base from '~/layouts/Base.astro';
+import { PERSON } from '~/site';
+const work = await getCollection('work');
+/** What a project does is written once, in its YAML file. */
+const pitch = (id: string) => { const project = work.find((p) => p.id === id); if (!project) throw new Error(`No project ${id}`); return project.data.pitch; };
+---
+<Base title="Gaurav Raj Gurjar, software engineer" description="Gaurav Raj Gurjar designs and builds complete products: web apps, mobile apps, and the systems behind them." facts={PERSON}>
+  <Stage pitch={pitch('igri')} />
+  <div data-nav="work">
+    <WinterArc pitch={pitch('winter-arc')} />
+    <GateGard pitch={pitch('gategard')} />
+    <MedRead pitch={pitch('medread')} />
+  </div>
+  <Closing />
+</Base>
+<script>import '~/motion/home';</script>

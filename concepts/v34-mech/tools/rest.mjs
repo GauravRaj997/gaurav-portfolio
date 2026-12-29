@@ -1,0 +1,7 @@
+// The letter at rest, V3.3 (4381) beside the new one (4936): same window, same moment, and how much differs.
+import { chromium } from '@playwright/test'; import sharp from 'sharp';
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal'] }), shot = async (port) => { const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); await p.goto(`http://127.0.0.1:${port}/?probe`); await p.waitForFunction(() => window.probe, null, { timeout: 40000 }); await p.waitForTimeout(4500); return p.screenshot({ clip: { x: 620, y: 60, width: 820, height: 800 } }); };
+const [a, c] = await Promise.all([shot(4381), shot(4936)]); await b.close();
+const raw = async (x) => (await sharp(x).greyscale().raw().toBuffer({ resolveWithObject: true })).data, [p, q] = await Promise.all([raw(a), raw(c)]); let n = 0, sil = 0; const d = Buffer.alloc(p.length); p.forEach((v, i) => { const e = Math.abs(v - q[i]); d[i] = Math.min(255, e * 4); if (e > 16) n++; if ((v > 105) !== (q[i] > 105)) sil++; });
+console.log(`pixels that differ by more than 16/255: ${(n / p.length * 100).toFixed(2)} %, metal/not metal: ${(sil / p.length * 100).toFixed(2)} %`);
+await sharp({ create: { width: 2460, height: 800, channels: 3, background: '#000' } }).composite([{ input: a, left: 0, top: 0 }, { input: c, left: 820, top: 0 }, { input: await sharp(d, { raw: { width: 820, height: 800, channels: 1 } }).png().toBuffer(), left: 1640, top: 0 }]).jpeg({ quality: 90 }).toFile('out/rest.jpg');

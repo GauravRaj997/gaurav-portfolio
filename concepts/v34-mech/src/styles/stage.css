@@ -1,0 +1,232 @@
+/* The opening chapter. One pinned window, long enough to scroll through six scenes; src/motion/poses.ts has the distances.
+   Layers from the back: the studio, the product's page, the canvas, the words. */
+.stage { position: relative; height: 522vh; height: 522svh; background: var(--studio-3); color: var(--ivory); --ring: var(--ivory); }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; isolation: isolate; --edge: clamp(20px, 4vw, 72px); }
+.stage .studio { inset: 0 0 auto; height: 100vh; height: 100lvh; }
+.set { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.set canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--t-response); }
+.gl .set canvas { opacity: 1; }
+/* The still is the live object's first frame: 4 to 3, the letter .6 of its height, both in the middle. A straight cut from one to the other. */
+.still.letter { position: absolute; max-width: none; height: calc(var(--lh) / .6); width: auto; aspect-ratio: 4 / 3; left: var(--lx); top: var(--ly); transform: translate(-50%, -50%); }
+.gl .still.letter { visibility: hidden; transition: visibility 0s var(--t-response); }
+
+/* Where the object stands in each scene. The script reads these boxes and works out the camera. */
+.pin { --lx: 74vw; --ly: 52svh; --lh: min(80svh, 48vw); --sw: min(37vw, 65svh * .918); --sh: calc(var(--sw) / .918); }
+.slot { position: absolute; visibility: hidden; width: 1px; transform: translate(-50%, -50%); }
+.slot-letter { left: var(--lx); top: var(--ly); height: var(--lh); }
+.slot-apart { left: 57vw; top: 57svh; height: min(54svh, 35vw); }
+.slot-screen { left: calc(var(--edge) + var(--sw) * .625); top: calc(52.5svh - var(--sh) * .055); height: var(--sh); width: var(--sw); }
+.slot-together { left: 70vw; top: 53svh; height: min(52svh, 42vw); }
+
+/* ----- the letter ----- */
+.hero { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: var(--on); }
+.hero :is(a, button) { pointer-events: auto; }
+/* Words are there or not: src/motion/poses.ts says when. The change takes its own time, longer to arrive than to leave. */
+@property --on { syntax: '<number>'; inherits: true; initial-value: 1; }
+/* What leaves goes first: two headings never stand on each other. */
+.js:not(.flat) :is(.hero, .layers, .layers li, .panel, .entry) { transition: --on var(--t-move) var(--out) calc(var(--t-response) / 2); }
+.layers li { --on: 1; } .n1 { --i: 1; } .n2 { --i: 2; } .n3 { --i: 3; }
+.js:not(.flat) .layers li { transition-delay: calc(var(--t-response) / 2 + var(--i, 0) * 60ms); }
+.js:not(.flat) :is(.hero, .layers, .layers li, .panel, .entry).gone, .js:not(.flat) .layers.gone li { --on: 0; transition: --on calc(var(--t-response) / 2) linear; transition-delay: 0s; }
+.js:not(.flat) .gone { pointer-events: none !important; }
+.js:not(.flat) .gone :is(a, button, summary) { pointer-events: none !important; }
+.hero h1 { position: absolute; left: calc(var(--edge) - .045em); top: calc(6svh + 62px); font-size: var(--fs-masthead); line-height: .87; letter-spacing: -.02em; white-space: nowrap; transform: translateY(calc((1 - var(--on)) * -.16em)); }
+.hero h1 span { display: block; }
+.who { position: absolute; left: var(--edge); bottom: max(7svh, env(safe-area-inset-bottom)); width: min(42vw, 720px); }
+.role { font: 500 var(--fs-role)/1.02 var(--display); letter-spacing: -.005em; }
+.pitch { margin: .7em 0 1.3em; font-size: var(--fs-pitch); line-height: 1.4; color: var(--stone-86); max-width: 24em; }
+.who .btn .face { padding: 16px 28px 17px; font-size: var(--fs-large); }
+.hint { margin-top: 16px; color: var(--stone-83); }
+.nogl .hint { display: none; }
+.grab { position: absolute; z-index: 3; left: calc(var(--lx) - var(--lh) * .48); top: calc(var(--ly) - var(--lh) / 2); width: calc(var(--lh) * .96); height: var(--lh); cursor: grab; touch-action: pan-y; }
+.grab:active { cursor: grabbing; }
+.hero.gone ~ .grab { display: none; }
+
+/* ----- apart ----- */
+.layers { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.layers h2 { position: absolute; left: var(--edge); top: calc(5svh + 52px); font-size: var(--fs-section); max-width: 5em; clip-path: inset(-10% calc((1 - var(--on)) * 100%) -14% 0); }
+.layers li { position: absolute; left: 0; top: 0; width: 0; opacity: calc(var(--on)); }
+.layers li > * { position: absolute; left: 0; transform: translateX(-50%); white-space: pre; text-align: center; }
+/* Each name stands on its plate, on a line that grows out of it. */
+.layers li h3 { bottom: 82px; font-size: var(--fs-tool); }
+.layers li p { bottom: 42px; height: 34px; font-size: var(--fs-small); line-height: 17px; }
+.layers li::before { content: ''; position: absolute; left: 0; bottom: 8px; width: 1px; height: 28px; background: currentcolor; transform: scaleY(var(--on)); transform-origin: 50% 100%; }
+.flat-only { display: none; }
+
+/* ----- the product and the plates behind it ----- */
+.behind { position: absolute; left: 0; top: 0; z-index: 0; transform-origin: 0 0; width: var(--sw); height: var(--sh); }
+.js:not(.flat, .gl) .behind { visibility: hidden; }
+.panel { position: absolute; z-index: 2; left: 67vw; right: var(--edge); top: 51svh; max-width: 440px; transform: translateY(-50%); color: var(--ivory); --ring: var(--copper); opacity: var(--on); clip-path: inset(-20px calc((1 - var(--on)) * 100%) -20px -20px); }
+.p-product { left: calc(var(--edge) + var(--sw) * 1.31 + 3.4vw); max-width: 560px; }
+.panel h2 { font-size: var(--fs-invite-line); }
+.panel h3 { font-size: var(--fs-sub); margin-bottom: 18px; }
+.panel .lead { font-size: var(--fs-lead); line-height: 1.42; margin: 20px 0 14px; }
+.panel .try { color: var(--stone-86); margin-bottom: 22px; }
+.panel .built { margin-top: 18px; }
+.panel p + p { margin-top: 12px; }
+.p-product .acts + .built { margin-top: 18px; }
+.p-logic .why { margin: 20px 0 14px; min-height: 3.1em; color: var(--stone-92); }
+.p-logic .why.no { color: var(--copper-83); }
+summary { list-style: none; cursor: pointer; width: fit-content; padding: 11px 0; font-size: var(--fs-small); color: var(--ash); text-decoration: underline; text-underline-offset: 5px; }
+summary::-webkit-details-marker { display: none; } summary::before { content: '+' / ''; display: inline-block; width: 1em; } [open] > summary::before { content: '\2212' / ''; }
+summary:hover { color: var(--ivory); }
+details p { font-size: var(--fs-small); color: var(--stone-86); }
+.p-data p { font-size: var(--fs-note); line-height: 1.45; color: var(--stone-86); }
+.p-data .built { color: var(--ash); font-size: var(--fs-small); }
+
+/* ----- together ----- */
+.p-together { left: var(--edge); right: auto; top: 50svh; max-width: min(46vw, 760px); --ring: var(--ivory); }
+.p-together h2 { font-size: var(--fs-section); }
+.p-together h2 { max-width: 6.6em; }
+.index { margin-top: 4.4svh; }
+.index a { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 6px 24px; min-height: 48px; padding: 13px 0 14px; border-top: 1px solid var(--stone-58); text-decoration: none; }
+.index b { font: 500 var(--fs-tool)/1.1 var(--display); transition: transform var(--t-response) var(--out); }
+.index span { font-size: var(--fs-note); color: var(--stone-86); }
+/* A copper edge runs along the one you point at. */
+.index a:focus-visible { outline-offset: -2px; }
+.index a::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px; background: linear-gradient(100deg, var(--copper-78), var(--copper-47)); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--t-move) var(--out); }
+.index a:is(:hover, :focus-visible)::before { transform: none; } .index a:hover b { transform: translateX(10px); }
+.landing { position: absolute; left: 0; top: 206svh; bottom: 0; } #work.landing { top: 443svh; }
+
+@media (min-width: 1700px) {
+  .p-product { max-width: 700px; } .p-logic, .p-data { max-width: 580px; }
+  .panel :is(.try, .why, .built), .p-data p, details p { font-size: 1.15rem; }
+}
+/* Upright: phones and tablets. The same scenes in one column; the plates rise from a letter that lies on its back. */
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .stage { height: 474vh; height: 474svh; }
+  .pin { min-height: 0; --edge: 20px; --tp: clamp(58px, 8svh, 72px); --lx: 53vw; --lh: min(46svh, 90vw, 100svh - 76px - var(--fs-masthead) * 1.74 - 16px - 200px - 3.4svh); --ly: calc(76px + var(--fs-masthead) * 1.74 + 14px + var(--lh) / 2); --sh: min(81vw, max(31svh, (100svh - 372px) / 1.4)); --sw: calc(var(--sh) * .918); }
+  .hero h1 { top: 76px; line-height: .87; }
+  .who { right: var(--edge); width: auto; bottom: max(3.4svh, env(safe-area-inset-bottom)); }
+  .role { font-size: var(--fs-role-tall); }
+  .pitch { margin: 8px 0 16px; font-size: var(--fs-large); line-height: 1.38; }
+  .who .btn .face { padding: 14px 18px 15px; font-size: var(--fs-body); }
+  .hint { display: none; }
+  .slot-apart { left: 67vw; top: 60svh; height: min(58svh, 90vw); }
+  .slot-screen { left: 50vw; top: calc(var(--tp) + var(--sh) * .6); }
+  .slot-together { --th: min(36svh, 72vw, 100svh - 96px - 5svh - var(--fs-section-tall) * 1.9 - 262px); left: 50vw; top: calc(96svh - var(--th) / 2); height: var(--th); }
+  .layers h2 { top: 70px; font-size: var(--fs-section-tall); max-width: none; }
+  .layers li > * { transform: none; text-align: left; }
+  .layers li h3 { bottom: 0; font-size: var(--fs-key); }
+  .layers li p { top: 6px; bottom: auto; height: auto; }
+  .layers li::before { display: none; }
+  .panel, .p-product { left: var(--edge); right: var(--edge); top: calc(var(--tp) + var(--sh) * 1.3 + 12px); transform: none; max-width: none; }
+  .panel h2 { font-size: var(--fs-plate-tall); }
+  .panel h3 { font-size: var(--fs-role-tall); margin-bottom: 4px; }
+  .panel .lead { font-size: var(--fs-note); margin: 8px 0 12px; }
+  .panel :is(.try, .give-kill), .p-product .built { display: none; }
+  /* Both links on one line: under them is the form. */
+  .p-product .acts { flex-wrap: nowrap; gap: 8px; }
+  .p-product .lead { line-height: 1.36; margin: 6px 0 9px !important; }
+  .p-product .btn .face { padding: 12px 14px 13px; font-size: var(--fs-small); white-space: nowrap; }
+  /* Under the plate that has come out, and above the form. The sum is read across, the rows close together. */
+  .p-logic, .p-data { top: calc(var(--tp) + var(--sh) * 1.4 + 8px); }
+  .panel .sum { grid-template-columns: repeat(3, auto) 1fr; gap: 0 5vw; font-size: var(--fs-key); }
+  .panel .sum div { flex-direction: column-reverse; justify-content: flex-end; gap: 1px; padding: 6px 0 0; }
+  .panel .sum dt { font: 400 var(--fs-small)/1.3 var(--text); color: var(--stone-86); }
+  .panel .sum .total { margin: 0; text-align: right; }
+  .p-logic details, .p-data p:not(.built), .rows caption { display: none; }
+  .p-data .built { margin: 0; line-height: 1.35; }
+  .p-data h3 { position: absolute; font-size: var(--fs-large); line-height: 24px; margin: 0; }
+  .p-data thead th:first-child { color: transparent; }
+  .p-data .rows { margin-bottom: 4px; font-size: var(--fs-small); }
+  .p-data .rows :is(th, td) { padding: 0; height: 25px; }
+  .p-together { top: calc(5svh + 60px); max-width: none; }
+  .p-together h2 { font-size: var(--fs-section-tall); max-width: none; }
+  .index { margin-top: 18px; }
+  .index a { padding: 12px 0 11px; min-height: 46px; }
+  .index span { font-size: var(--fs-small); text-align: right; }
+  .landing { top: 181svh; } #work.landing { top: 392svh; }
+}
+
+@media (max-width: 599px) and (max-height: 859px) and (max-aspect-ratio: 1/1) { .p-data .built { display: none; } }
+@media (max-width: 379px) { .p-product .acts .btn .face { padding-inline: clamp(5px, 3.4vw - 5px, 10px); font-size: var(--fs-small); } .p-product .acts { gap: 6px !important; } }
+@media (max-width: 349px) and (max-height: 659px) { .js:not(.flat) .pin { --sh: 31svh; } .js:not(.flat) .p-logic { top: calc(var(--tp) + var(--sh) * 1.4 - 4px); } .js:not(.flat) .panel .sum { gap: 0 3vw; } .js:not(.flat) .panel .sum dt { white-space: nowrap; } }
+@media (max-width: 349px) { .index b { white-space: nowrap; } .index span { display: none; } }
+@media (max-width: 339px) { .p-product .acts { margin-inline: -6px; } }
+/* The smallest phones, and an iPhone SE with its bars showing. What the board shows and its answer come first. */
+@media (max-width: 599px) and (max-height: 659px) and (max-aspect-ratio: 1/1) {
+  .js:not(.flat) :is(.layers li p, .p-product .lead) { display: none; }
+  .js:not(.flat) .pin { --sh: min(81vw, 33svh, 100svh - 372px); }
+  .js:not(.flat) .panel .sum small { display: none; } /* the board shows both numbers */
+  .js:not(.flat) .slot-apart { top: 63svh; height: min(52svh, 84vw); }
+  .js:not(.flat) .p-product h2 { margin-bottom: 9px; }
+  .js:not(.flat) .p-logic h3 { position: absolute; clip-path: inset(50%); }
+  .js:not(.flat) .p-data { top: calc(var(--tp) + var(--sh) * 1.4 + 2px); }
+  .js:not(.flat) .p-data :is(h3, thead) { position: absolute; clip-path: inset(50%); }
+  .js:not(.flat) .p-data tbody { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .js:not(.flat) .p-data tbody tr { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
+}
+
+@media (min-width: 600px) and (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .slot-apart { left: 64vw; top: 60svh; height: min(55svh, 86vw); }
+  .pin { --edge: var(--pad); --sh: min(66vw, 45svh); --sw: calc(var(--sh) * .918); --ly: calc(84px + var(--fs-masthead) * 1.74 + 26px + var(--lh) / 2); }
+  .hero h1 { top: 84px; }
+  .layers li h3 { font-size: var(--fs-role-tall); }
+  .layers li::before { display: block; left: calc(100% + 118px); bottom: 9px; width: 9vw; height: 1px; transform: scaleX(var(--on)); transform-origin: 0 50%; }
+}
+
+/* The finished page: reduced motion, no scripts, no graphics card, and windows too low to pin anything in. */
+.flat .stage { height: auto; }
+.flat .pin { position: static; height: auto; min-height: 0; overflow: visible; }
+.flat .stage .studio { height: 100svh; min-height: 560px; -webkit-mask: linear-gradient(var(--black) 82%, transparent); mask: linear-gradient(var(--black) 82%, transparent); } /* its pool of light must not end in a line */
+.flat .hero { position: relative; height: 100svh; min-height: 560px; }
+.flat .stage .set { height: 100svh; min-height: 560px; overflow: clip; }
+.flat :is(.slot, .grab) { display: none; }
+.flat .layers { position: relative; inset: auto; padding: 40px var(--edge) 70px; }
+.flat .layers h2 { position: static; clip-path: none; max-width: none; }
+.flat .flat-only { display: block; }
+.flat .layers { overflow: clip; }
+/* Its long shadows must not end at the edge of a picture. */
+.flat .flat-only img { width: 100%; height: auto; margin: 8px 0; -webkit-mask: linear-gradient(90deg, transparent, var(--black) 9% 91%, transparent), linear-gradient(var(--black) 86%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, var(--black) 9% 91%, transparent), linear-gradient(var(--black) 86%, transparent); mask-composite: intersect; }
+.flat .layers ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.flat .layers li { position: static; width: auto; }
+.flat .layers li::before { display: none; }
+.flat .layers li > * { position: static; height: auto; transform: none; white-space: normal; }
+.flat .igri { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); padding: 80px var(--edge); background: var(--carbon); position: relative; z-index: 1; }
+.flat .igri > :not(.behind) { grid-column: 2; }
+.flat .entry-host:empty { display: none; }
+.flat .behind { position: sticky; top: 40px; grid-area: 1 / 1 / 4 / 2; width: 100%; height: auto; aspect-ratio: 2.24 / 2.44; align-self: start; visibility: visible; }
+.flat .panel { position: static; transform: none; max-width: none; clip-path: none; opacity: 1; }
+.flat .p-together { padding: 80px var(--edge); }
+.flat .p-data h3 { position: static; }
+/* A browser set to larger text: the words under the letter get the room they need. */
+.large :is(.hero, .set) { height: calc(100svh + 15rem); }
+.large .foot-set { visibility: hidden; }
+.large { --fs-key: 1.3rem; --fs-role-tall: 1.4rem; --fs-section-tall: 1.6rem; --fs-sub: 1.6rem; --fs-crossed: 1.35rem; --fs-tool: 1.2rem; --fs-plate-tall: 1.6rem; }
+.large .layers li > * { line-height: 1.3; } .large .times, .flat.large .layers ol, .flat.large .panel .sum { grid-template-columns: minmax(0, 1fr); } .flat.large .panel .sum div { flex-direction: row; justify-content: space-between; } .flat.large .panel .sum .total { text-align: left; } .large .p-product .acts { flex-wrap: wrap; } .large .btn .face { white-space: normal; line-height: 1.25; }
+.flat .landing, .flat #work.landing { top: auto; }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .flat .hero, .flat .stage .set { min-height: 640px; }
+  .flat .igri { display: flex; flex-direction: column; gap: 40px; padding-block: 60px; }
+  .flat .flat-only img { transform: scale(1.5); margin: 30px 0 34px; }
+  .flat .behind { position: relative; top: 0; }
+  .flat .entry-host { margin: -20px calc(var(--edge) * -1) 0; }
+  .flat .entry-host .entry { position: static; opacity: 1; transform: none; }
+  .flat .layers ol { grid-template-columns: 1fr 1fr; }
+  .flat :is(.p-logic details, .p-data p, .panel .try, .p-product .built) { display: block; }
+  .flat .rows caption { display: table-caption; }
+}
+/* Low windows: a phone on its side, a laptop at 200%. */
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  /* Clear of the mark in the corner. The line about the product comes back with the scroll. */
+  .flat .role { font-size: var(--fs-key); } .hint { display: none; }
+  .who .acts { flex-wrap: nowrap; } .who .btn .face { padding: 12px 16px 13px; font-size: var(--fs-note); white-space: nowrap; }
+  .flat .pin { --lx: 74vw; --ly: 60%; --lh: min(74svh, 30vw); }
+  .flat .hero, .flat .stage .set { min-height: 300px; }
+  .flat .hero h1 { top: 68px; font-size: min(8vw, 13.5svh); line-height: .92; }
+  .flat .who { bottom: 14px; width: 50vw; }
+  .flat .pitch { margin: 4px 0 10px; font-size: var(--fs-note); line-height: 1.35; }
+  /* The board stays in the window. The form, its answer, the sum and the rows pass beside it. */
+  .flat .igri { align-items: start; grid-template-columns: minmax(0, min(calc((100svh - 20px) * .918), 42vw)) minmax(0, 1fr); column-gap: 28px; padding-block: 44px; }
+  .flat .behind { top: 10px; grid-area: 1 / 1 / 5 / 2; }
+  .flat .igri > .entry-host { grid-row: 2; } .flat .p-product { grid-row: 1; } .flat .p-logic { grid-row: 3; } .flat .p-data { grid-row: 4; }
+  .flat .entry-host .entry { position: static; opacity: 1; transform: none; padding-inline: 12px; }
+  .flat .entry-host .save { padding-inline: 10px; margin: 0; }
+}
+/* The smallest phone on its side: the two steps share the row, what ends them stands below. */
+@media (max-width: 639px) and (max-height: 559px) and (min-aspect-ratio: 1/1) {
+  .flat .entry-host .entry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flat .entry-host .why, .flat .entry-host .entry-who { grid-column: 1 / 3; } .flat .entry-host .step { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .flat .entry-host .save { grid-area: 4 / 1; } .flat .entry-host .reset { grid-area: 4 / 2; margin: 0; align-self: center; }
+}

@@ -1,0 +1,18 @@
+---
+import '~/styles/gategard.css';
+import Btn from './Btn.astro';
+import Gate from './Gate.astro';
+interface Props { pitch: string }
+const { pitch } = Astro.props;
+---
+<article class="guard" id="gategard" aria-labelledby="guard-h">
+  <header>
+    <h2 id="guard-h">GateGard</h2>
+    <div class="guard-text">
+      <p class="lead">{pitch}</p>
+      <p class="built">Python, FastAPI, YOLO, React. Its own rules, running here on made-up sightings. The source is private.</p>
+      <p class="acts"><Btn look="solid" href="/work/gategard">Read the case study</Btn></p>
+    </div>
+  </header>
+  <Gate />
+</article>

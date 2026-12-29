@@ -1,0 +1,89 @@
+/* Winter Arc's instrument: a milled 24-hour dial, and the app's own list. */
+.arc-tool { --dial: min(47vw, 84svh, 860px); display: grid; grid-template-columns: var(--dial) auto 1fr; align-items: center; position: relative; }
+.dial { position: relative; width: var(--dial); aspect-ratio: 1; border-radius: 50%; container-type: inline-size; color: var(--ink); user-select: none; -webkit-user-select: none; background:
+  radial-gradient(closest-side, var(--stone-89) 0 40%, transparent 40.4%),
+  /* Turned on a lathe: fine grooves, and a polished lip round the outside. */
+  radial-gradient(closest-side, transparent 97.2%, color-mix(in srgb, var(--black) 34%, transparent) 97.5%, var(--white) 98.4%, var(--stone-78) 100%),
+  repeating-radial-gradient(closest-side, color-mix(in srgb, var(--black) 7%, transparent) 0 .5px, transparent .5px 2.6px),
+  conic-gradient(from 24deg, var(--stone-86), var(--stone-99) 9%, var(--stone-83) 19%, var(--stone-96) 31%, var(--stone-86) 42%, var(--stone-78) 51%, var(--stone-96) 60%, var(--stone-83) 71%, var(--stone-99) 82%, var(--stone-86));
+  box-shadow: inset 0 0 0 1.5px var(--stone-99), inset 0 -3px 6px color-mix(in srgb, var(--black) 30%, transparent), 0 1px 0 var(--stone-63), 0 34px 60px -18px color-mix(in srgb, var(--ink) 62%, transparent), 0 8px 16px color-mix(in srgb, var(--ink) 30%, transparent); }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bands circle { fill: none; stroke-width: 62; }
+/* The channel the handles run in is cut into the face: dark at its upper edge. */
+.bands { filter: drop-shadow(0 -1.5px 0 var(--stone-48)) drop-shadow(0 1.5px 0 var(--white)); }
+/* The floor of the channel lies deeper than the face, so its upper wall throws a shade on it. */
+.dial::after { content: ''; position: absolute; inset: 1.9cqw; border-radius: 50%; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--black) 42%, transparent), transparent 34% 70%, color-mix(in srgb, var(--white) 24%, transparent)); -webkit-mask: radial-gradient(closest-side, transparent 86.6%, var(--black) 87%); mask: radial-gradient(closest-side, transparent 86.6%, var(--black) 87%); }
+.band.home { stroke: var(--copper-75); }
+.band.away { stroke: var(--stone-38); }
+.night { stroke: var(--steel-28); }
+.ticks { fill: none; stroke: var(--stone-48); }
+.ticks.hours { stroke: var(--ink); }
+.item circle { fill: var(--ink); }
+.item text { font: 500 22px var(--text); fill: var(--ink-2); }
+.item.anchor text { font-weight: 600; fill: var(--ink); }
+.hub { position: absolute; inset: 31.5%; border-radius: 50%; display: grid; place-content: center; text-align: center; gap: .1em; background: linear-gradient(155deg, var(--stone-96), var(--stone-83)); box-shadow: inset 0 1.5px 0 var(--white), inset 0 -2px 4px color-mix(in srgb, var(--black) 24%, transparent), 0 0 0 1px var(--stone-63), 0 6px 14px color-mix(in srgb, var(--stone-33) 55%, transparent), 0 18px 30px -6px color-mix(in srgb, var(--stone-33) 45%, transparent); }
+.hub-time { font: 600 10.4cqw/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.hub-name { font-size: max(15px, 2.7cqw); color: var(--ink-2); }
+/* A knurled copper knob. It stands proud of the dial, and sinks when it is taken. */
+.puck { position: absolute; left: 50%; top: 50%; width: 11.4cqw; height: 11.4cqw; min-width: 48px; min-height: 48px; margin: 0; border-radius: 50%; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; cursor: grab; transform: translate(-50%, -50%) rotate(var(--at)) translateY(-44.9cqw); --ring: var(--ink); }
+.puck i { position: absolute; inset: 9%; border-radius: 50%; background: radial-gradient(closest-side, transparent 66%, color-mix(in srgb, var(--black) 30%, transparent) 67%, transparent 70%), radial-gradient(closest-side, transparent 65.5%, var(--copper-47) 66% 68%, transparent 68.5%), radial-gradient(closest-side, color-mix(in srgb, var(--copper-61) 55%, transparent) 0 66%, transparent 66.5%), conic-gradient(var(--copper-85), var(--copper-70) 14%, var(--copper-91) 27%, var(--copper-70) 42%, var(--copper-85) 52%, var(--copper-67) 66%, var(--copper-91) 78%, var(--copper-70) 90%, var(--copper-85)) 50% 50% / 68% 68% no-repeat, repeating-conic-gradient(var(--copper-83) 0 3deg, var(--copper-47) 3deg 6deg); box-shadow: 0 2px 0 var(--copper-34), 0 7px 12px color-mix(in srgb, var(--black) 44%, transparent), inset 0 1px 0 var(--copper-96); transition: transform var(--t-response) var(--out), box-shadow var(--t-response) var(--out); }
+/* The mark on the knob points at its minute. */
+.puck i::after { content: ''; position: absolute; left: 50%; top: 24%; width: 3px; height: 26%; margin-left: -1.5px; background: var(--copper-26); }
+@media (hover: hover) { .puck:hover i { transform: scale(1.07); } }
+.puck.last { z-index: 1; }
+.puck.held { cursor: grabbing; }
+.puck.held i { transform: scale(1.12); box-shadow: 0 1px 0 var(--copper-34), 0 14px 22px color-mix(in srgb, var(--black) 40%, transparent), inset 0 1px 0 var(--copper-96); }
+.puck.stop i { transform: scale(1.04, .98); transition-duration: var(--t-press); }
+.puck:focus-visible { outline-width: 3px; outline-offset: 1px; }
+
+/* The app's own list, in the app's own colours. */
+.plan-phone { --a-bg: #070b14; --a-ink: #f1f5fb; --a-dim: #8b96a8; --a-train: #2bb5ff; --a-food: #ffc44d; --a-walk: #3ddc84; --a-rest: #a78bfa; --a-line: #253047; --a-plain: #56627a;
+  width: min(23.5vw, 370px); margin-left: calc(var(--dial) * .016); /* clear of the handles, which pass here */ z-index: 2; border-radius: 40px; padding: 10px; background: linear-gradient(150deg, var(--stone-48), var(--stone-20) 30%, var(--stone-15) 70%, var(--stone-41)); box-shadow: 0 40px 70px -20px color-mix(in srgb, var(--stone-33) 80%, transparent), 0 6px 14px color-mix(in srgb, var(--black) 30%, transparent); }
+.plan { background: var(--a-bg); color: var(--a-ink); border-radius: 31px; padding: 26px 18px 20px; font-family: system-ui, sans-serif; }
+.plan-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; }
+.plan-title { font: 600 19px/1.2 system-ui, sans-serif; letter-spacing: 0; }
+.plan-head span { color: var(--a-dim); font-size: 14px; }
+.plan ol { position: relative; }
+.plan ol::before { content: ''; position: absolute; left: 4px; top: 17px; bottom: 17px; width: 1px; background: var(--a-line); }
+.plan li { --k: var(--a-plain); position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; white-space: nowrap; height: clamp(31px, 4.6svh, 38px); padding: 0 8px 0 22px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.plan li::before { content: ''; position: absolute; left: 0; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--a-bg); box-shadow: inset 0 0 0 2px var(--k); }
+.plan li.anchor { font-weight: 600; }
+.plan .train { --k: var(--a-train); } .plan .food { --k: var(--a-food); } .plan .walk { --k: var(--a-walk); } .plan .rest { --k: var(--a-rest); }
+.plan time { color: var(--a-dim); font-size: 14px; }
+/* What the last move changed. */
+.plan li::after { content: ''; position: absolute; inset: 2px 0 2px 14px; border-radius: 8px; background: color-mix(in srgb, var(--a-train) 15%, transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--t-move) var(--out); }
+.plan li.moved::after { transform: none; }
+.plan li > * { position: relative; z-index: 1; }
+.plan li.moved time { color: var(--a-ink); }
+
+.aside { align-self: stretch; display: grid; align-content: space-between; gap: 30px; padding-left: clamp(28px, 4vw, 72px); }
+.times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.kept { grid-column: 1 / -1; font-size: var(--fs-small); color: var(--copper-47); } .kept:empty { display: none; }
+.times label { display: grid; gap: 5px; font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); }
+.times input { min-width: 0; height: 46px; padding: 0 10px; border: 0; border-radius: 0; background: linear-gradient(var(--stone-78), var(--stone-86) 40%); color: var(--ink); font-size: var(--fs-body); font-weight: 500; font-variant-numeric: tabular-nums; box-shadow: inset 0 3px 5px color-mix(in srgb, var(--ink) 38%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ink) 34%, transparent), 0 1px 0 var(--white); }
+/* The dial is the picker. The browser's own clock button would be a second one, in another style. */
+.times input::-webkit-calendar-picker-indicator { display: none; }
+.times input:focus-within { outline: 2px solid var(--ring); outline-offset: 4px; }
+.times input:invalid { box-shadow: inset 0 0 0 2px var(--copper-52); }
+
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .arc-tool { --dial: min(100%, 46svh, 620px); grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; }
+  /* The names are in the list right under it, at a size that can be read. */
+  .item text { display: none; }
+  .hub { inset: 25%; }
+  .hub-time { font-size: 15.5cqw; }
+  .hub-name { font-size: max(15px, 4.4cqw); }
+  .ticks.hours { stroke-width: 34; r: 395px; }
+  .item circle { r: 9px; }
+  .puck { width: 14cqw; height: 14cqw; }
+  .plan-phone { width: 100%; max-width: 460px; margin: 20px 0 0; border-radius: 30px 30px 0 0; padding: 8px 8px 0; box-shadow: none; }
+  .plan { border-radius: 23px 23px 0 0; padding: 20px 16px 14px; }
+  .plan ol { display: grid; }
+  .plan li { height: 28px; }
+  /* One column: what it is, the dial, the day it makes, the times to type, and the rest. */
+  .aside, .aside > :first-child { display: contents !important; }
+  .aside .lead { order: -1; justify-self: start; margin-bottom: 20px; }
+  .times { order: 2; width: 100%; margin-top: 26px; }
+  .aside > :first-child > :not(.lead) { order: 3; justify-self: start; margin-top: 16px; }
+}
+@media (max-width: 359px) { .times { grid-template-columns: minmax(0, 1fr); } }

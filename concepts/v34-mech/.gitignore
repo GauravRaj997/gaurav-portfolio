@@ -1,0 +1,12 @@
+/node_modules
+/videos/
+/take2/
+/*.log
+/*.jpg
+/*.mp4
+/.cache/
+/dist/
+/.astro/
+/out/
+# 34 MB, built by tools/gallery.mjs
+/gallery/index.html

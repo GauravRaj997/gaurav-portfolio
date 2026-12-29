@@ -1,0 +1,14 @@
+---
+import type { CollectionEntry } from 'astro:content';
+/** What it is, what it is made with, and where it can be seen. */
+interface Props { p: CollectionEntry<'work'>['data'] }
+const { p } = Astro.props;
+const list = new Intl.ListFormat('en');
+---
+<div class="facts">
+  <dl>
+    <div><dt>What it is</dt><dd>{p.kind}</dd></div>
+    <div><dt>Made with</dt><dd>{list.format(p.stack)}</dd></div>
+    <div><dt>Where it is</dt><dd>{p.availability}</dd></div>
+  </dl>
+</div>

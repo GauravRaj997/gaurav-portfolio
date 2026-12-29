@@ -1,0 +1,12 @@
+---
+import { generateSchedule } from '~/mechanisms/winter-arc';
+// The same day in two orders. The list starts in the app's order, so it is right without scripts too. src/motion/instruments/midnight.ts sorts it.
+const plan = generateSchedule({ wakeTime: '05:15', leaveHomeTime: '08:30', returnHomeTime: '20:30', bedTime: '00:15' });
+---
+<div class="midnight">
+  <fieldset class="needs-js"><legend class="vh">Order of the day</legend>
+    {[['clock', 'Sort by the clock'], ['waking', 'Sort from waking']].map(([value, label]) => <label><input type="radio" name="order" value={value} checked={value === 'waking'} /><span>{label}</span></label>)}
+  </fieldset>
+  <ol>{plan.map(({ id, time, min, label }) => <li data-id={id} data-min={min % 1440} class={id === 'sleep' || id === 'phone-down' ? 'late' : undefined}><time>{time}</time><span>{label}</span></li>)}</ol>
+  <p class="vh" role="status"></p>
+</div>
