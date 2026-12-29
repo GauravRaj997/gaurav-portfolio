@@ -49,6 +49,19 @@ try {
   };
   for (const [name, width, height, out, phone, scene, h] of STILLS) await draw(name, width, height, out, phone, scene, h);
   for (const part of SINGLE) await draw(`plate-${NAMES[part]}`, 1000, 640, 1800, false, 0, .6, part);
+  // The finished frame with its glass clear, for the page without a live object: cut to 1.38 to each side, 1.465 up and 1.74 down of the display's middle. stage.css lays it round the board.
+  for (const [name, shape] of [['frame', 'wide'], ['frame-tall', 'tall']] as const) {
+    if (!name.includes(only)) continue;
+    const tab = await browser.newPage({ viewport: { width: 1000, height: 1000 } }); await tab.goto('http://localhost:4399/bench');
+    const { url, a, z } = await tab.evaluate(async (shape) => {
+      const at = '/src/object/index.ts', from = '/src/motion/poses.ts', { mount, CLOSED } = await import(/* @vite-ignore */ at), { poseAt, SCENE } = await import(/* @vite-ignore */ from), canvas = document.querySelector('canvas');
+      if (!canvas) throw new Error('No canvas');
+      const object = await mount(canvas, { phone: shape === 'tall' }), box = { x: .5, y: .5, h: .6 }, away = [0, 0, -300, 0, 0, 0]; object.resize(1000, 1000, 2);
+      Object.assign(object.state, poseAt(SCENE.product, { letter: box, apart: box, screen: box, together: box }, { pull: 0, tiltX: 0, tiltY: 0, loose: 0, glance: 0 }, shape), { wake: 1, bench: 0, parts: { ...CLOSED, logic: away, data: away, base: away } });
+      await object.ready(); object.render(); object.render(); return { url: canvas.toDataURL('image/png'), a: object.project('face', -1.38, 1.465, 0) as [number, number], z: object.project('face', 1.38, -1.74, 0) as [number, number] };
+    }, shape);
+    await sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).extract({ left: Math.round(a[0] * 2), top: Math.round(a[1] * 2), width: Math.round((z[0] - a[0]) * 2), height: Math.round((z[1] - a[1]) * 2) }).webp({ quality: 84, alphaQuality: 90 }).toFile(`src/assets/stills/${name}.webp`); await tab.close();
+  }
   // GateGard's yard, before its model has loaded: the same frame the model starts with, for a wide window and for a phone.
   for (const [name, width, height, out, phone] of [['yard', 1100, 748, 1700, false], ['yard-tall', 390, 415, 860, true]] as const) {
     if (!name.includes(only)) continue;

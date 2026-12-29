@@ -177,7 +177,7 @@ export function frameAt(m: number, shape: Shape = 'wide'): Frame {
     // Out since the plates came apart. Home corner after corner, when the corners are.
     screws: BOLTS.map((_, i) => 1 - move(m, .745 + i * .016, .85 + i * .016)),
     charge: .16 * move(m, .1, .3) + .84 * move(m, .82, .86) - .75 * move(m, .94, 1), run: move(m, .81, .935), seam: move(m, 0, .06) * (1 - move(m, .2, .36)),
-    dark: move(m, 0, .1) * (1 - move(m, .885, .92)), power: move(m, .885, 1),
+    dark: move(m, 0, .1) * (1 - move(m, .866, .905)), power: move(m, .866, 1),
     camera: { turn: 1 - move(m, .34, .74), rise: 1 - move(m, .36, .74), away: 1 - settle(m, .44, .8) },
   };
 }

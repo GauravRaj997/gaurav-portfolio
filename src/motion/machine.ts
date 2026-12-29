@@ -14,7 +14,7 @@ export function opened(pose: Pick<ObjectState, 'x' | 'y' | 'az' | 'el' | 'span' 
     wake: m, x: pose.x - (tall ? .045 : .012) * c.away * face,
     // Upright there is room below while no words stand there: the machine works in the middle and goes up as they come. On a wide window it keeps clear of the header, which is back when somebody scrolls up.
     y: pose.y + (tall ? .13 * (1 - move(m, .55, .82)) : .024 * c.away) * face, az: pose.az + view.az * c.turn * face, el: pose.el + view.el * c.rise * face, span: pose.span * (1 + view.away * c.away * face),
-    light: pose.light - .5 * c.turn * face, gain: pose.gain * (1 + .25 * c.turn * face),
+    light: pose.light - .5 * c.turn * face, gain: pose.gain * (1 - .12 * c.turn * face),
     parts: { ...pose.parts, logic: filed(pose.parts.logic), data: filed(pose.parts.data), base: filed(pose.parts.base) },
   };
 }

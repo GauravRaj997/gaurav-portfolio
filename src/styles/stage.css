@@ -95,7 +95,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 /* Upright: phones and tablets. The same scenes in one column; the plates rise from a letter that lies on its back. */
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .stage { height: 474vh; height: 474svh; }
-  .pin { min-height: 0; --edge: 20px; --tp: clamp(58px, 8svh, 72px); --lx: 53vw; --lh: min(46svh, 90vw, 100svh - 76px - var(--fs-masthead) * 1.74 - 16px - 200px - 3.4svh); --ly: calc(76px + var(--fs-masthead) * 1.74 + 14px + var(--lh) / 2); --sh: min(83vw, max(31svh, (100svh - 372px) / 1.4)); --sw: calc(var(--sh) * .918); }
+  .pin { min-height: 0; --edge: 20px; --tp: clamp(58px, 8svh, 72px); --lx: 53vw; --lh: min(46svh, 90vw, 100svh - 76px - var(--fs-masthead) * 1.74 - 16px - 200px - 3.4svh); --ly: calc(76px + var(--fs-masthead) * 1.74 + 14px + var(--lh) / 2); --sh: min(83vw, max(29svh, (100svh - 392px) / 1.4)); --sw: calc(var(--sh) * .918); }
   .hero h1 { top: 76px; line-height: .87; }
   .who { right: var(--edge); width: auto; bottom: max(3.4svh, env(safe-area-inset-bottom)); }
   .role { font-size: var(--fs-role-tall); }
@@ -148,7 +148,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 /* The smallest phones, and an iPhone SE with its bars showing. What the board shows and its answer come first. */
 @media (max-width: 599px) and (max-height: 659px) and (max-aspect-ratio: 1/1) {
   .js:not(.flat) :is(.layers li p, .p-product .lead) { display: none; }
-  .js:not(.flat) .pin { --sh: min(81vw, 33svh, 100svh - 372px); }
+  .js:not(.flat) .pin { --sh: min(81vw, 31.6svh, 100svh - 372px); }
   .js:not(.flat) .panel .sum small { display: none; } /* the board shows both numbers */
   .js:not(.flat) .slot-apart { top: 63svh; height: min(52svh, 84vw); }
   .js:not(.flat) .p-product h2 { margin-bottom: 9px; }
@@ -190,7 +190,11 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
 .flat .igri { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); padding: 80px var(--edge); background: var(--carbon); position: relative; z-index: 1; }
 .flat .igri > :not(.behind) { grid-column: 2; }
 .flat .entry-host:empty { display: none; }
-.flat .behind { position: sticky; top: 40px; grid-area: 1 / 1 / 4 / 2; width: 100%; height: auto; aspect-ratio: 2.24 / 2.44; align-self: start; visibility: visible; }
+.flat .behind { position: sticky; top: 96px; grid-area: 1 / 1 / 4 / 2; width: 100%; height: auto; aspect-ratio: 2.24 / 2.44; align-self: start; visibility: visible; }
+/* The metal round the board, as a picture. Its edges are the ones scripts/render-stills.ts cuts to, in parts of the display: 2.24 wide and 2.44 high. */
+.round { display: none; }
+.flat .behind { --w: calc(2.24 / 2.76); width: calc(100% * var(--w)); margin: calc(100% * var(--w) * .245 / 2.24) 0 calc(100% * var(--w) * .52 / 2.24) calc(100% * var(--w) * .26 / 2.24); }
+.flat .round.of-wide { display: block; position: absolute; z-index: 2; pointer-events: none; max-width: none; left: calc(100% * -.26 / 2.24); top: calc(100% * -.245 / 2.44); width: calc(100% * 2.76 / 2.24); height: calc(100% * 3.205 / 2.44); }
 .flat .panel { position: static; transform: none; max-width: none; clip-path: none; opacity: 1; }
 .flat .p-together { padding: 80px var(--edge); }
 .flat .p-data h3 { position: static; }
@@ -205,6 +209,7 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .flat .igri { display: flex; flex-direction: column; gap: 40px; padding-block: 60px; }
   .flat .flat-only img { transform: scale(1.5); margin: 30px 0 34px; }
   .flat .behind { position: relative; top: 0; }
+  .flat .round.of-wide { display: none; } .flat .round.of-tall { display: block; position: absolute; z-index: 2; pointer-events: none; max-width: none; left: calc(100% * -.26 / 2.24); top: calc(100% * -.245 / 2.44); width: calc(100% * 2.76 / 2.24); height: calc(100% * 3.205 / 2.44); }
   .flat .entry-host { margin: -20px calc(var(--edge) * -1) 0; }
   .flat .entry-host .entry { position: static; opacity: 1; transform: none; }
   .flat .layers ol { grid-template-columns: 1fr 1fr; }
@@ -223,7 +228,8 @@ details p { font-size: var(--fs-small); color: var(--stone-86); }
   .flat .pitch { margin: 4px 0 10px; font-size: var(--fs-note); line-height: 1.35; }
   /* The board stays in the window. The form, its answer, the sum and the rows pass beside it. */
   .flat .igri { align-items: start; grid-template-columns: minmax(0, min(calc((100svh - 20px) * .918), 42vw)) minmax(0, 1fr); column-gap: 28px; padding-block: 44px; }
-  .flat .behind { top: 10px; grid-area: 1 / 1 / 5 / 2; }
+  .flat .round.of-wide { display: none; } /* so low a window has no room for more than the page itself */
+  .flat .behind { width: 100%; margin: 0; top: 10px; grid-area: 1 / 1 / 5 / 2; }
   .flat .igri > .entry-host { grid-row: 2; } .flat .p-product { grid-row: 1; } .flat .p-logic { grid-row: 3; } .flat .p-data { grid-row: 4; }
   .flat .entry-host .entry { position: static; opacity: 1; transform: none; padding-inline: 12px; }
   .flat .entry-host .save { padding-inline: 10px; margin: 0; }

@@ -4,6 +4,8 @@ import '~/styles/stage.css';
 import { Image } from 'astro:assets';
 import apart from '~/assets/stills/apart.webp';
 import apartTall from '~/assets/stills/apart-tall.webp';
+import frame from '~/assets/stills/frame.webp';
+import frameTall from '~/assets/stills/frame-tall.webp';
 import letter from '~/assets/stills/letter.webp';
 import Board from './Board.astro';
 import Btn from './Btn.astro';
@@ -51,7 +53,8 @@ const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', '
         <p class="acts"><Btn look="solid needs-js give-kill">Change a result</Btn><Btn href="/work/igri">Read the case study</Btn></p>
         <p class="built">Next.js, Supabase, PostgreSQL. IGRI's own ranking rule, running here on sample teams.</p>
       </div>
-      <div class="behind" data-screen="igri"><Board /></div>
+      <div class="behind" data-screen="igri"><Board />
+        <Image class="round of-wide" src={frame} widths={[700, 1000, 1400]} sizes="50vw" alt="" loading="lazy" /><Image class="round of-tall" src={frameTall} widths={[480, 800, 1200]} sizes="92vw" alt="" loading="lazy" /></div>
       <div class="entry-host"></div>
       <div class="panel p-logic gone" data-scene="3" role="group" aria-labelledby="logic-h">
         <h3 id="logic-h">Logic</h3>

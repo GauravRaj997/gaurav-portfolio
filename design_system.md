@@ -63,7 +63,7 @@ Sentence case everywhere except the name, which is a wordmark. No label above a 
 - The finished frame has no hole in its outline. On a phone its sides are 15% thinner than the first prototype's; the page gets the room.
 - One lamp (`LOOKS.lamp`): a warm key from the upper left with shadows, a warm rim from behind that draws the edge first, a cool window opposite that keeps blued steel blue, almost no fill, a lit patch of floor. ACES tone curve. It has to pass three tests: the lit edge and the shadow side both stand apart from the ground, titanium is grey and never brass, the glass never burns out. How it was chosen: `docs/v3.2-hero-studies.md`. No bloom, no particles, no glow without a source.
 - Each plate is engraved with a drawing of his own work. The only words in the metal are his name, small, on the front plate; the last frame of the homepage shows it large, with the whole letter. Copper is metal: few, wide cuts, never a glowing circuit board.
-- It appears in the opening chapter and in the footer, closed again. As stills on About and the 404. A case study ends close up on it, with that project's own screen behind the glass.
+- It appears in the opening chapter and in the footer, closed again. As stills on About and the 404, and the finished frame as a still round the board wherever there is no live object (less movement, no WebGL, no scripts), except in very low windows. A case study ends close up on it, with that project's own screen behind the glass.
 
 ## The opening chapter
 

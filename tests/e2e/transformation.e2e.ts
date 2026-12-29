@@ -77,3 +77,12 @@ test('the graphics card is taken away half-way: the plain page takes over', asyn
 test('a phone on its side gets the page without the pinned chapter, and it works', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 }); await page.goto('/'); await page.locator('.step[data-field=kills] [data-by="1"]').click(); await page.locator('.save').click(); await expect(page.locator('.bd tbody tr[data-team=Charlie] .bd-p')).toHaveText('26');
 });
+
+test('on every phone the button under the board stands clear of the form', async ({ browser }) => {
+  test.setTimeout(90_000);
+  for (const [width, height] of [[320, 568], [360, 640], [360, 660], [375, 667], [390, 700], [360, 740], [390, 844]] as const) {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true }), page = await context.newPage(); await page.goto('/?probe'); await page.waitForFunction(() => 'probe' in window); await page.waitForTimeout(400);
+    await page.locator('.open-up').click(); await expect(page.locator('.behind')).toHaveClass(/ready/, { timeout: 15_000 }); await page.waitForTimeout(500);
+    const button = await page.getByRole('link', { name: 'Read the case study' }).first().boundingBox(), form = await page.locator('.entry').boundingBox(); expect((form?.y ?? 0) - ((button?.y ?? 0) + (button?.height ?? 0)), `${String(width)} by ${String(height)}`).toBeGreaterThan(1); await context.close();
+  }
+});
