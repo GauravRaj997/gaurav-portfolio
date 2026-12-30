@@ -51,7 +51,7 @@
 .rule figure { grid-area: 1 / 8 / 3 / 13; }
 .loupe, .loupe img { clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% calc(var(--c) * 1.5), 100% calc(100% - var(--c) * 1.5), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c) * 1.5), 0 calc(var(--c) * 1.5)); }
 .loupe { --c: 6%; /* small enough to cut no word */ padding: 3px; overflow: hidden; background: linear-gradient(120deg, var(--copper-91), var(--copper-57) 30%, var(--copper-33) 70%, var(--copper-78)); }
-.loupe { display: block; cursor: zoom-in; } .loupe img { width: 100%; height: auto; }
+.loupe img { width: 100%; height: auto; }
 .rule figcaption { padding: 14px 0 0; color: var(--ink-2); font-size: var(--fs-small); }
 
 /* Every version of this site: choose one, look at it, open it large. */
@@ -120,14 +120,13 @@
 .large .tower { --p: min(24vw, 50svh); justify-self: start; } .large .tower span { padding-left: 12px; white-space: normal; font-size: min(1.125rem, 6vw); }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) { .large .tower { --p: min(58vw, 420px); } }
 .large :is(.simple, .moments, .unlike-text, .again) { grid-template-columns: minmax(0, 1fr); } .large .places p { height: auto; min-height: var(--h); flex-wrap: wrap; } .large .unlike a { flex-wrap: wrap; }
-.again {align-items:center;grid-template-columns: 1fr 1.15fr}
+.again {align-items:center;grid-template-columns: 1fr 1.25fr}
 .history {display:grid;gap:1.5em}
 .history a {text-underline-offset:.3em}
-.selector {display:flex;flex-wrap:wrap;border:1px solid var(--stone-41)}
-.selector {display:grid;grid-template-columns:repeat(4,1fr)}
+.selector {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--stone-41)}
+.large .selector {grid-template-columns:repeat(2,minmax(0,1fr))}
 .selector button,.parts summary {font:500 var(--fs-large)/1.2 var(--display);cursor:pointer;min-height:48px;color:inherit;background:none;border:0}
 .selector button[aria-pressed=true],.selector button:hover {color:var(--ink);background:var(--ivory)}
-.proofs .view {display:block;width:100%;border:none;padding:0;cursor:zoom-in;background:none}
 .proofs img {display:block;width:100%;height:auto}
 .proofs figure {margin:0}
 /* Without JavaScript nothing can choose a version, so all of them show. */

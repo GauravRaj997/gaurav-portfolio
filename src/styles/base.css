@@ -50,3 +50,8 @@ input[type=range]:active::-webkit-slider-thumb { transform: translateY(1px) scal
 /* Where a scale stops being good enough. --at is that share of the way along; the thumb is 20px wide. */
 .ruler { position: relative; display: block; } .ruler .from { position: absolute; left: calc(10px + (100% - 20px) * var(--at)); top: 33px; padding-left: 8px; font-size: 14px; line-height: 1.2; color: var(--quiet-on, var(--steel-77)); pointer-events: none; }
 .ruler .from::before { content: ''; position: absolute; left: -1px; top: -22px; bottom: 0; width: 2px; background: var(--copper); }
+
+/* A picture that opens in the viewer. Most are cut to a shape, which cuts an outline too, and a picture can be any colour: the ring is drawn inside, dark and light. */
+.view { position: relative; display: block; cursor: zoom-in; }
+.view:focus-visible { outline: none; }
+.view:focus-visible::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 7px var(--ivory), inset 0 0 0 9px var(--ink); }

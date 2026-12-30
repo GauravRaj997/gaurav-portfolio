@@ -102,3 +102,55 @@ This site's own earlier homepages, for About. Captured 2026-12-28 and 2026-12-29
 | `portfolio/v3-3.webp` | V3.3, commit `dc0f503`, its About page |
 | `portfolio/v3-4.webp` | V3.4, the open G at 2160x1350 |
 | `portfolio/v3-5.webp` | V3.5, this version, the day dial with one time moved, at 2160x1350. Captured 2026-12-30 |
+
+## Where each one is shown
+
+Measured on the V3.5 production build on 2026-12-30, in Chrome with reduced motion. "A in B" means the picture is A wide and its box shows the part B of it; nothing is stretched, and every picture opens whole in the viewer.
+What was wrong before, and what was done:
+
+- **Wide screens on a phone** were whole and too small to read (a 1440 px interface at 390 px). Each now shows the part its text is about at about twice that size: `data-focus` in `src/styles/case.css`.
+- **GateGard's event** was a small dialog in a large blurred page: now cropped to the dialog. Its rules and events lose the menu above them, not a row.
+- **The next project's picture** lost its right side on a phone (IGRI's points, MedRead's form): its box now has the picture's own ratio.
+- **Winter Arc's four equal phones** had no order: one leads, two support, and the 90-day map is told once, as the close-up that opens the whole screen.
+- **Enlarging** opened a bare file on the case studies and a second, different dialog on About: one viewer for both.
+- **About's log** was a stamp on a phone: it shows what was seen, how sure and the answer; the reasons are in the whole picture.
+
+| File | Source | Ratio | Page, place | At 1440: picture in its box | At 390: picture in its box |
+|---|---|---|---|---|---|
+| `src/assets/cuts/look-unsure.webp` | 1147x553 | 2.07 | `/about`, loupe | 529x255 in 535x261 | 344x275 in 350x281 |
+| `src/assets/cuts/winter-arc-map.webp` | 1090x850 | 1.28 | `/work/winter-arc`, picture | 746x582, whole | 350x273, whole |
+| `gategard/dashboard.webp` | 2200x1375 | 1.60 | `/work/gategard`, picture | 746x466, whole | 710x444 in 370x274 |
+| `gategard/event-detail.webp` | 2200x1375 | 1.60 | `/work/gategard`, picture | 1625x1016 in 846x719 | 781x488 in 370x391 |
+| `gategard/events.webp` | 2200x1375 | 1.60 | `/work/gategard`, picture | 1282x801 in 855x508 | 757x473 in 390x299 |
+| `gategard/live-view.webp` | 2200x1375 | 1.60 | `/work/gategard`, footer | 717x638 in 2240x1680 | 204x182 in 638x478 |
+| `gategard/live-view.webp` | 2200x1375 | 1.60 | `/work/winter-arc`, next project | 691x414, whole | 370x231, whole |
+| `gategard/rules.webp` | 2200x1375 | 1.60 | `/work/gategard`, picture | 1094x684 in 855x424 | 807x505 in 390x305 |
+| `gitflare/buzzword-warning.webp` | 2880x1800 | 1.60 | `/`, picture | 784x490, whole | 370x231, whole |
+| `igri/admin-activity-log.webp` | 1920x1080 | 1.78 | `/work/igri`, picture | 1257x707 in 1066x707 | 670x377 in 370x164 |
+| `igri/admin-enter-results.webp` | 1920x1200 | 1.60 | `/work/igri`, picture | 956x598 in 846x598 | 781x488 in 370x224 |
+| `igri/leaderboard.webp` | 1920x1080 | 1.78 | `/work/igri`, footer | 717x638 in 2240x1680 | 204x182 in 638x478 |
+| `igri/leaderboard.webp` | 1920x1080 | 1.78 | `/work/medread`, next project | 691x414, whole | 370x231, whole |
+| `igri/match-results.webp` | 1920x1080 | 1.78 | `/work/igri`, picture | 664x374 in 527x316 | 597x336 in 390x169 |
+| `igri/mobile-leaderboard.webp` | 780x1688 | 0.46 | `/work/igri`, phone frame | 274x593, whole | 226x489, whole |
+| `igri/rules-scoring.webp` | 1920x1200 | 1.60 | `/work/igri`, picture | 969x606 in 769x606 | 932x583 in 390x291 |
+| `medread/home-dark.webp` | 2880x1800 | 1.60 | `/work/medread`, picture | 766x479 in 608x479 | 474x296 in 370x217 |
+| `medread/home-light.webp` | 2880x1800 | 1.60 | `/work/gategard`, next project | 691x414, whole | 370x231, whole |
+| `medread/home-light.webp` | 2880x1800 | 1.60 | `/work/medread`, footer | 717x638 in 2240x1680 | 204x182 in 638x478 |
+| `medread/home-light.webp` | 2880x1800 | 1.60 | `/work/medread`, picture | 1040x650, whole | 499x312 in 390x229 |
+| `medread/how-it-works.webp` | 2880x1800 | 1.60 | `/work/medread`, picture | 939x587 in 746x587 | 481x301 in 370x138 |
+| `medread/mobile-upload.webp` | 1170x2532 | 0.46 | `/work/medread`, phone frame | 254x550, whole | 226x489, whole |
+| `portfolio/v1.webp` | 1440x775 | 1.86 | `/about`, archive | 662x357, whole | 350x188, whole |
+| `portfolio/v2.webp` | 1440x900 | 1.60 | `/about`, archive | 662x414, whole | 350x219, whole |
+| `portfolio/v3-1.webp` | 1440x900 | 1.60 | `/about`, archive | 662x414, whole | 350x219, whole |
+| `portfolio/v3-2.webp` | 1440x900 | 1.60 | `/about`, archive | 662x414, whole | 350x219, whole |
+| `portfolio/v3-3.webp` | 1440x900 | 1.60 | `/about`, archive | 662x414, whole | 350x219, whole |
+| `portfolio/v3-4.webp` | 2160x1350 | 1.60 | `/about`, archive | 662x414, whole | 350x219, whole |
+| `portfolio/v3-5.webp` | 2160x1350 | 1.60 | `/about`, archive | 662x414, whole | 350x219, whole |
+| `portfolio/v3.webp` | 1440x900 | 1.60 | `/about`, archive | 662x414, whole | 350x219, whole |
+| `winter-arc/day-timeline.webp` | 1170x2532 | 0.46 | `/work/winter-arc`, phone frame | 284x615, whole | 273x590, whole |
+| `winter-arc/focus-set-logger.webp` | 1170x2532 | 0.46 | `/work/winter-arc`, phone frame | 414x896, whole | 273x590, whole |
+| `winter-arc/rest-timer.webp` | 1170x2532 | 0.46 | `/work/winter-arc`, phone frame | 284x615, whole | 273x590, whole |
+| `winter-arc/today-dashboard.webp` | 1170x2532 | 0.46 | `/work/igri`, next project | 320x414, whole | 226x287, whole |
+| `winter-arc/today-dashboard.webp` | 1170x2532 | 0.46 | `/work/winter-arc`, footer | 717x638 in 2240x1680 | 204x182 in 638x478 |
+
+Kept but not shown: the files listed above that are not in this table. `gitflare/hook-analyser.mp4` plays on the homepage from `public/shots/`.

@@ -1,6 +1,6 @@
 # Design system
 
-Status: V3.4 (the letter becomes its product, and the versions on About, approved 2026-12-29) on V3.3 (About) and V3.2 (everything else, approved 2026-12-26). Describes the site in `src/`. Values live in `src/styles/tokens.css` and
+Status: V3.5 (the four projects' demos, one picture viewer, screenshots, phones, approved 2026-12-30) on V3.4 (the letter becomes its product, and the versions on About, approved 2026-12-29) on V3.3 (About) and V3.2 (everything else, approved 2026-12-26). Describes the site in `src/`. Values live in `src/styles/tokens.css` and
 `src/motion/tokens.ts`. Shades of a material are named by lightness there, such as `--stone-33` or `--copper-65`.
 
 Source: a precision workshop and its photo studio. Objects made of plates; a dark room with one lamp for the letter, darker still for a screen that shines.
@@ -97,6 +97,7 @@ project's ported rule, says so, and says that its data is made up. Every handle 
 | Range control | milled thumb, visible value, arrow keys |
 | Field | a slot milled into the enamel: rest, focus, invalid (message below, linked), read-only while sending |
 | Contact form | idle, invalid, sending, sent, failed. Without a Turnstile key at build time the plate holds the email address instead |
+| Picture viewer | one for every screenshot (`src/motion/viewer.ts`): fitted, large, or still small because the full file did not load, which it says. Click, tap or button to zoom; drag, scroll or arrow keys to move; Escape or Close gives the page back where it was. Without JavaScript the picture is a link to its file |
 | Mobile menu | plates dealt in from the right; Escape closes; focus returns |
 
 Focus: 2px in `--ring`, copper on dark and ink on ivory or copper, 4px offset. A ground sets `--ring` once for everything on it. Whatever is
@@ -115,12 +116,16 @@ Easings and lengths are the two tables in `src/motion/tokens.ts` and the end of 
 | Opening chapter | plates part in equal steps, the front plate turns to face the reader, the others slide out behind it | scroll, followed with a little weight |
 | The letter becomes its product | unlock, structure, docking, closing, lock, power: see The object. The camera only ever comes closer | time, 2.25 s the first time, 1.5 s after that, 1.05 s for somebody passing; back 1.5 s or 0.9 s. It can turn round at any moment |
 | Studio light | goes down as the screen wakes, comes back as the letter closes | scroll |
-| Winter Arc | the day unrolls around the dial from the waking hour | time, once |
-| GateGard | the piece is lifted, carried and put down; the camera turns to it; only then the answer, and only an allow opens the gate | time, or the hand |
-| MedRead | the glass moves down the sheet and types each line as it passes; the line is underlined and a copper thread runs from it to its row, and moves with both | scroll, or the hand |
+| The screen's power-on | light behind the enamel first, while the board is still docking; then the head, the rows, the form | time, inside the same movement, from .81 of it |
+| Saving a result | the row goes to its new place, "from 4th" stays beside the name, and one sentence says what moved | time |
+| Winter Arc | the hand goes through one day, and each hour writes its row in the list. Moving a time shows how far every row went | time, 2.4 s, once; then the hand |
+| GateGard | the piece is lifted, carried and put down; the camera turns to it; the rules are read from the top; only then the answer, and only an allow opens the gate. Every answer is added to the log | time, or the hand |
+| MedRead | the sheet comes into focus as it is laid down; the glass moves down the sheet and types each line as it passes; the line is underlined and a copper thread runs from it to its row, and moves with both | scroll, or the hand |
 | What I crossed out | each rule is read, struck out in copper, and a drawing shows why, and the other one is uncovered beside it | time, once |
 | Closing | the plates go home beside the last words; then the last screw is turned in, a hair too far, and settles | scroll, then time |
-| Case studies | IGRI: board and plates; Winter Arc: the dial unrolls; GateGard: the gate opens on the page; MedRead: the sheet is laid down. Problem text line by line, choices ruled before their cost is entered, checks ticked when reached | mixed |
+| Two ways to swap | each write is ticked, refused or never reached on its own card. The card keeps its result, so the two can be compared | time, by a button |
+| Picture viewer | the picture goes from its place on the page to the middle of the window, 500 ms | time |
+| Case studies | IGRI: board and plates, the rows taking their places from the last to the first; Winter Arc: the dial unrolls; GateGard: the gate opens on the page; MedRead: the sheet is laid down. Problem text line by line, choices ruled before their cost is entered, checks ticked when reached | mixed |
 | About | results slide into their places, the refused one knocks and stays struck out; each subject comes out from behind its own rule; a loupe opens over GateGard's log; one version of this site at a time, chosen by its name; marks are pressed into the parts list | time; the loupe with the scroll |
 | 404 | the copper plate hangs out of the stack; reaching for the homepage link puts it back | hand |
 | Mobile menu | plates swing in, 750 ms, 65 ms apart | time |
@@ -137,6 +142,7 @@ Four pages with four compositions (`src/components/cases`), made of shared parts
 project's YAML file. Two sections on the same ground are one room, with no edge between them.
 
 - **Opening:** the project's instrument, working, at the size of the page.
+- **Screenshots** are the real captures. On a phone a wide screen shows the part its text is about, at a size that can be read (`data-focus` in `case.css`), and the whole is one tap away. Nothing is stretched. The list is in `assets/shots/README.md`.
 - **Hard parts** are told beside the thing they are about, one of them as an instrument.
 - **How it is built** shows the four plates for IGRI and Winter Arc. GateGard and MedRead show what one thing goes through: `path` in their YAML lists the stations.
 - **Choices** say the choice, the reason, and what it costs. The cost is the last part of the text from "The cost is".

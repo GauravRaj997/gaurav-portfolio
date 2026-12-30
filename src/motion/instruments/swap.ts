@@ -9,6 +9,7 @@ const SAID = {
   single: "Alpha is saved first, but 1st is still Bravo's. The database refuses it, and the correction stops there.",
   step: 'Both old rows come out and both new ones go in, as one step. If anything had failed, neither would have moved.',
 } as const;
+const GOES = { single: 'Alpha goes to 1st on its own.', step: 'Both old rows come out first.' } as const;
 type Way = keyof typeof SAID;
 /** What becomes of each write, in order. */
 const ENDS = { single: ['no', 'skip'], step: ['ok', 'ok', 'ok'] } as const;
@@ -33,6 +34,7 @@ export const swap: Scene = ({ mode: { still }, signal }) => {
     start();
     const { c, writes } = card(way);
     if (still) { if (way === 'step') { place(bravo, 1); place(alpha, 0); } finish(way); first.classList.toggle('met', way === 'single'); done(); return; }
+    said.textContent = GOES[way]; // what the other try ended with is over
     c.classList.remove('done'); for (const li of writes) delete li.dataset['is'];
     running = way; moving = gsap.timeline({ onComplete: () => { running = null; } });
     /** On a phone there is less room beside the rack. */

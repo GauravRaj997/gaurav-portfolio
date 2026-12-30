@@ -151,6 +151,7 @@ test.describe('what the phone review found', () => {
   test('a swipe that starts on a handle of the dial scrolls; a finger that rests on it turns it', async ({ page }) => {
     await open(page); const puck = page.locator('.puck[data-name=back], .puck').nth(2), was = await puck.getAttribute('aria-valuetext');
     await page.evaluate(() => { const r = document.querySelector('.dial')?.getBoundingClientRect(); if (r) scrollTo(0, r.top + scrollY - 160); }); await page.waitForTimeout(700);
+    await expect(page.locator('.arc-tool')).not.toHaveClass(/telling/, { timeout: 8000 }); // the day is told once first, and the handles move with it
     const cdp = await page.context().newCDPSession(page), b = await puck.boundingBox(), y0 = await page.evaluate(() => scrollY); if (!b) throw new Error('no handle');
     const x = b.x + b.width / 2, y = b.y + b.height / 2, touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: { x: number; y: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
     // The first move goes out with the touch: waiting for an answer in between can take longer than the 140 ms after which a finger counts as resting.

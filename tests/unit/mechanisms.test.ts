@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leaderboard, LIMITS, refusal, SAMPLE, type MatchResult } from '../../src/mechanisms/igri';
+import { leaderboard, LIMITS, refusal, SAMPLE, saved, type MatchResult, type TeamResults } from '../../src/mechanisms/igri';
 import { gate } from '../../src/mechanisms/medread';
 import { generateSchedule, toTime } from '../../src/mechanisms/winter-arc';
 
@@ -73,5 +73,21 @@ describe('MedRead review gate', () => {
     expect(gate('  Rx  ', 1)).toEqual({ stop: 0, reason: 'BLANK_PAGE' });
     expect(gate('## 1 %% x9 -- 77 Rx || clinic ~~ 0', 1)).toEqual({ stop: 0, reason: 'GIBBERISH_TEXT' });
     expect(gate('A shopping list with bread, milk and eggs', 1)).toEqual({ stop: 1, reason: 'NOT_A_PRESCRIPTION' });
+  });
+});
+
+describe('what the board says after a save', () => {
+  const before = leaderboard(SAMPLE);
+  /** The sample season with one team's second match changed. */
+  const season = (team: string, second: MatchResult): TeamResults[] => SAMPLE.map((t) => (t.team === team ? { team, matches: [t.matches[0], second] } : t));
+  const says = (team: string, second: MatchResult) => saved(before, leaderboard(season(team, second)), team);
+
+  it('names the match, the move and the total, from the numbers', () => {
+    expect(says('Charlie', { placement: 4, kills: 3 })).toEqual({ line: 'Match 2 saved. Charlie moves from fourth to third overall with 26 points.', tie: '' });
+    expect(says('Bravo', { placement: 9, kills: 0 }).line).toBe('Match 2 saved. Bravo moves from first to fourth overall with 24 points.');
+  });
+  it('does not claim a move when there is none, and says who it is level with', () => {
+    const same = says('Charlie', { placement: 4, kills: 2 });
+    expect(same.line).toBe('Match 2 saved. Charlie stays fourth overall with 25 points.'); expect(same.tie).toContain('Level with Delta.');
   });
 });

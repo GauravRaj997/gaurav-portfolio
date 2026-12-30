@@ -53,6 +53,7 @@ src/
   motion/stage.ts         connects scroll, poses, object and page
   motion/yard.ts          how things move in GateGard's yard: nothing passes a gate that is not open. Pure, tested
   motion/board.ts         IGRI's leaderboard: one state for the board, the sum and the rows
+  motion/viewer.ts        the picture viewer: a native dialog, built on first use, for every link with the class `view`
   motion/instruments/     one module per thing that can be used: dial, gate (the choice and the words) with yard (the model under the hand), loupe, and on the case studies scoreboard, swap, midnight, checks
   motion/scenes/          entrances and the contact form
   motion/                 setup (GSAP, modes), one entry per page (home, case, about, contact, lost)

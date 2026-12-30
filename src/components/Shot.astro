@@ -8,6 +8,6 @@ const upright = shot && shot.src.width < shot.src.height;
 const focus = upright ? undefined : shot?.src.src.match(/([\w-]+)\.[\w-]+\.webp|\/([\w-]+)\.webp/)?.slice(1).find(Boolean);
 ---
 {shot && <figure class:list={['picture', upright && 'upright']}>
-  <div class:list={['frame', upright && 'phone']}><a class="shot view" data-focus={focus} href={shot.src.src} data-width={shot.src.width} aria-label={`Enlarge picture. ${shot.alt}`}><Image src={shot.src} widths={upright ? [360, 640] : [720, 1200, 1920]} sizes={upright ? '(max-width: 899px) 74vw, 28vw' : '(max-width: 899px) 200vw, 94vw'} loading="lazy" alt={shot.alt} /></a></div>
+  <div class:list={['frame', upright && 'phone']}><a class="shot view" data-focus={focus} href={shot.src.src} data-width={shot.src.width} aria-label={`Enlarge picture. ${shot.alt}`}><Image src={shot.src} widths={upright ? [360, 640] : [720, 1200, 1920]} sizes={upright ? '(max-width: 899px) 74vw, 28vw' : `(max-width: 899px) 245vw, ${focus === 'event-detail' ? 116 : 94}vw`} loading="lazy" alt={shot.alt} /></a></div>
   {shot.caption && <figcaption>{shot.caption}</figcaption>}
 </figure>}

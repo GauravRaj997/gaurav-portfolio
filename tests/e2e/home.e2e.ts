@@ -77,7 +77,7 @@ test.describe('desktop', () => {
     await glass.focus(); await page.keyboard.press('End');
     await expect(glass).toHaveAttribute('aria-valuenow', '3', { timeout: 4000 });
     await expect(copy.locator('li.read')).toHaveCount(3);
-    await expect(copy.locator('li').nth(1)).toContainText('No match: 57% like Cetirizine');
+    await expect(copy.locator('li').nth(1)).toContainText('is only 57% like Cetirizine. Not a match');
     await sure.fill('74'); await expect(copy).toHaveAttribute('data-state', 'held'); await expect(copy.locator('.verdict')).toContainText('a person looks first');
     await sure.fill('75'); await expect(copy).toHaveAttribute('data-state', 'clear');
   });
