@@ -107,7 +107,7 @@ test.describe('desktop', () => {
     const pick = page.getByRole('group', { name: 'Version of this site' }).getByRole('button'), shown = page.locator('.proofs figure:visible');
     await expect(pick).toHaveCount(7); await expect(shown).toHaveCount(1); await expect(shown).toContainText('V3.4');
     await pick.first().click(); await expect(pick.first()).toHaveAttribute('aria-pressed', 'true'); await expect(shown).toHaveCount(1); await expect(shown).toContainText('V1');
-    await page.getByRole('button', { name: 'Enlarge V1' }).click(); await expect(page.getByRole('dialog')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toBeHidden(); await expect(page.getByRole('button', { name: 'Enlarge V1' })).toBeFocused();
+    await page.getByRole('link', { name: 'Enlarge V1' }).click(); await expect(page.getByRole('dialog')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toBeHidden(); await expect(page.getByRole('link', { name: 'Enlarge V1' })).toBeFocused();
     for (const name of ['V2', 'V3', 'V3.1', 'V3.2', 'V3.3', 'V3.4']) { await page.getByRole('button', { name, exact: true }).click(); await expect(shown).toHaveCount(1); await expect.poll(() => shown.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth), name).toBeGreaterThan(300); }
     for (const [i, id] of WORK.entries()) await expect(page.locator('.unlike a').nth(i)).toHaveAttribute('href', `/work/${id}`);
     await expect(page.locator('.parts-text')).toContainText('Claude and ChatGPT'); // he does not want it hidden (Brain.md, 2026-12-29)

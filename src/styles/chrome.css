@@ -26,7 +26,7 @@
 /* Mobile menu: the monogram's own plates, dealt as a stack. */
 .menu { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: transparent; color: var(--ivory); overflow: hidden; overscroll-behavior: contain; }
 /* The page behind stays where it is, by wheel, finger and keyboard. */
-html:has(.menu[open]) { overflow: hidden; }
+html:has(:is(.menu, .viewer)[open]) { overflow: hidden; }
 .menu::backdrop { background: color-mix(in srgb, var(--stone-15) 80%, transparent); }
 .menu nav { position: absolute; inset: 0; perspective: 900px; perspective-origin: 80% 20%; }
 .menu nav a { position: absolute; left: 0; right: 0; top: calc(84px + var(--i) * (100dvh - 84px) / 4); height: calc((100dvh - 84px) / 4 + 40px); padding: 20px 24px; font: 600 var(--fs-menu)/1 var(--display); text-decoration: none; color: var(--c); background: var(--brush), var(--b); background-blend-mode: soft-light; clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 0 100%); transform-origin: 100% 0; }
@@ -40,6 +40,22 @@ html:has(.menu[open]) { overflow: hidden; }
 .menu-close:focus-visible, .menu nav a:focus-visible { outline: 0; }
 .menu-close:focus-visible span, .menu nav a:focus-visible span { outline: 3px solid currentColor; outline-offset: 7px; }
 .menu nav a span { display: inline-block; }
+/* The picture viewer, on every page: src/motion/viewer.ts. */
+.viewer { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--carbon); color: var(--ivory); overscroll-behavior: contain; }
+.viewer[open] { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+.viewer-bar { display: flex; justify-content: space-between; padding: 10px var(--pad); }
+.viewer-bar button { min-height: 46px; padding: 0 22px; border: 0; font: 500 var(--fs-small)/1 var(--text); cursor: pointer; clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
+.viewer-size { background: var(--stone-26); color: var(--ivory); }
+.viewer-close { margin-left: auto; background: var(--ivory); color: var(--ink); }
+.viewer-bar button:focus-visible { outline: 0; text-decoration: underline 2px; text-underline-offset: .35em; }
+.viewer-room { display: grid; place-items: center; overflow: hidden; cursor: zoom-out; }
+.viewer-room:focus-visible { outline: 3px solid var(--copper-75); outline-offset: -3px; }
+.viewer-room img { width: auto; height: auto; max-width: 100%; max-height: 100%; min-height: 0; cursor: zoom-in; user-select: none; }
+.viewer.large .viewer-room { display: block; overflow: auto; overscroll-behavior: contain; cursor: grab; }
+.viewer.large .viewer-room:active { cursor: grabbing; }
+.viewer.large img { max-width: none; max-height: none; margin: auto; cursor: inherit; display: block; }
+.viewer-says, .viewer-trouble { padding: 12px var(--pad); font-size: var(--fs-small); color: var(--stone-86); }
+.viewer-trouble:empty { display: none; } .viewer-trouble { padding-top: 0; color: var(--copper-75); }
 .nojs .top { position: absolute; }
 
 @media (max-width: 899px) {

@@ -5,6 +5,7 @@ import { all, maybe, one } from './dom';
 import { hold, jump, placeOf, topOf, travel } from './scroll';
 import type { Scene } from './setup';
 import { EASE, TIME } from './tokens';
+import { pictureViewer } from './viewer';
 
 const root = document.documentElement;
 
@@ -89,4 +90,4 @@ const focusRescue: Scene = ({ mode: { still }, signal }) => {
   }, { signal });
 };
 
-export const chrome: readonly Scene[] = [header, menu, rail, focusRescue, deepLink];
+export const chrome: readonly Scene[] = [header, menu, rail, focusRescue, deepLink, pictureViewer];

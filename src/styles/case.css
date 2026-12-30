@@ -455,7 +455,7 @@
   .stack-text p { font-size: var(--fs-note); line-height: 1.42; }
   .next, .next span { display: block; }
   .next-name { padding: 8px 0 30px; font-size: var(--fs-project-tall); }
-  .next-cover { height: 34svh; }
+  .next-cover:not(.upright) { height: auto; aspect-ratio: 16/10; } .next-cover.upright { height: 34svh; } /* a wide screen is shown whole, not cut at its side */
   .next-cover.upright { width: 58vw; }
 }
 
@@ -476,9 +476,24 @@
 /* The frame cuts off an outline, and a picture can be any colour: the ring is drawn inside, dark and light. */
 .picture .shot:focus-visible {outline:none}
 .picture .shot:focus-visible::after {content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 7px var(--ivory),inset 0 0 0 9px var(--ink)}
-.picture .shot[data-focus] img {width:var(--focus-width);max-width:none;margin-left:var(--focus-left)}
+.picture .shot[data-focus] img {width:var(--focus-width,100%);max-width:none;margin:var(--focus-top,0) 0 0 var(--focus-left,0)}
 .shot:is([data-focus="match-results"],[data-focus="rules-scoring"],[data-focus="how-it-works"],[data-focus="home-dark"]) {--focus-width:126%;--focus-left:-13%}
 /* This page is shorter than its window: below its footer there is nothing. */
-.shot[data-focus="match-results"] {aspect-ratio:1/.6;overflow:hidden}
-.shot[data-focus="admin-activity-log"] {--focus-width:118%;--focus-left:0%}
-.shot[data-focus="admin-enter-results"] {--focus-width:113%;--focus-left:0%}
+.shot[data-focus="match-results"] {aspect-ratio:1/.6}
+.shot[data-focus="admin-activity-log"] {--focus-width:118%}
+.shot[data-focus="admin-enter-results"] {--focus-width:113%}
+/* The rest of this screen is the page behind the open event, blurred by the app itself. */
+.shot[data-focus="event-detail"] {--focus-width:192%;--focus-left:-44%;--focus-top:-14.4%;aspect-ratio:500/425}
+/* On a phone a whole desktop screen is a stamp. Each shows its part that the text is about; the whole is one tap away. */
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  .shot[data-focus="admin-enter-results"] {--focus-width:211%;--focus-left:-42.9%;--focus-top:-31.9%;aspect-ratio:455/275}
+  .shot[data-focus="match-results"] {--focus-width:153%;--focus-left:-18.8%;--focus-top:-10.4%;aspect-ratio:627/272}
+  .shot[data-focus="rules-scoring"] {--focus-width:239%;--focus-left:-29.4%;--focus-top:-67%;aspect-ratio:402/300}
+  .shot[data-focus="admin-activity-log"] {--focus-width:181%;--focus-left:-35.8%;--focus-top:-16%;aspect-ratio:530/235}
+  .shot[data-focus="events"] {--focus-width:194%;--focus-left:-62.6%;--focus-top:-32.3%;aspect-ratio:495/380}
+  .shot[data-focus="event-detail"] {--focus-width:211%;--focus-left:-55.7%;--focus-top:-7.5%;aspect-ratio:454/480}
+  .shot[data-focus="rules"] {--focus-width:207%;--focus-left:-3.4%;--focus-top:-22.6%;aspect-ratio:464/363}
+  .shot[data-focus="dashboard"] {--focus-width:192%;--focus-left:-3.2%;--focus-top:-21%;aspect-ratio:499/370}
+  .shot:is([data-focus="home-light"],[data-focus="home-dark"]) {--focus-width:128%;--focus-left:-14%;--focus-top:-.7%;aspect-ratio:750/440}
+  .shot[data-focus="how-it-works"] {--focus-width:130%;--focus-left:-15%;--focus-top:-8.8%;aspect-ratio:740/275}
+}
