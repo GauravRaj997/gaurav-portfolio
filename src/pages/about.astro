@@ -11,6 +11,7 @@ import v31 from '../../assets/shots/portfolio/v3-1.webp';
 import v32 from '../../assets/shots/portfolio/v3-2.webp';
 import v33 from '../../assets/shots/portfolio/v3-3.webp';
 import v34 from '../../assets/shots/portfolio/v3-4.webp';
+import v35 from '../../assets/shots/portfolio/v3-5.webp';
 import v3 from '../../assets/shots/portfolio/v3.webp';
 import data from '~/assets/stills/plate-data.webp';
 import delivery from '~/assets/stills/plate-delivery.webp';
@@ -31,9 +32,12 @@ const VERSIONS = [
   ['V1', v1, 'A serif headline and a drawn rosette. No metal yet.'], ['V2', v2, 'dark, with the name in capitals around a metal G'],
   ['V3', v3, 'a pale studio, the name in one line above the G'], ['V3.1', v31, 'the same studio, with a finer G'], ['V3.2', v32, 'a dark studio, the G large beside the name'],
   ['V3.3', v33, 'the About page, rewritten in my own words'],
-  ['V3.4', v34, 'this one. The metal of the G comes apart and becomes the frame of the leaderboard'],
+  ['V3.4', v34, 'the metal of the G comes apart and becomes the frame of the leaderboard'],
+  ['V3.5', v35, 'this one. Each project got a demo that shows what follows when you change something'],
 ] as const;
 const NOW = VERSIONS.length - 1;
+/** So the sentence cannot fall behind the list again. */
+const AGO = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][NOW] ?? NOW;
 const PLATES = [['Interface', face], ['Logic', logic], ['Data', data], ['Delivery', delivery]] as const;
 
 const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
@@ -79,12 +83,12 @@ const tools = [...new Set(work.flatMap((p) => p.data.stack))].map((tool) => ({ t
       <p>If the camera is not sure who is there, why open the gate? If the medicine's name is not clear, why guess? The software should say it does not know, and ask a person to check.</p>
       <p><a href="/work/gategard">See how GateGard decides</a></p>
     </div>
-    <figure><a class="loupe view" href={events.src} data-width={events.width} aria-label="Enlarge picture. The whole event log"><Image src={unsure} widths={[480, 800, 1296]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 92vw, 40vw" loading="lazy" alt="GateGard's event log. A person seen with 41 percent confidence is marked low confidence, because it is below the threshold of 0.50." /></a><figcaption>GateGard's event log. Simulated detections.</figcaption></figure>
+    <figure><a class="loupe view" href={events.src} data-width={events.width} aria-label="Enlarge picture. The whole event log"><Image src={unsure} widths={[480, 800, 1296]} sizes="(max-width: 899px) and (max-aspect-ratio: 1/1) 150vw, 40vw" loading="lazy" alt="GateGard's event log. A person seen with 41 percent confidence is marked low confidence, because it is below the threshold of 0.50." /></a><figcaption>GateGard's event log. Simulated detections.</figcaption></figure>
   </section>
 
   <section class="again cut left" aria-labelledby="again-h">
     <div class="history"><h2 id="again-h">The annoying part</h2>
-    <p class="again-text">I never quite leave things alone. Take this site. It worked six versions ago.</p>
+    <p class="again-text">I never quite leave things alone. Take this site. It worked {AGO} versions ago.</p>
     <div class="selector needs-js" role="group" aria-label="Version of this site">
       {VERSIONS.map(([name], i) => <button type="button" aria-pressed={i === NOW ? 'true' : 'false'}>{name}</button>)}
     </div>

@@ -98,6 +98,7 @@
   .subject { font-size: min(11.4vw, 84px); }
   .rule { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
   .rule figure { margin: 6px 0 0; padding: 0; }
+  .loupe img { aspect-ratio: 5/4; object-fit: cover; object-position: 0 100%; } /* what was seen, how sure, and the answer; the reasons are in the whole picture */
       .places b { width: 52px; } .places span { padding-inline: 14px; font-size: min(5.6vw, 34px); }
   .parts { grid-template-columns: minmax(0, 1fr); }
   .parts-text { position: static; }
@@ -119,11 +120,11 @@
 .large .tower { --p: min(24vw, 50svh); justify-self: start; } .large .tower span { padding-left: 12px; white-space: normal; font-size: min(1.125rem, 6vw); }
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) { .large .tower { --p: min(58vw, 420px); } }
 .large :is(.simple, .moments, .unlike-text, .again) { grid-template-columns: minmax(0, 1fr); } .large .places p { height: auto; min-height: var(--h); flex-wrap: wrap; } .large .unlike a { flex-wrap: wrap; }
-.again {align-items:center;grid-template-columns: .8fr 1.35fr}
+.again {align-items:center;grid-template-columns: 1fr 1.15fr}
 .history {display:grid;gap:1.5em}
 .history a {text-underline-offset:.3em}
 .selector {display:flex;flex-wrap:wrap;border:1px solid var(--stone-41)}
-.selector button {flex:1 1 5.4rem}
+.selector {display:grid;grid-template-columns:repeat(4,1fr)}
 .selector button,.parts summary {font:500 var(--fs-large)/1.2 var(--display);cursor:pointer;min-height:48px;color:inherit;background:none;border:0}
 .selector button[aria-pressed=true],.selector button:hover {color:var(--ink);background:var(--ivory)}
 .proofs .view {display:block;width:100%;border:none;padding:0;cursor:zoom-in;background:none}

@@ -42,7 +42,7 @@ const rule: Scene = ({ mode }) => {
   if (mode.still) return;
   const loupe = one('.loupe');
   byLine('.rule h2', { yPercent: 102 }, 'top 94%');
-  drive(mode, loupe, 'top 96%', 'top 34%').fromTo(loupe, { '--c': '33%', scale: .72 }, { '--c': '14%', scale: 1, ease: EASE.settle }, 0).fromTo(one('img', loupe), { scale: 1.5 }, { scale: 1, ease: EASE.settle }, 0);
+  drive(mode, loupe, 'top 96%', 'top 34%').fromTo(loupe, { '--c': '33%', scale: .72 }, { '--c': mode.tall ? '7%' : '14%', scale: 1, ease: EASE.settle }, 0).fromTo(one('img', loupe), { scale: 1.5 }, { scale: 1, ease: EASE.settle }, 0);
 };
 
 const again: Scene = ({mode}) => {

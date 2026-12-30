@@ -49,7 +49,7 @@
 .plan li { --k: var(--a-plain); position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; white-space: nowrap; height: clamp(31px, 4.6svh, 38px); padding: 0 8px 0 22px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .plan li::before { content: ''; position: absolute; left: 0; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--a-bg); box-shadow: inset 0 0 0 2px var(--k); }
 /* The dial's bands run on beside the list: copper at home, dark while away. */
-.plan li { background: linear-gradient(var(--band, var(--copper-75)), var(--band, var(--copper-75))) 3px 0 / 3px 100% no-repeat; } .plan li.out { --band: var(--a-plain); } .plan li:first-child { background-position: 3px 100%; background-size: 3px 50%; } .plan li:last-child { background-size: 3px 50%; }
+.plan li { background: linear-gradient(var(--band, var(--copper-75)), var(--band, var(--copper-75))) 3px 0 / 3px 100% no-repeat; } .plan li.away { --band: var(--a-plain); } .plan li:first-child { background-position: 3px 100%; background-size: 3px 50%; } .plan li:last-child { background-size: 3px 50%; }
 .plan li.anchor { font-weight: 600; }
 .plan .train { --k: var(--a-train); } .plan .food { --k: var(--a-food); } .plan .walk { --k: var(--a-walk); } .plan .rest { --k: var(--a-rest); }
 .plan time { color: var(--a-dim); font-size: 14px; }
