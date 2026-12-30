@@ -82,7 +82,7 @@ export const loupe: Scene = ({ mode, signal }) => {
     sheet.style.setProperty('--blur', `${(Math.max(0, 88 - seen.sure) * .052).toFixed(2)}px`);
     if (copy.dataset['state'] === state && said.textContent) return;
     copy.dataset['state'] = state;
-    one('.verdict b', copy).textContent = clear ? 'Clear enough.' : 'Not clear enough.';
+    one('.verdict b', copy).textContent = clear ? 'The page is clear enough.' : 'The page is not clear enough.';
     one('.verdict span', copy).textContent = clear ? 'The typed copy is released. One name found no match, so it stands as it was read.' : 'Under 75%, a person looks first and there is no download.';
     said.textContent = one('.verdict', copy).textContent; thread(); // another verdict can be a line longer
   };

@@ -19,14 +19,14 @@
 }
 @keyframes slip { from { transform: translateY(18%); } }
 
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
   .lost { grid-template-columns: minmax(0, 1fr); padding: 112px var(--pad) 10svh; }
   .lost h1 { font-size: var(--fs-project-tall); }
   .broken { --p: min(70vw, 420px); justify-self: start; }
   .broken .gone { transform: translate(34%, 74%) rotate(24deg); }
 }
 
-@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) and (min-width: 481px) {
   .lost { padding-top: 92px; }
   .broken { --p: min(34vw, 60svh); }
 }

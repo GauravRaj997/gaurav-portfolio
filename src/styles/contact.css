@@ -65,7 +65,7 @@
 .js .only-nojs { display: none; }
 .only-nojs { position: relative; padding: 40px; }
 
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
   .write { grid-template-columns: minmax(0, 1fr); padding: 112px var(--pad) 12svh; gap: 48px; }
   .write h1 { font-size: var(--fs-project-tall); }
   .write-text { margin-top: 0; }
@@ -80,7 +80,7 @@
   .note > * { grid-column: 1 !important; }
 }
 
-@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) and (min-width: 481px) {
   .write { padding-top: 92px; }
   .write-text { margin-top: 0; }
 }

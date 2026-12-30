@@ -8,7 +8,7 @@
 .med .certain { align-self: end; }
 .med .built { color: var(--ink-2); max-width: 46em; padding-top: 5svh; }
 .med .lead { color: var(--ink); max-width: 25em; }
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
   .med { padding: 9svh var(--pad) 7svh; }
   .med h2 { font-size: var(--fs-project-full-tall); margin-bottom: 18px; }
   .med .reader { grid-template-rows: none; } .med .sheet { grid-area: auto; } .med .reader > :not(.sheet, .trace, .by-hand) { grid-column: 1; }

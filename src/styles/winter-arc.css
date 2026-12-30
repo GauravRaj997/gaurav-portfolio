@@ -1,6 +1,6 @@
 /* Winter Arc on the homepage: a big instrument on a pale bench, the heading behind its upper edge. */
 .arc { --ring: var(--ink); position: relative; background: linear-gradient(170deg, var(--stone-96), var(--stone-92) 55%, var(--stone-86)); color: var(--ink); padding: 13svh var(--pad) 13svh; overflow-x: clip; }
-.arc h2 { font-size: var(--fs-project-full); line-height: .84; letter-spacing: -.025em; white-space: nowrap; margin-left: -.04em; }
+.arc h2 { font-size: var(--fs-project-full); line-height: .84; letter-spacing: -.025em; margin-left: -.04em; }
 .arc { --dial: min(46.5vw, 84svh, 900px); --list: min(22vw, 370px); --gap: clamp(24px, 3vw, 64px); }
 /* The text stands over the column it belongs to. */
 .arc header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, calc(100% - var(--dial) * 1.016 - var(--list) - var(--gap))); align-items: end; }
@@ -14,7 +14,7 @@
 .arc-side { display: contents; }
 .arc-side .turn { font: 500 var(--fs-tool)/1.12 var(--display); letter-spacing: -.005em; max-width: 9.5em; text-wrap: balance; }
 .arc .times { order: 1; } .arc .aside .built { order: 2; }
-@media (min-width: 900px) and (max-width: 1179px), (max-width: 1179px) and (min-aspect-ratio: 1/1) {
+@media (min-width: 900px) and (max-width: 1179px), (max-width: 1179px) and (min-aspect-ratio: 1/1) and (min-width: 481px) {
   .arc h2 { font-size: var(--fs-project-wide); }
   .arc-tool, .arc, .arc .arc-tool { --dial: min(40vw, 80svh); } .arc { --list: 27vw; --gap: 24px; }
   .plan-phone, .arc .plan-phone { width: max(27vw, 270px); border-radius: 34px; padding: 8px; }
@@ -23,17 +23,17 @@
   .aside { padding-left: 24px; }
   .arc .times input { padding: 0 6px; font-size: 15px; }
 }
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
   .arc { padding: 9svh var(--pad) 7svh; }
   .arc header { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .arc h2 { font-size: var(--fs-project-full-tall); }
-  .arc .arc-tool { margin-top: 26px; --dial: min(100%, 46svh, 620px); }
+  .arc .arc-tool { margin-top: 26px; --dial: min(100%, max(46svh, 240px), 620px); }
   .arc .plan-phone { width: 100%; }
   .arc .aside { gap: 0; }
   .arc .aside .arc-side .turn { order: -1; margin: 0 0 20px; }
   .arc .times { display: grid; }
 }
-@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) and (min-width: 481px) {
   /* Too narrow for the list beside the dial: the list goes under it, in two columns. */
   .arc .arc-tool { --dial: min(46vw, 420px); grid-template-columns: var(--dial) minmax(0, 1fr); align-items: start; gap: 24px 0; }
   .arc .plan-phone { grid-area: 2 / 1 / 3 / 3; width: 100%; margin: 0; }
@@ -54,4 +54,4 @@
   .arc :is(.aside, .arc-text) { max-width: 640px; }
 }
 /* Two time fields side by side would cut off AM and PM here. */
-@media (max-width: 1019px) and (min-aspect-ratio: 1/1) and (min-width: 700px) { .arc .times { grid-template-columns: minmax(0, 1fr); gap: 8px; } .arc .times label { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 8px; line-height: 1.15; } }
+@media (max-width: 1019px) and (min-aspect-ratio: 1/1) and (min-width: 481px) and (min-width: 700px) { .arc .times { grid-template-columns: minmax(0, 1fr); gap: 8px; } .arc .times label { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 8px; line-height: 1.15; } }

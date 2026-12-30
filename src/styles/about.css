@@ -86,7 +86,7 @@
   .parts thead th { padding-inline: 4px; font-size: var(--fs-small); }
 }
 
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
   .who { min-height: 0; display: flex; flex-direction: column; gap: 26px; padding: 108px var(--pad) 12svh; }
   .who h1 { font-size: var(--fs-project-wide-tall); align-self: start; }
   .tower { --p: min(64vw, 420px); order: 3; align-self: flex-start; margin: 14px 0 0 -4vw; }
@@ -95,7 +95,7 @@
   .simple, .unlike-text, .again, .moments { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .moments { gap: 34px; margin-top: 12px; }
   .unlike-text { margin-bottom: 5svh; }
-  .subject { font-size: min(11.4vw, 84px); }
+  .subject { font-size: min(10.4vw, 84px); }
   .rule { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
   .rule figure { margin: 6px 0 0; padding: 0; }
   .loupe img { aspect-ratio: 5/4; object-fit: cover; object-position: 0 100%; } /* what was seen, how sure, and the answer; the reasons are in the whole picture */
@@ -108,7 +108,7 @@
   .plaque { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-height: 559px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 559px) and (min-aspect-ratio: 1/1) and (min-width: 481px) {
   .who { padding-top: 92px; }
   .tower { --p: min(32vw, 84svh, 44vw - 134px); justify-self: start; } /* the last: room for the names beside the plates */
   .parts-text { position: static; }
@@ -118,11 +118,11 @@
 .large .parts { grid-template-columns: minmax(0, 1fr); } .large .parts-text { position: static; }
 .large .parts thead a { writing-mode: vertical-rl; align-items: center; } .large .parts tbody th { font-size: min(1.1rem, 5.6vw); padding-right: 4px; } .large .parts table { table-layout: fixed; } .large .parts td { width: auto; }
 .large .tower { --p: min(24vw, 50svh); justify-self: start; } .large .tower span { padding-left: 12px; white-space: normal; font-size: min(1.125rem, 6vw); }
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) { .large .tower { --p: min(58vw, 420px); } }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) { .large .tower { --p: min(58vw, 420px); } }
 .large :is(.simple, .moments, .unlike-text, .again) { grid-template-columns: minmax(0, 1fr); } .large .places p { height: auto; min-height: var(--h); flex-wrap: wrap; } .large .unlike a { flex-wrap: wrap; }
 .again {align-items:center;grid-template-columns: 1fr 1.25fr}
 .history {display:grid;gap:1.5em}
-.history a {text-underline-offset:.3em}
+.history a {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.3em}
 .selector {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--stone-41)}
 .large .selector {grid-template-columns:repeat(2,minmax(0,1fr))}
 .selector button,.parts summary {font:500 var(--fs-large)/1.2 var(--display);cursor:pointer;min-height:48px;color:inherit;background:none;border:0}

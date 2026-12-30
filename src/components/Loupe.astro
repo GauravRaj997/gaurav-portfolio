@@ -31,7 +31,7 @@ const lines = LINES.map(([written, read]) => { const found = findClosestMedicine
       <p class="how">{l.match ? `“${l.compared}” is ${l.alike}% like ${l.nearest}. That is a match.` : `“${l.compared}” is only ${l.alike}% like ${l.nearest}. Not a match, so it stays as it was read.`}</p>
       <svg class="match" viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true"><path class="all" d="M0 2.5H100" /><path class="alike" d={`M0 2.5H${String(l.alike)}`} /><path class="enough" d="M60 0V5" /></svg>
     </li>)}</ol>
-    <p class="verdict"><b>Clear enough.</b> <span>The typed copy is released. One name found no match, so it stands as it was read.</span></p>
+    <p class="verdict"><b>The page is clear enough.</b> <span>The typed copy is released. One name found no match, so it stands as it was read.</span></p>
     <div class="hold" aria-hidden="true"><p>A person looks first.</p></div>
   </div>
 

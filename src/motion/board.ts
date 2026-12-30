@@ -19,6 +19,8 @@ let saved = sample(), draft = sample(), team = 'Charlie', refused: string[] = []
 let earlier: Standing[] = rank(saved);
 /** The save that is on its way to the rows, by number; 0 is none. A reset or a later save makes an earlier one stale. */
 let flight = 0, flights = 0;
+/** Whose save it is, and the standings it leaves behind. */
+let flying = { team, before: earlier };
 /** Points still counting up. Kept outside too: a count begun in the last layout would write its old number over the new table. */
 let counts: gsap.core.Tween[] = [];
 
@@ -39,7 +41,7 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
   const note = one('.bd-note');
   let table = rank(saved);
   // Another layout took over while a save was travelling: it is written already, so it has arrived.
-  if (flight) { flight = 0; const { line, tie } = savedLine(earlier, table, team); landed = line; tied = tie; }
+  if (flight) { flight = 0; earlier = flying.before; const { line, tie } = savedLine(earlier, table, flying.team); landed = line; tied = tie; }
 
   /** `label`: the middle part is always there; what stands before and after it only where there is room. */
   const line = ([pre, text, post = '']: readonly [string, string, string?], value: string, look = '', was = '') => { const div = make('div', look), dt = make('dt'); dt.append(make('span', 'of', pre), text, make('span', 'of', post)); if (was) dt.append(make('small', '', was)); div.append(dt, make('dd', '', value)); return div; };
@@ -109,7 +111,7 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
 
   /** The new ranking takes its places. A row that gains is lifted over the others; those it passes slide under it. */
   function settle() {
-    const before = table, tops = new Map([...rows].map(([t, tr]) => [t, tr.offsetTop]));
+    const before = table, tops = new Map([...rows].map(([t, tr]) => [t, tr.offsetTop + Number(gsap.getProperty(tr, 'y'))])) /* also when it is still on its way from the last change */;
     table = rank(saved); for (const c of counts) c.kill(); counts = [];
     table.forEach((r, i) => {
       const tr = row(r.team), old = before.find((b) => b.team === r.team) ?? r, set = (cell: string, text: string) => { one(cell, tr).textContent = text; };
@@ -120,6 +122,7 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
     });
     if (still) return;
     for (const [t, tr] of rows) {
+      gsap.killTweensOf(tr); gsap.set(tr, { clearProps: 'transform,zIndex' });
       const dy = (tops.get(t) ?? 0) - tr.offsetTop;
       if (!dy) continue;
       const up = dy > 0;
@@ -146,10 +149,10 @@ export function board({ still, signal }: { still: boolean; signal: AbortSignal }
       refused = TEAMS.filter((t) => of(draft, t).placement === twice); draw(); events.onRefuse();
       return;
     }
-    const mine = team; saved = structuredClone(draft); refused = []; const trip = flight = ++flights; draw();
+    flying = { team, before: table }; saved = structuredClone(draft); refused = []; const trip = flight = ++flights; draw();
     events.onSave(() => {
       if (trip !== flight) return;
-      flight = 0; earlier = table; settle(); drawRows(true); ({ line: landed, tie: tied } = savedLine(earlier, table, mine)); draw();
+      flight = 0; earlier = table; settle(); drawRows(true); ({ line: landed, tie: tied } = savedLine(earlier, table, flying.team)); draw();
     });
   }, { signal });
   reset.addEventListener('click', () => { saved = sample(); draft = sample(); refused = []; landed = ''; flight = 0; settle(); drawRows(); draw(); save.focus({ preventScroll: true }); }, { signal });

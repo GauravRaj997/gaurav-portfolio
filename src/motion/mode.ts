@@ -3,8 +3,9 @@
  * tall: one column, phones and upright tablets. short: too low to pin anything. still: finished frames, no movement.
  */
 export const QUERY = {
-  tall: '(max-width: 899px) and (max-aspect-ratio: 1/1)',
-  short: '(max-height: 559px) and (min-aspect-ratio: 1/1)',
+  /** The last part is a laptop at 400 percent: as narrow as a phone, but wider than it is high. */
+  tall: '(max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px)',
+  short: '(max-height: 559px) and (min-aspect-ratio: 1/1) and (min-width: 481px)',
   reduced: '(prefers-reduced-motion: reduce)',
   /** An upright window as low as a small phone with its bars and a larger text: nothing would fit beside the board. */
   low: '(max-height: 499px)',

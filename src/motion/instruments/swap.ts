@@ -28,7 +28,8 @@ export const swap: Scene = ({ mode: { still }, signal }) => {
     moving?.kill(); if (running) finish(running); // a try that is interrupted had only one possible end
     running = null; gsap.set([bravo, alpha], { clearProps: 'transform,zIndex' }); place(bravo, 0); place(alpha, 1); box.dataset['state'] = 'start'; first.classList.remove('met');
   };
-  start();
+  // Another layout keeps what the last try ended with.
+  if (box.dataset['state'] === 'step') { place(bravo, 1); place(alpha, 0); } else { place(bravo, 0); place(alpha, 1); }
   for (const button of all('[data-way]', box)) button.addEventListener('click', () => {
     const way: Way = button.dataset['way'] === 'step' ? 'step' : 'single', done = () => { box.dataset['state'] = way; said.textContent = SAID[way]; };
     start();
@@ -53,5 +54,5 @@ export const swap: Scene = ({ mode: { still }, signal }) => {
         .call(() => { gsap.set([bravo, alpha], { clearProps: 'transform' }); place(bravo, 1); place(alpha, 0); });
     }
   }, { signal });
-  signal.addEventListener('abort', () => { moving?.kill(); if (running) finish(running); }, { once: true });
+  signal.addEventListener('abort', () => { moving?.kill(); if (running) { finish(running); box.dataset['state'] = running; said.textContent = SAID[running]; } gsap.set([bravo, alpha], { clearProps: 'transform,zIndex' }); }, { once: true });
 };

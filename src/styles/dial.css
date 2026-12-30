@@ -73,8 +73,8 @@
 .times input:focus-within { outline: 2px solid var(--ring); outline-offset: 4px; }
 .times input:invalid { box-shadow: inset 0 0 0 2px var(--copper-52); }
 
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
-  .arc-tool { --dial: min(100%, 46svh, 620px); grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
+  .arc-tool { --dial: min(100%, max(46svh, 240px), 620px); grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; }
   /* The names are in the list right under it, at a size that can be read. */
   .item text { display: none; }
   .hub { inset: 25%; }

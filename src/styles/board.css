@@ -7,8 +7,8 @@
 }
 /* 1u is a hundredth of the plate's height. The rows stand where the plate is engraved with rows. */
 .page { position: absolute; inset: 0; --u: 1cqh; background: var(--i-bg); --cx: 20.54%; --cy: 18.85%; /* the cut corner: DISPLAY in mechanism.ts */ clip-path: polygon(var(--cx) 0, calc(100% - var(--cx)) 0, 100% var(--cy), 100% calc(100% - var(--cy)), calc(100% - var(--cx)) 100%, var(--cx) 100%, 0 calc(100% - var(--cy)), 0 var(--cy)); }
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) { .page { --cx: 22.32%; --cy: 20.49%; } }
-.bd-top { position: absolute; left: 17.5%; right: 17.5%; top: 3.6cqh; display: flex; align-items: center; justify-content: space-between; }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) { .page { --cx: 22.32%; --cy: 20.49%; } }
+.bd-top { position: absolute; left: 17.5%; right: 17.5%; top: 3.6cqh; display: flex; align-items: center; justify-content: space-between; max-height: 9.8cqh; }
 .board .bd-title { order: -1; font: 400 7.4cqh/1.15 var(--i-anton); letter-spacing: .02em; text-transform: uppercase; }
 .bd-title::after { content: ''; display: block; width: 9cqh; height: .7cqh; margin-top: .5cqh; background: linear-gradient(90deg, var(--i-blue) 50%, var(--i-red) 50%); }
 .bd-side { display: grid; justify-items: end; gap: .8cqh; text-align: right; }
@@ -159,7 +159,7 @@
   .entry-host .save { margin: 0; padding: 0 4px; font-size: 14px; }
 }
 /* On a phone the sum is read across, so what a part was before stands under it. */
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) { .panel .sum dt { position: relative; } .panel .sum small { position: absolute; left: 0; top: 100%; margin: 0; line-height: 1.3; white-space: nowrap; } .panel .sum .total small { left: auto; right: 0; } }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) { .panel .sum dt { position: relative; } .panel .sum small { position: absolute; left: 0; top: 100%; margin: 0; line-height: 1.3; white-space: nowrap; } .panel .sum .total small { left: auto; right: 0; } }
 @media (max-width: 429px) { .entry-host .entry-who:has(.entry-state:not(:empty)) span { display: none; } }
 .entry-host .entry-state { color: var(--copper-83); } .entry-host [data-state=Saved] .entry-state { color: var(--ivory); }
 
@@ -171,4 +171,4 @@
 .booting .bd-top { opacity: clamp(0, var(--p) * 3 - 1.5, 1); } .booting :is(.bd-note, .page > .entry) { opacity: clamp(0, var(--p) * 4 - 2.9, 1); }
 /* The sum says which match a number comes from. Read across on a phone, the form under it says so. */
 .on-phone { display: none; }
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) { .panel .sum .of { display: none; } .panel .sum .total .of { display: inline; } .on-phone { display: inline; font: 400 var(--fs-small)/1 var(--text); color: var(--ash); } }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) { .panel .sum .of { display: none; } .panel .sum .total .of { display: inline; } .on-phone { display: inline; font: 400 var(--fs-small)/1 var(--text); color: var(--ash); } }

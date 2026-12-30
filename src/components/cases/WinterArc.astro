@@ -39,7 +39,7 @@ const LAYERS = [['Interface', p.layers.interface], ['Logic', p.layers.logic], ['
 <section class="ground ivory light chose" aria-labelledby="chose-h"><h2 id="chose-h">Kept simple on purpose</h2><Choices of={p.decisions} look="quarters" /></section>
 
 <section class="ground night ninety" aria-labelledby="built-h">
-  <figure class="picture"><a class="view" href={p.shots[3]?.src.src} data-width={p.shots[3]?.src.width} aria-label="Enlarge picture. The whole 90-day screen"><Image src={map} widths={[480, 1090]} sizes="(max-width: 899px) 92vw, 52vw" loading="lazy" alt="The app's 90-day map: three phases of thirty squares. Most of the first 37 are filled, a few are pale, two are empty, and today has an outline." /></a><figcaption>The map from the app. A partly finished day is shown softly, not as a failure. Demo data.</figcaption></figure>
+  <figure class="picture"><a class="view" aria-haspopup="dialog" href={p.shots[3]?.src.src} data-width={p.shots[3]?.src.width} aria-label="Enlarge picture. The whole 90-day screen"><Image src={map} widths={[480, 1090]} sizes="(max-width: 899px) 92vw, 52vw" loading="lazy" alt="The app's 90-day map: three phases of thirty squares. Most of the first 37 are filled, a few are pale, two are empty, and today has an outline." /></a><figcaption>The map from the app. A partly finished day is shown softly, not as a failure. Demo data.</figcaption></figure>
   <div><h2 id="built-h">Ninety days, and everything stays on the phone</h2><ul class="in-layers">{LAYERS.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}</ul></div>
 </section>
 

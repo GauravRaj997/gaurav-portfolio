@@ -1,6 +1,6 @@
 name: IGRI Season 2
 order: 1
-pitch: A tournament website where teams sign up, organisers enter match results, and the leaderboard works itself out.
+pitch: A website for a video game tournament. Teams sign up, organisers enter match results, and the leaderboard works itself out.
 kind: Web app
 stack: [Next.js, React, JavaScript, Supabase, PostgreSQL, Vercel]
 availability: It is not online now. The source is private.

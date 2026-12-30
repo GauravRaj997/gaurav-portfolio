@@ -1,6 +1,6 @@
 // The dial. One set of four times; the dial, the phone's list and the typed times are three views of it.
 import { gsap } from 'gsap';
-import { anchors, angle, type Day, dayFrom, type Handle, HANDLES, limits, minuteAt, move, spread, write } from '~/mechanisms/day';
+import { anchors, angle, type Day, dayFrom, type Handle, HANDLES, inDay, limits, minuteAt, move, read, spread, typedTo, write } from '~/mechanisms/day';
 import { type Anchors, generateSchedule } from '~/mechanisms/winter-arc';
 import { all, maybe, one, pick } from '../dom';
 import type { Scene } from '../setup';
@@ -33,7 +33,7 @@ export const dial: Scene = ({ mode: { still }, signal }) => {
     pucks.forEach((puck) => { puck.style.setProperty('--at', `${angle(d[puck.dataset['name'] as Handle]).toFixed(2)}deg`); });
     ([[from, d.leaveHomeTime], [d.leaveHomeTime, d.returnHomeTime], [d.returnHomeTime, d.bedTime]] as const).forEach(([a, b], i) => { bands[i]?.setAttribute('stroke-dasharray', `${Math.max(0, b - a).toFixed(1)} 1440`); bands[i]?.setAttribute('stroke-dashoffset', (-a).toFixed(1)); });
     const plan = generateSchedule(anchors({ wakeTime: Math.round(from), leaveHomeTime: Math.round(shown.leaveHomeTime), returnHomeTime: Math.round(shown.returnHomeTime), bedTime: Math.round(shown.bedTime) }));
-    const minutes = plan.map((p) => (p.min < Math.round(from) ? p.min + 1440 : p.min)), places = spread(minutes.map(angle), GAP); let latest = '';
+    const minutes = plan.map((p) => inDay(p.min, Math.round(from))), places = spread(minutes.map(angle), GAP); let latest = '';
     plan.forEach((p, i) => {
       const item = items.find((n) => n.dataset['id'] === p.id), row = rows.find((n) => n.dataset['id'] === p.id);
       if (!item || !row) return;
@@ -60,7 +60,7 @@ export const dial: Scene = ({ mode: { still }, signal }) => {
     gsap.killTweensOf(shown);
     if (still || at === 0) { Object.assign(shown, day, { run: ALL }); draw(); } else gsap.to(Object.assign(shown, { run: ALL }), { ...day, duration: at, ease: EASE.arrive, onUpdate: draw });
     // Once, after the handle has come to rest: a screen reader should not be read every five minutes of a drag.
-    clearTimeout(saying); saying = window.setTimeout(() => { if (moved.length) said.textContent = `${NAMES[held]} ${write(day[held])}. ${moved.length} of ${plan.length} times moved.`; }, 700);
+    clearTimeout(saying); saying = window.setTimeout(() => { if (moved.length) said.textContent = `${NAMES[held]} ${write(day[held])}. ${stuck ? `${stuck}. ` : ''}${moved.length} of ${plan.length} times moved.`; }, 700);
   };
   let saying = 0;
   const take = (name: Handle, fromHere = name !== held) => { if (fromHere) { base = day; stuck = ''; } held = name; tool.dataset['held'] = name; for (const p of pucks) p.classList.toggle('last', p.dataset['name'] === name); draw(); };
@@ -93,10 +93,11 @@ export const dial: Scene = ({ mode: { still }, signal }) => {
   }
   form.addEventListener('input', (e) => {
     if (!form.checkValidity() || !(e.target instanceof HTMLInputElement)) return; // half a time is not a time yet
-    const name = e.target.name as Handle; take(name);
-    set(move(day, name, minuteAt(angle(dayFrom(typed())[name]), day[name])), { at: TIME.settle, typing: true });
+    const name = e.target.name as Handle, next = typedTo(day, name, read(e.target.value)); take(name);
+    if (next) set(next, { at: TIME.settle, typing: true }); // otherwise nothing moves, and leaving the field says why
   }, { signal });
-  form.addEventListener('change', (e) => {
+  // Not on `change`: a time is typed in parts, and Chrome calls each part a change while the reader is still in the field.
+  form.addEventListener('focusout', (e) => {
     const field = e.target instanceof HTMLInputElement ? e.target : null, asked = field?.value;
     for (const input of inputs) input.value = write(day[input.name as Handle]);
     note.textContent = field && asked && asked !== field.value ? `${NAMES[field.name as Handle]} stays at ${field.value}. The four times keep their order around the day.` : '';
@@ -110,4 +111,6 @@ export const dial: Scene = ({ mode: { still }, signal }) => {
   if (still || !fresh) return;
   shown.run = day.wakeTime; tool.classList.add('telling'); draw();
   gsap.to(shown, { run: day.bedTime, duration: TIME.day, ease: EASE.turn, onUpdate: draw, onComplete: () => { shown.run = ALL; tool.classList.remove('telling'); take('bedTime'); }, scrollTrigger: { trigger: face, start: 'top 62%' } });
+  // Whoever reaches for it does not wait for the end: the first touch puts every handle in its place.
+  tool.addEventListener('pointerdown', () => { if (shown.run === ALL) return; gsap.killTweensOf(shown); shown.run = ALL; tool.classList.remove('telling'); take('bedTime'); draw(); }, { signal, capture: true });
 };

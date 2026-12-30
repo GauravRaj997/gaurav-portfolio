@@ -7,7 +7,7 @@ import ContactForm from '~/components/ContactForm.astro';
 import Base from '~/layouts/Base.astro';
 import { EMAIL, GITHUB, LINKEDIN, NAME, PERSON } from '~/site';
 const [user] = EMAIL.split('@');
-const OPENERS = ['A product to build', 'Something that needs fixing', 'A role on a team'];
+const OPENERS = ['A role on a team', 'A product to build', 'Something that needs fixing'];
 ---
 <Base title={`Write to ${NAME}`} description={`Tell ${NAME} what you need built. ${PUBLIC_TURNSTILE_SITE_KEY ? 'Use the form or write by email.' : 'Write by email.'}`} facts={{ '@context': 'https://schema.org', '@type': 'ContactPage', mainEntity: PERSON }}>
   <div class="write">

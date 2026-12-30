@@ -67,7 +67,7 @@
   --fs-project-wide: clamp(56px, 8.4vw, 168px);
   --fs-project-full: clamp(64px, 12.6vw, 250px);
   --fs-tool: clamp(24px, 2.2vw, 38px);
-  --fs-milled: clamp(34px, 11.35vw, 236px);
+  --fs-milled: clamp(28px, 10.9vw, 236px);
   --fs-close: clamp(48px, min(7.4vw, 13.5svh), 156px);
 
   --fs-section-tall: clamp(28px, 9.1vw, 72px);
@@ -103,19 +103,19 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .6 0 0 0 0 .58 0 0 0 1.4 -.3'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
   :root { --fs-masthead: min(16.2vw, 10.4svh); }
 }
 
 /* Every page opens and closes in this room. */
 :root { --studio: radial-gradient(60vw 16svh at 72% 95%, color-mix(in srgb, var(--studio-floor) 60%, transparent), transparent 74%), radial-gradient(46vw 66svh at 72% 42%, var(--studio-1), var(--studio-2) 56%, transparent), var(--studio-3); }
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
   :root { --studio: radial-gradient(120vw 9svh at 55% 66%, color-mix(in srgb, var(--studio-floor) 58%, transparent), transparent 74%), radial-gradient(110vw 40svh at 60% 44%, var(--studio-1), var(--studio-2) 60%, transparent), var(--studio-3); }
 }
 
 /* Brushed plate: the grain is a rendered picture (scripts/render-stills.ts), the light on it is the letter's, a bright band that falls off. */
 :root {
   --brush: url('../assets/stills/grain.webp') 0 0 / 900px 450px;
-  --metal-copper: var(--brush), linear-gradient(104deg, var(--copper-61) 0 10%, var(--copper-75) 34%, var(--copper-67) 50%, var(--copper-61) 80%, var(--copper-57));
+  --metal-copper: var(--brush), linear-gradient(104deg, var(--copper-65) 0 10%, var(--copper-75) 34%, var(--copper-67) 50%, var(--copper-65) 80%, var(--copper-61));
   --metal-steel: var(--brush), linear-gradient(104deg, var(--steel-29) 0 10%, var(--steel-42) 34%, var(--steel-33) 50%, var(--steel-28) 80%, var(--steel-26));
 }

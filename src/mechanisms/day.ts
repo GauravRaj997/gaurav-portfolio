@@ -29,10 +29,16 @@ export function limits(day: Day, handle: Handle): readonly [min: number, max: nu
 }
 export const move = (day: Day, handle: Handle, to: number): Day => { const [min, max] = limits(day, handle); return { ...day, [handle]: Math.min(max, Math.max(min, to)) }; };
 
+/** Moves a handle to a typed time of day. Null when the day has no place for it there. */
+export const typedTo = (day: Day, handle: Handle, time: number): Day | null => { const [min, max] = limits(day, handle), to = [time - 1440, time, time + 1440].find((t) => t >= min && t <= max); return to === undefined ? null : { ...day, [handle]: to }; };
+
 /** Degrees clockwise from the top. Noon is at the top and midnight at the bottom, so the day goes over like the sun. */
 export const angle = (min: number): number => min / 4 + 180;
 /** The minute nearest to `near` that lies at this angle. Dragging past midnight carries on instead of jumping back a day. */
 export const minuteAt = (degrees: number, near: number): number => { const m = (degrees - 180) * 4; return m + Math.round((near - m) / 1440) * 1440; };
+
+/** A time of day as the minute it has in the day that starts at `from`, also when that day begins before midnight. */
+export const inDay = (min: number, from: number): number => from + (((min - from) % 1440) + 1440) % 1440;
 
 /** Names need room on the dial. Moves them apart until neighbours are `gap` degrees from each other, keeping their order. */
 export function spread(angles: readonly number[], gap: number): number[] {

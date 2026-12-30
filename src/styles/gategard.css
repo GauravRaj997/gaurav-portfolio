@@ -7,7 +7,7 @@
 .guard .built { color: var(--steel-77); }
 /* The model stands up into the room beside its own name. */
 @media (min-width: 1180px) and (min-height: 560px) { .guard .gate-tool:not(.drawn) .camera { margin-top: -11svh; } }
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
   .guard { padding-top: 9svh; }
   .guard header { grid-template-columns: 1fr; gap: 16px; padding-bottom: 12px; }
   .guard h2 { font-size: var(--fs-project-full-tall); }

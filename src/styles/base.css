@@ -1,5 +1,5 @@
 * { box-sizing: border-box; margin: 0; }
-html { background: var(--carbon); color: var(--ivory); -webkit-text-size-adjust: 100%; }
+html { background: var(--carbon); color: var(--ivory); -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; /* what the keyboard reaches does not stop under the header */ }
 html.still { scroll-behavior: auto; }
 html.held { overflow: hidden; }
 /* What stands in until the two families have arrived: Arial, stretched to their widths and heights, so that nothing moves when they do. */
@@ -41,15 +41,15 @@ input[type=range]:active::-webkit-slider-thumb { transform: translateY(1px) scal
 .nojs .needs-js { display: none !important; }
 .still *, .still *::before, .still *::after { transition: none !important; }
 
-@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+@media (max-width: 899px) and (max-aspect-ratio: 1/1), (max-width: 480px) {
   :root { --ch: 11px; }
 }
 /* A phone, seen from the front. */
 .phone { padding: 8px; border-radius: 34px; background: linear-gradient(115deg, var(--stone-44), var(--stone-23) 30%, var(--stone-15) 70%, var(--stone-41)); box-shadow: 0 34px 54px -26px color-mix(in srgb, var(--black) 70%, transparent); }
 .phone .shot { border-radius: 26px; background: var(--stone-15); }
 /* Where a scale stops being good enough. --at is that share of the way along; the thumb is 20px wide. */
-.ruler { position: relative; display: block; } .ruler .from { position: absolute; left: calc(10px + (100% - 20px) * var(--at)); top: 33px; padding-left: 8px; font-size: 14px; line-height: 1.2; color: var(--quiet-on, var(--steel-77)); pointer-events: none; }
-.ruler .from::before { content: ''; position: absolute; left: -1px; top: -22px; bottom: 0; width: 2px; background: var(--copper); }
+.ruler { position: relative; display: block; } .ruler .from { position: absolute; left: calc(10px + (100% - 20px) * var(--at)); top: 41px; padding-left: 8px; font-size: 14px; line-height: 1.2; color: var(--quiet-on, var(--steel-77)); pointer-events: none; }
+.ruler .from::before { content: ''; position: absolute; left: -1px; top: -30px; bottom: 0; width: 2px; background: var(--copper); }
 
 /* A picture that opens in the viewer. Most are cut to a shape, which cuts an outline too, and a picture can be any colour: the ring is drawn inside, dark and light. */
 .view { position: relative; display: block; cursor: zoom-in; }
