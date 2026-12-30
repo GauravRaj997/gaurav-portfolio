@@ -6,7 +6,17 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   const gl = await p.evaluate(() => Boolean(window.probe)); await p.evaluate(() => document.querySelector('.open-up').click()); if (gl) await p.waitForFunction(() => window.probe.object.state.wake >= 1, null, { timeout: 25000 }).catch(() => bad.push('did not open')); await p.waitForTimeout(700);
   const press = (s) => p.locator(s).filter({ visible: true }).first().evaluate((e) => e.click()); await press('.step[data-field=kills] [data-by="1"]'); await press('.save'); await p.waitForFunction(() => document.querySelectorAll('.behind tbody tr')[2]?.textContent.includes('Charlie'), null, { timeout: 12000 }).catch(() => bad.push('Charlie is not third')); await p.waitForTimeout(500);
   const row = await p.locator('.behind tbody tr').nth(2).innerText().catch(() => '?'); await p.screenshot({ path: `review/${name}-${w}.png` });
-  for (const path of ['/work/igri', '/about', '/contact']) { await p.goto(`http://127.0.0.1:${port}${path}`); await p.waitForTimeout(500); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) bad.push(`${path} ${o}px too wide`); if (path === '/about') { await p.waitForFunction(() => !document.querySelector('.proofs button').disabled, null, { timeout: 15000 }); await p.getByRole('button', { name: 'V2', exact: true }).evaluate((e) => e.click()); await p.getByRole('button', { name: 'Enlarge V2' }).evaluate((e) => e.click()); if (!await p.getByRole('dialog').isVisible()) bad.push('no dialog'); await p.keyboard.press('Escape'); } }
+  // Every page: nothing too wide, one demo used, one picture opened, enlarged and closed with Escape.
+  const DEMO = { '/work/igri': ['[data-way=single], .swap button', '.swap .said, .swap [role=status]'], '/work/winter-arc': [null, '.plan li.moved'], '/work/gategard': ['.ask input[value=person]', '.outcome, .reason'], '/work/medread': [null, '.copy[data-state=held]'], '/about': ['.selector button:nth-child(2)', '.proofs figure:nth-child(2):not([hidden])'], '/contact': [null, 'h1'] };
+  for (const [path, [button, shown]] of Object.entries(DEMO)) {
+    await p.goto(`http://127.0.0.1:${port}${path}`); await p.waitForTimeout(900); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) bad.push(`${path} ${o}px too wide`);
+    if (button) await press(button); if (path === '/work/winter-arc') { await p.locator('.puck[data-name=leaveHomeTime]').focus(); await p.keyboard.press('PageUp'); }
+    if (path === '/work/medread') await p.locator('#conf').evaluate((e) => { e.value = '60'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    await p.waitForTimeout(1200); if (!await p.locator(shown).filter({ visible: true }).count()) bad.push(`${path}: the demo shows no ${shown}`);
+    const picture = p.locator('main a.view').filter({ visible: true }).first(); if (!await picture.count()) continue;
+    await picture.scrollIntoViewIfNeeded(); await picture.evaluate((e) => e.click()); await p.waitForTimeout(900); const open = () => p.locator('dialog.viewer').isVisible(); if (!await open()) bad.push(`${path}: no viewer`);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400); if (await open()) bad.push(`${path}: Escape does not close`);
+  }
   console.log(name, `${w}x${h}`, gl ? '3D' : 'still', JSON.stringify(row), bad.length ? bad : 'no errors'); await c.close();
 }
 await b.close();
