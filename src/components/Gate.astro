@@ -36,7 +36,7 @@ const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
   <form class="ask needs-js" aria-label="What turns up at the gate, and where">
     <fieldset><legend>What turns up</legend>{PIECES.map(([id, label], i) => <label><input type="radio" name="piece" value={id} checked={i === 0} /><span>{label}</span></label>)}</fieldset>
     <fieldset><legend>Where</legend>{PLACES.map(([id, label], i) => <label><input type="radio" name="zone" value={id} checked={i === 0} /><span>{label}</span></label>)}</fieldset>
-    <p class="sure"><label for="camera-sure">How sure the camera is</label><output for="camera-sure" aria-live="off">86%</output><input id="camera-sure" type="range" min="30" max="99" value="86" aria-valuetext="86%" /></p>
+    <p class="sure"><label for="camera-sure">How sure the camera is</label><output for="camera-sure" aria-live="off">86%</output><span class="ruler"><input id="camera-sure" type="range" min="30" max="99" value="86" aria-valuetext="86%" aria-describedby="sure-from" /><small class="from" id="sure-from">Under 50%, no rule is read</small></span></p>
   </form>
 
   <div class="answer">
@@ -45,6 +45,11 @@ const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
     <p class="rules-title">Rules, highest priority first. On a tie, deny wins.</p>
     <ol>{rules.map((r) => <li data-rule={r.id}><i><span class="vh">Priority </span>{r.priority}</i><span>{r.name}</span><b>{EFFECT[r.effect]}</b></li>)}</ol>
   </div>
+  </div>
+
+  <div class="log needs-js" role="group" aria-labelledby="log-h">
+    <p class="rules-title" id="log-h">The log. Every answer is written down with its reason.</p>
+    <ol></ol>
   </div>
 
   <div class="gateway" data-outcome="DENIED" aria-hidden="true">

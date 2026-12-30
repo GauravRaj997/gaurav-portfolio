@@ -104,5 +104,7 @@ export const loupe: Scene = ({ mode, signal }) => {
     aim(lerp(.34, .62, (pass.t * 3) % 1), lerp(middle(0) - .02, middle(2), Math.min(1, pass.t * 1.12)));
   } });
   gsap.from(sheet, { rotation: tall ? 2 : 5, y: () => innerHeight * .16, duration: TIME.heading, ease: EASE.arrive, onUpdate: thread, scrollTrigger: { trigger: reader, start: 'top 82%' } });
+  // It comes into focus as it is put down.
+  gsap.fromTo(sheet, { '--far': '3px' }, { '--far': '0px', duration: TIME.heading, ease: EASE.settle, scrollTrigger: { trigger: reader, start: 'top 70%' } });
   aim(.34, middle(0) - .02); Object.assign(at, to); draw();
 };

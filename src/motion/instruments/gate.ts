@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { decide, type Detection, matching, type Outcome, SAMPLE_RULES } from '~/mechanisms/gategard';
 import type { Yard } from '~/object/yard';
-import { all, canDraw, keepOnScroll, maybe, one } from '../dom';
+import { all, canDraw, keepOnScroll, make, maybe, one } from '../dom';
 import { drive } from '../reveal';
 import type { Scene } from '../setup';
 import { EASE, TIME } from '../tokens';
@@ -24,14 +24,18 @@ const MIDDLE: Record<Zone, number> = { walkway: 181, lane: 530, service: 839 }, 
 
 /** Kept while the visitor stays, also when a turned tablet starts the scene again. */
 const seen: { piece: Piece; zone: Zone; sure: number } = { piece: 'bicycle', zone: 'walkway', sure: 86 };
+/** What was asked so far, newest first. GateGard keeps such a list; here only the last few are shown. */
+interface Entry { no: number; what: string; where: string; sure: number; outcome: Outcome; why: string }
+const log: Entry[] = []; const KEEP = 3;
+const PLACE: Record<Zone, string> = { walkway: 'walkway', lane: 'vehicle lane', service: 'service door' };
 /** The model belongs to its canvas, so it outlives a turned tablet too. */
 let model: Promise<Yard> | undefined;
 
 const isPiece = (v: string | undefined): v is Piece => PIECES.some((p) => p === v), isZone = (v: string | undefined): v is Zone => ZONES.some((z) => z === v);
-interface Answer { outcome: Outcome; text: string; found: readonly string[]; rule: string | null }
+interface Answer { outcome: Outcome; /** The program's own sentence. */ why: string; text: string; found: readonly string[]; rule: string | null }
 const answer = (): Answer => {
   const it: Detection = { target: seen.piece, confidence: seen.sure / 100, camera: 'camera', zones: [seen.zone] }, { outcome, reason, rule } = decide(SAMPLE_RULES, it);
-  return { outcome, rule, text: `${seen.piece === 'truck' ? CALLED : ''}${reason}. ${THEN[outcome]}`, found: outcome === 'LOW_CONFIDENCE' ? [] : matching(SAMPLE_RULES, it).map((r) => r.id) };
+  return { outcome, rule, why: reason, text: `${seen.piece === 'truck' ? CALLED : ''}${reason}. ${THEN[outcome]}`, found: outcome === 'LOW_CONFIDENCE' ? [] : matching(SAMPLE_RULES, it).map((r) => r.id) };
 };
 
 /** Setting up the model costs the graphics card a tenth of a second. That is not noticed while somebody reads, only while they scroll: so it waits for a pause, or until the model is about to be seen. */
@@ -49,13 +53,25 @@ export const gate: Scene = ({ mode, signal }) => {
   const radios = all<HTMLInputElement>('input[type=radio]', form), rows = all('.rules li', tool), reason = one('.reason', tool), word = one('.outcome', tool);
   const check = () => { for (const r of radios) r.checked = r.value === (r.name === 'piece' ? seen.piece : seen.zone); };
 
+  const written = one('.log ol', tool);
+  /** One line for each answer. A certainty that is still being slid belongs to the line it began with, until the answer changes. */
+  const write = ({ outcome, why }: Answer, fresh = true) => {
+    const top = log[0], it = { what: seen.piece, where: PLACE[seen.zone], sure: seen.sure, outcome, why };
+    const same = top?.what === it.what && top.where === it.where && top.outcome === outcome;
+    if (same) Object.assign(top, it); else { log.unshift({ no: (top?.no ?? 0) + 1, ...it }); log.length = Math.min(log.length, KEEP); }
+    written.replaceChildren(...log.map((e, i) => {
+      const li = make('li', i === 0 && !same && fresh ? 'fresh' : ''); li.dataset['outcome'] = e.outcome;
+      li.append(make('i', '', String(e.no)), make('span', 'saw', `${e.what}, ${e.where}, ${String(e.sure)}%`), make('b', '', WORDS[e.outcome]), make('span', 'why-so', e.why)); return li;
+    }));
+  };
   /** Everything the words say. The picture has its own part. */
-  const tell = ({ outcome, text, found, rule }: Answer) => {
+  const tell = (now: Answer) => {
+    const { outcome, text, found, rule } = now; write(now);
     tool.dataset['outcome'] = tag.dataset['outcome'] = outcome; word.textContent = WORDS[outcome];
     for (const row of rows) { const id = row.dataset['rule'] ?? ''; row.classList.toggle('applies', found.includes(id)); row.classList.toggle('wins', id === rule); row.classList.toggle('unread', outcome === 'LOW_CONFIDENCE'); }
     if (reason.textContent !== text) reason.textContent = text;
   };
-  const name = () => { one('b', tag).textContent = `${seen.piece} ${String(seen.sure)}%`; out.textContent = sure.ariaValueText = `${String(seen.sure)}%`; };
+  const name = () => { one('b', tag).textContent = `${seen.piece}${seen.sure < 50 ? '?' : ''} ${String(seen.sure)}%`; out.textContent = sure.ariaValueText = `${String(seen.sure)}%`; };
   let show: (moved: boolean) => void = () => { name(); tell(answer()); };
   const choose = (piece: Piece, zone: Zone) => { if (piece === seen.piece && zone === seen.zone) return; seen.piece = piece; seen.zone = zone; check(); show(true); };
 

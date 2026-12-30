@@ -1,15 +1,25 @@
 ---
 import Btn from '../Btn.astro';
-// The one correction that IGRI's own rule makes awkward: two teams change places. src/motion/instruments/swap.ts moves them.
+// The one correction that IGRI's own rule makes awkward: two teams change places. Both ways to save it stand side by side, each with what it asks
+// the database to do, so that they can be tried again and compared. src/motion/instruments/swap.ts plays them.
+const WAYS = [
+  { way: 'single', name: 'Save one team at a time', writes: ['Put Alpha in 1st', 'Put Bravo in 2nd'], ends: ['Refused. The table is still wrong.', 'Not tried yet.'] },
+  { way: 'step', name: 'Save as one step', writes: ['Take both results out', 'Put Alpha in 1st', 'Put Bravo in 2nd'], ends: ['Saved. Both places are right.', 'Not tried yet.'] },
+] as const;
 ---
 <div class="swap" data-state="start">
   <div class="rack" aria-hidden="true">
     {['1st', '2nd'].map((place) => <p class="bay"><b>{place}</b></p>)}
     {['Bravo', 'Alpha'].map((team, i) => <p class="tile" data-row={i}>Team {team}</p>)}
+    <p class="taken">1st is taken</p>
   </div>
-  <div class="swap-say needs-js">
-    <p class="acts"><Btn data-way="single">Save one team at a time</Btn><Btn look="solid" data-way="step">Save as one step</Btn></p>
-    <p class="said" role="status">First and second were entered the wrong way round. Try both ways to correct it.</p>
-    <p class="built">A model of the rule in IGRI's database. Nothing is sent.</p>
+  <p class="said needs-js" role="status">First and second were entered the wrong way round: Alpha should be 1st. Try both ways to correct it.</p>
+  <div class="tries">
+    {WAYS.map(({ way, name, writes, ends: [end, before] }) => <div class="try" data-try={way}>
+      <p class="acts needs-js"><Btn look={way === 'step' ? 'solid' : ''} data-way={way}>{name}</Btn></p>
+      <ol aria-label={`${name}: what the database is asked to do`}>{writes.map((text) => <li><i aria-hidden="true"></i>{text}</li>)}</ol>
+      <p class="end"><span class="needs-js">{before}</span><b>{end}</b></p>
+    </div>)}
   </div>
+  <p class="built">A model of the rule in IGRI's database. Nothing is sent.</p>
 </div>

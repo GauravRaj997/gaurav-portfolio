@@ -24,6 +24,8 @@
 .hub { position: absolute; inset: 31.5%; border-radius: 50%; display: grid; place-content: center; text-align: center; gap: .1em; background: linear-gradient(155deg, var(--stone-96), var(--stone-83)); box-shadow: inset 0 1.5px 0 var(--white), inset 0 -2px 4px color-mix(in srgb, var(--black) 24%, transparent), 0 0 0 1px var(--stone-63), 0 6px 14px color-mix(in srgb, var(--stone-33) 55%, transparent), 0 18px 30px -6px color-mix(in srgb, var(--stone-33) 45%, transparent); }
 .hub-time { font: 600 10.4cqw/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .hub-name { font-size: max(15px, 2.7cqw); color: var(--ink-2); }
+/* What the handle in the hand has done, or what is in its way. Its line is always kept free. */
+.hub-shift { min-height: 1.4em; font: 500 max(14px, 2.5cqw)/1.4 var(--text); color: var(--copper-47); }
 /* A knurled copper knob. It stands proud of the dial, and sinks when it is taken. */
 .puck { position: absolute; left: 50%; top: 50%; width: 11.4cqw; height: 11.4cqw; min-width: 48px; min-height: 48px; margin: 0; border-radius: 50%; touch-action: pan-y; -webkit-touch-callout: none; user-select: none; cursor: grab; transform: translate(-50%, -50%) rotate(var(--at)) translateY(-44.9cqw); --ring: var(--ink); }
 .puck i { position: absolute; inset: 9%; border-radius: 50%; background: radial-gradient(closest-side, transparent 66%, color-mix(in srgb, var(--black) 30%, transparent) 67%, transparent 70%), radial-gradient(closest-side, transparent 65.5%, var(--copper-47) 66% 68%, transparent 68.5%), radial-gradient(closest-side, color-mix(in srgb, var(--copper-61) 55%, transparent) 0 66%, transparent 66.5%), conic-gradient(var(--copper-85), var(--copper-70) 14%, var(--copper-91) 27%, var(--copper-70) 42%, var(--copper-85) 52%, var(--copper-67) 66%, var(--copper-91) 78%, var(--copper-70) 90%, var(--copper-85)) 50% 50% / 68% 68% no-repeat, repeating-conic-gradient(var(--copper-83) 0 3deg, var(--copper-47) 3deg 6deg); box-shadow: 0 2px 0 var(--copper-34), 0 7px 12px color-mix(in srgb, var(--black) 44%, transparent), inset 0 1px 0 var(--copper-96); transition: transform var(--t-response) var(--out), box-shadow var(--t-response) var(--out); }
@@ -44,9 +46,10 @@
 .plan-title { font: 600 19px/1.2 system-ui, sans-serif; letter-spacing: 0; }
 .plan-head span { color: var(--a-dim); font-size: 14px; }
 .plan ol { position: relative; }
-.plan ol::before { content: ''; position: absolute; left: 4px; top: 17px; bottom: 17px; width: 1px; background: var(--a-line); }
 .plan li { --k: var(--a-plain); position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; white-space: nowrap; height: clamp(31px, 4.6svh, 38px); padding: 0 8px 0 22px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .plan li::before { content: ''; position: absolute; left: 0; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: var(--a-bg); box-shadow: inset 0 0 0 2px var(--k); }
+/* The dial's bands run on beside the list: copper at home, dark while away. */
+.plan li { background: linear-gradient(var(--band, var(--copper-75)), var(--band, var(--copper-75))) 3px 0 / 3px 100% no-repeat; } .plan li.out { --band: var(--a-plain); } .plan li:first-child { background-position: 3px 100%; background-size: 3px 50%; } .plan li:last-child { background-size: 3px 50%; }
 .plan li.anchor { font-weight: 600; }
 .plan .train { --k: var(--a-train); } .plan .food { --k: var(--a-food); } .plan .walk { --k: var(--a-walk); } .plan .rest { --k: var(--a-rest); }
 .plan time { color: var(--a-dim); font-size: 14px; }
@@ -55,6 +58,10 @@
 .plan li.moved::after { transform: none; }
 .plan li > * { position: relative; z-index: 1; }
 .plan li.moved time { color: var(--a-ink); }
+.plan em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 600; color: var(--a-train); }
+/* The day being told: a line is written when the light on the dial has come past it. */
+.plan li > time, .item { transition: opacity var(--t-response); } .plan li > span { transition: opacity var(--t-response), translate var(--t-move) var(--out); }
+.telling .plan li:not(.told) > :is(span, time) { opacity: 0; } .telling .plan li:not(.told) > span { translate: -10px 0; } .telling .item:not(.told) { opacity: 0; }
 
 .aside { align-self: stretch; display: grid; align-content: space-between; gap: 30px; padding-left: clamp(28px, 4vw, 72px); }
 .times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }

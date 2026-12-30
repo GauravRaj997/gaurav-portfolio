@@ -47,3 +47,6 @@ input[type=range]:active::-webkit-slider-thumb { transform: translateY(1px) scal
 /* A phone, seen from the front. */
 .phone { padding: 8px; border-radius: 34px; background: linear-gradient(115deg, var(--stone-44), var(--stone-23) 30%, var(--stone-15) 70%, var(--stone-41)); box-shadow: 0 34px 54px -26px color-mix(in srgb, var(--black) 70%, transparent); }
 .phone .shot { border-radius: 26px; background: var(--stone-15); }
+/* Where a scale stops being good enough. --at is that share of the way along; the thumb is 20px wide. */
+.ruler { position: relative; display: block; } .ruler .from { position: absolute; left: calc(10px + (100% - 20px) * var(--at)); top: 33px; padding-left: 8px; font-size: 14px; line-height: 1.2; color: var(--quiet-on, var(--steel-77)); pointer-events: none; }
+.ruler .from::before { content: ''; position: absolute; left: -1px; top: -22px; bottom: 0; width: 2px; background: var(--copper); }

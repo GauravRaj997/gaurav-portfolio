@@ -5,7 +5,7 @@ import { extractDosageDetails, findClosestMedicine } from '~/mechanisms/medread'
 // are the program's own rules. src/motion/instruments/loupe.ts moves the glass.
 /** What is written, and what a reader might return for it. */
 const LINES = [['Paracetamol 500 mg 1-0-1', 'Paracetmol 500 mg 1-0-1'], ['Cetirizine 10mg once daily', 'Cetrizine 10mg once daily'], ['Amoxicillin 250 mg 1-1-1', 'Amoxicilin 250 mg 1-1-1']] as const;
-const lines = LINES.map(([written, read]) => { const found = findClosestMedicine(read), { dosage, frequency } = extractDosageDetails(read); return { written, read, ...found, alike: Math.round(found.similarityScore * 100), details: [dosage, frequency].filter(Boolean).join(', ') }; });
+const lines = LINES.map(([written, read]) => { const found = findClosestMedicine(read), { dosage, frequency } = extractDosageDetails(read); return { written, read, compared: read.split(' ').slice(0, 2).join(' '), ...found, alike: Math.round(found.similarityScore * 100), details: [dosage, frequency].filter(Boolean).join(', ') }; });
 ---
 <div class="reader">
   <slot />
@@ -25,10 +25,11 @@ const lines = LINES.map(([written, read]) => { const found = findClosestMedicine
   <p class="by-hand needs-js">Take the glass by its handle, or tap a line of the copy.</p>
   <div class="copy" data-state="clear">
     <div class="copy-top"><p class="copy-title">Prescription summary</p><p class="badge">82% page confidence</p></div>
-    <ol>{lines.map((l, i) => <li data-line={i}>
+    <ol>{lines.map((l, i) => <li data-line={i} class={l.match ? undefined : 'unmatched'}>
       <p class="name">{l.match ?? l.read}</p>
       <p class="more">{l.details}</p>
-      <p class="how">{l.match ? `Read as “${l.read.split(' ')[0]}”. ${l.alike}% like ${l.nearest}.` : `No match: ${l.alike}% like ${l.nearest}, and it takes 60%. Shown as it was read.`}</p>
+      <p class="how">{l.match ? `“${l.compared}” is ${l.alike}% like ${l.nearest}. That is a match.` : `“${l.compared}” is only ${l.alike}% like ${l.nearest}. Not a match, so it stays as it was read.`}</p>
+      <svg class="match" viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true"><path class="all" d="M0 2.5H100" /><path class="alike" d={`M0 2.5H${String(l.alike)}`} /><path class="enough" d="M60 0V5" /></svg>
     </li>)}</ol>
     <p class="verdict"><b>Clear enough.</b> <span>The typed copy is released. One name found no match, so it stands as it was read.</span></p>
     <div class="hold" aria-hidden="true"><p>A person looks first.</p></div>
@@ -36,7 +37,7 @@ const lines = LINES.map(([written, read]) => { const found = findClosestMedicine
 
   <form class="certain needs-js" aria-label="How sure the reader is">
     <label for="conf">How sure the reader is of the page</label><output for="conf" aria-live="off">82%</output>
-    <input id="conf" type="range" min="50" max="99" value="82" aria-valuetext="82%" />
+    <span class="ruler"><input id="conf" type="range" min="50" max="99" value="82" aria-valuetext="82%" aria-describedby="conf-from" /><small class="from" id="conf-from">Under 75%, a person looks first</small></span>
     <p class="vh" role="status"></p>
   </form>
 </div>

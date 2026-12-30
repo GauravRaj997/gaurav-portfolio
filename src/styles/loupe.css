@@ -3,7 +3,7 @@
 .reader { position: relative; --sheet: min(48vw, 760px); display: grid; grid-template-columns: var(--sheet) minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: end; gap: 22px clamp(28px, 5vw, 90px); color: var(--ink); --ring: var(--ink); }
 .sheet { grid-row: 1 / 3; position: relative; width: 100%; aspect-ratio: 1 / 1.1; container-type: inline-size; rotate: -2.4deg; background: linear-gradient(112deg, var(--white), var(--stone-99) 34%, var(--stone-96) 78%, var(--stone-92)); box-shadow: 0 1px 0 var(--white), 0 40px 70px -28px color-mix(in srgb, var(--stone-33) 75%, transparent), 0 6px 14px color-mix(in srgb, var(--stone-33) 24%, transparent); --blur: 0px; }
 .sheet > :is(.paper, .glass) { position: absolute; inset: 0; overflow: hidden; }
-.sheet > .paper .ink { filter: blur(var(--blur)); transition: filter var(--t-response); }
+.sheet > .paper .ink { filter: blur(calc(var(--blur) + var(--far, 0px))); transition: filter var(--t-response); }
 /* The glass shows the sheet at 1.75 times its size, about its own middle. Clipped to the lens. */
 .sheet > .glass { --x: 40cqw; --y: 40cqw; --r: 17.2cqw; --m: 1.75; clip-path: circle(var(--r) at var(--x) var(--y)); background: radial-gradient(circle var(--r) at var(--x) var(--y), var(--stone-99) 55%, var(--stone-92)); /* the paper, seen through glass: a little darker towards the rim */ }
 .glass .ink { transform-origin: var(--x) var(--y); transform: scale(var(--m)); filter: blur(calc(var(--blur) * .55)); }
@@ -59,6 +59,11 @@
 .copy .name { font-size: 19px; font-weight: 700; line-height: 1.3; }
 .copy .more { font-size: 15px; color: var(--m-muted); line-height: 1.4; }
 .copy .how { font-size: 15px; line-height: 1.4; color: var(--m-accent); }
+.match { display: block; width: 100%; height: 5px; margin-top: 8px; overflow: visible; } .match path { fill: none; stroke: var(--m-line); stroke-width: 5; vector-effect: non-scaling-stroke; }
+/* How alike the two names are, and the mark it has to pass. */
+.match .alike { stroke: var(--m-accent); } .match .enough { stroke: var(--m-ink); stroke-width: 2; }
+.copy .unmatched :is(.how) { color: var(--copper-47); } .copy .unmatched .alike { stroke: var(--copper-61); }
+.js:not(.still) .copy li:not(.read) .match { clip-path: inset(-4px 100% -4px 0); } .match { transition: clip-path var(--t-reveal) var(--out) .15s; clip-path: inset(-4px -2px); }
 .copy li::before { content: ''; position: absolute; left: calc(-1 * clamp(20px, 2.2vw, 36px)); top: 0; bottom: 0; width: 5px; background: var(--copper-61); transform: scaleY(0); transform-origin: 50% 0; transition: transform var(--t-response) var(--out); }
 .copy li.now::before { transform: none; }
 .verdict { border-top: 1px solid var(--m-line); padding-top: 14px; font-size: 16px; line-height: 1.4; min-height: 4.2em; }
@@ -71,7 +76,7 @@
 .copy ol { transition: opacity var(--t-response); }
 .certain { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: baseline; font-weight: 500; }
 .certain output { font: 600 var(--fs-key)/1 var(--display); font-variant-numeric: tabular-nums; }
-.certain input { grid-column: 1 / 3; }
+.certain .ruler { grid-column: 1 / 3; --at: .51; --quiet-on: var(--ink-2); margin-bottom: 18px; font-weight: 400; }
 
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .reader { --sheet: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 0; }

@@ -11,6 +11,8 @@ const plan = generateSchedule(anchors(day)), KIND: Record<string, string> = { wo
 const ANCHORS = ['wake', 'leave', 'home', 'sleep'];
 /** The app writes times this way. */
 const clock = (t: string) => { const [h = 0, m = 0] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+/** Between the leaving and the coming home. The list wears the colour of the dial's band along its edge. */
+const AWAY = ['leave', 'snack-am', 'lunch', 'snack-pm'];
 const at = plan.map(({ min }) => angle(min < day.wakeTime ? min + 1440 : min)), names = spread(at, 5.6);
 const arc = (from: number, to: number) => ({ 'stroke-dasharray': `${to - from} 1440`, 'stroke-dashoffset': -from });
 ---
@@ -32,13 +34,13 @@ const arc = (from: number, to: number) => ({ 'stroke-dasharray': `${to - from} 1
         </g>; })}
       </g>
     </svg>
-    <p class="hub" aria-hidden="true"><b class="hub-time">{write(day.wakeTime)}</b><span class="hub-name">Wake up</span></p>
+    <p class="hub" aria-hidden="true"><b class="hub-time">{write(day.wakeTime)}</b><span class="hub-name">Wake up</span><span class="hub-shift"></span></p>
     {HANDLES.map((name) => <div class="puck needs-js" data-name={name} role="slider" tabindex="0" aria-label={NAMES[name]} aria-valuemin="0" aria-valuemax="1680" aria-valuenow={day[name]} aria-valuetext={write(day[name])}><i></i></div>)}
   </div>
   <div class="plan-phone">
     <div class="plan" aria-labelledby="plan-h" role="group">
       <div class="plan-head"><p class="plan-title" id="plan-h">Today's plan</p><span>Sample day</span></div>
-      <ol>{plan.map(({ id, time, label }) => <li class:list={[KIND[id], ANCHORS.includes(id) && 'anchor']} data-id={id}><span>{label}</span><time>{clock(time)}</time></li>)}</ol>
+      <ol>{plan.map(({ id, time, label }) => <li class:list={[KIND[id], ANCHORS.includes(id) && 'anchor', AWAY.includes(id) && 'out']} data-id={id}><span>{label}</span><em aria-hidden="true"></em><time>{clock(time)}</time></li>)}</ol>
     </div>
   </div>
   <div class="aside">

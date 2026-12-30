@@ -18,7 +18,9 @@ export const opening: Scene = ({ mode: { still, tall } }) => {
     t.from('.opening h1', { clipPath: 'inset(-10% 100% -20% 0%)' }, 0);
     if (rim) {
       gsap.set(rim, { transformPerspective: 1600, transformOrigin: '50% 100%' }); // set, not tweened: a perspective on its way to nothing throws the board across the page
-      t.from(rim, { y: () => innerHeight * .16, rotationX: 22 }, .05).from('.slab', { xPercent: tall ? 0 : -34, stagger: .12 }, .5);
+      t.from(rim, { y: () => innerHeight * .16, rotationX: 22 }, .05).from('.slab', { xPercent: tall ? 0 : -34, stagger: .12 }, .5)
+        // The rows take their places from the last to the first, as standings are read out.
+        .from('.rim .bd tbody tr', { yPercent: 60, autoAlpha: 0, stagger: { each: .09, from: 'end' }, duration: TIME.settle, clearProps: 'all' }, .35);
     }
     if (phone) t.from(phone, { yPercent: 24, rotation: 5 }, .1);
   }

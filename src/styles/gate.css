@@ -20,6 +20,7 @@
 /* While something is on its way the last answer is over and the next is not there yet. */
 .waiting .seen, .waiting .outcome { opacity: 0; } .waiting .reason { opacity: .2; } .outcome, .reason { transition: opacity var(--t-response); }
 .waiting .rules li { transform: none; background: linear-gradient(90deg, var(--steel-28), var(--steel-26)); color: var(--steel-77); }
+.gate-tool:not(.live, .drawn) .seen { visibility: hidden; } /* it has no place yet */
 .live .seen { transition: opacity var(--t-press), border-color var(--t-response); }
 .camera { position: relative; margin: 0; clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); width: min(100%, 86svh); }
 .camera svg { display: block; width: 100%; height: auto; }
@@ -73,6 +74,24 @@
 .rules .unread { opacity: .5; }
 .reason { min-height: 4.7em; padding-top: 16px; font-size: var(--fs-body); line-height: 1.5; color: var(--steel-96); max-width: 34em; }
 
+/* What the program writes down. The newest line is entered last of all: seen, ruled on, answered, recorded. */
+.log { grid-column: 1 / 3; padding: 20px 0 26px; } .live .log, .gate-tool:not(.drawn) .log { grid-row: 4; }
+.log ol { display: grid; }
+.log li { display: grid; grid-template-columns: 2.4em minmax(0, 1.1fr) 6.4em minmax(0, 1.9fr); gap: 0 18px; align-items: baseline; padding: 11px 0 12px; border-top: 1px solid var(--steel-39); font-size: var(--fs-note); line-height: 1.35; color: var(--steel-80); }
+.log li:first-child { color: var(--steel-96); } .log i { font-style: normal; color: var(--steel-67); font-variant-numeric: tabular-nums; } .log b { font-weight: 600; color: var(--steel-80); }
+.log .saw::first-letter { text-transform: uppercase; }
+.log [data-outcome=DENIED] b { color: var(--ember-71); } .log [data-outcome=ALLOWED] b { color: var(--white); } .log [data-outcome=MONITOR] b { color: var(--copper-85); }
+@media (prefers-reduced-motion: no-preference) {
+  .log .fresh > * { animation: entered var(--t-reveal) .42s var(--out) backwards; } @keyframes entered { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  /* The rack is gone through from the top. */
+  .gate-tool:not(.waiting) .rules li { transition-delay: calc(var(--i, 0) * 45ms); }
+  .rules li:nth-child(2) { --i: 1; } .rules li:nth-child(3) { --i: 2; } .rules li:nth-child(4) { --i: 3; } .rules li:nth-child(5) { --i: 4; } .rules li:nth-child(6) { --i: 5; } .rules li:nth-child(7) { --i: 6; }
+  .gate-tool:not(.waiting) .outcome { transition-delay: .2s; }
+}
+/* Not sure: the frame round it is not closed either. */
+.seen[data-outcome=LOW_CONFIDENCE] { border-style: dashed; }
+.sure .ruler { --at: .29; margin-bottom: 8px; }
+
 .gateway { grid-column: 1 / 3; position: relative; height: clamp(190px, 33svh, 380px); margin: 0 calc(var(--pad) * -1); overflow: hidden; container-type: size; background: linear-gradient(90deg, var(--stone-78), var(--stone-99) 30%, var(--white) 50%, var(--stone-99) 70%, var(--stone-78)); box-shadow: inset 0 18px 30px -12px color-mix(in srgb, var(--black) 60%, transparent); }
 .gateway p { position: absolute; margin: 0; top: 50%; left: 50%; transform: translate(-50%, -56%); font: 600 min(17.5cqw, 74cqh)/1 var(--display); letter-spacing: -.03em; white-space: nowrap; }
 .beyond { color: var(--ink); }
@@ -101,7 +120,7 @@
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   .gate-tool { grid-template-columns: minmax(0, 1fr); }
   /* One column whatever stands in it: the drawing that replaces the model brings its own places. */
-  .gate-tool > *, .gate-tool .answer > * { grid-column: 1; } .gate-tool.drawn .yard-note { grid-row: 6; }
+  .gate-tool > *, .gate-tool .answer > * { grid-column: 1; } .gate-tool.drawn .yard-note { grid-row: 7; }
   .camera, .ask { width: auto; }
   .camera, .gate-tool:not(.drawn) .camera { margin: 0 calc(var(--pad) * -1); clip-path: none; }
   /* What is chosen and what happens have to be on one screen: a lower picture, a short answer, and the choices right under it. */
@@ -112,18 +131,19 @@
   .tags { display: none; }
   .camera { overflow: visible; }
   .gate-tool > .ask, .gate-tool:not(.drawn) .ask { grid-row: 3; padding: 0 0 22px; gap: 10px; }
-  .sure input { grid-column: 1 / -1; }
+  .sure .ruler { grid-column: 1 / -1; }
   .ask fieldset { gap: 6px; }
   .ask fieldset span { padding: 0 13px; }
   .answer { display: contents; }
   .say { grid-row: 2; padding-top: 14px; }
-  .yard-note { grid-area: 6 / 1; padding: 0; }
+  .yard-note { grid-area: 7 / 1; padding: 0; }
   .rules { padding-bottom: 16px; }
   .rules li { min-height: 34px; font-size: var(--fs-small); padding: 0 12px; }
   .rules .applies { transform: translateX(-6px); } .rules .wins { transform: translateX(-12px); }
   .reason { font-size: var(--fs-note); } .gate-tool:not(.drawn) .reason { min-height: 4.2em; padding-bottom: 8px; }
   .gateway { grid-column: 1; grid-row: 4; height: 24svh; min-height: 170px; margin-bottom: 34px; }
   .rules { grid-row: 5; }
+  .gate-tool .log.log { grid-column: 1; grid-row: 6; padding-top: 4px; } .log li { grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 1px 8px; padding: 9px 0; font-size: var(--fs-small); } .log .why-so { grid-column: 2 / 4; } .log li:nth-child(n+3) { display: none; }
   .lock { height: 11px; width: 26cqw; margin-left: -13cqw; }
 }
-@media (max-width: 899px) { .sure input { grid-column: 1 / -1; } }
+@media (max-width: 899px) { .sure .ruler { grid-column: 1 / -1; } }
