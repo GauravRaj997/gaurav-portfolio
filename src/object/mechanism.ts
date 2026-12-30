@@ -142,7 +142,7 @@ export interface Frame {
   /** The piece of rim in the letter's open side becomes the fourth lip: how far out, how far up. */ fourth: Point;
   /** How far each captive screw is turned out, 0 to 1, in the order of BOLTS. */ screws: readonly number[];
   /** Copper that carries current, and how far up the frame the current has come. */ charge: number; run: number; /** Light inside the seams. */ seam: number;
-  /** 1 the glass hides the page, 0 clear. */ dark: number; /** Brightness of the page. */ power: number;
+  /** 1 the glass hides the page, 0 clear. */ dark: number; /** Brightness of the page. */ power: number; /** The backlight behind it, which comes first. */ glow: number;
   camera: { turn: number; rise: number; away: number };
 }
 
@@ -177,7 +177,7 @@ export function frameAt(m: number, shape: Shape = 'wide'): Frame {
     // Out since the plates came apart. Home corner after corner, when the corners are.
     screws: BOLTS.map((_, i) => 1 - move(m, .745 + i * .016, .85 + i * .016)),
     charge: .16 * move(m, .1, .3) + .84 * move(m, .82, .86) - .75 * move(m, .94, 1), run: move(m, .81, .935), seam: move(m, 0, .06) * (1 - move(m, .2, .36)),
-    dark: move(m, 0, .1) * (1 - move(m, .866, .905)), power: move(m, .866, 1),
+    dark: move(m, 0, .1) * (1 - move(m, .81, .9)), glow: move(m, .81, .9), power: move(m, .866, 1),
     camera: { turn: 1 - move(m, .34, .74), rise: 1 - move(m, .36, .74), away: 1 - settle(m, .44, .8) },
   };
 }

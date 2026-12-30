@@ -9,16 +9,16 @@ interface Props { under?: 1 | 2 }
 ---
 <div class="board">
   <div class="page">
-    <div class="bd-top"><p class="bd-brand">IGRI Season 2</p><Tag class="bd-title" id="bd-title">Leaderboard</Tag></div>
-    <table class="bd" aria-labelledby="bd-title" aria-describedby="bd-note" role="table">
+    <div class="bd-top"><div class="bd-side"><p class="bd-brand">IGRI Season 2</p><p class="bd-scope" id="bd-scope"><b>Overall<span> standings</span></b> after two matches</p></div><Tag class="bd-title" id="bd-title">Leaderboard</Tag></div>
+    <table class="bd" aria-labelledby="bd-title bd-scope" aria-describedby="bd-note" role="table">
       <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col"><span aria-hidden="true">#</span><span class="vh">Rank</span></th><th role="columnheader" scope="col">Team</th><th role="columnheader" scope="col" class="bd-m">Matches</th><th role="columnheader" scope="col">Kills</th><th role="columnheader" scope="col">Best</th><th role="columnheader" scope="col">Points</th></tr></thead>
       <tbody role="rowgroup">{rows.map((r, i) => <tr role="row" data-team={r.team}>
-        <td role="cell" class="bd-no">{i + 1}</td><th role="rowheader" scope="row"><button type="button" class="bd-pick" disabled aria-pressed="false"><span class="vh-small">Team </span>{r.team}</button></th><td role="cell" class="bd-m">2</td><td role="cell" class="bd-k">{r.kills}</td><td role="cell" class="bd-b">#{r.best}</td><td role="cell" class="bd-p">{r.points}</td>
+        <td role="cell" class="bd-no">{i + 1}</td><th role="rowheader" scope="row"><button type="button" class="bd-pick" disabled aria-pressed="false"><span class="vh-small">Team </span>{r.team}</button><small class="bd-move"></small></th><td role="cell" class="bd-m">2</td><td role="cell" class="bd-k">{r.kills}</td><td role="cell" class="bd-b">#{r.best}</td><td role="cell" class="bd-p">{r.points}</td>
       </tr>)}</tbody>
     </table>
-    <p class="bd-note" id="bd-note">Sample teams, after two matches. Ties: kills, best place, last match.</p>
-    <form class="entry needs-js" aria-label="Organiser's form: one result in match 2" novalidate>
-      <p class="entry-who"><b></b> <span>in match 2</span><em class="entry-state" aria-hidden="true"></em></p>
+    <p class="bd-note" id="bd-note" data-rule="Sample teams. Ties: most kills, then best place, then last match.">Sample teams. Ties: most kills, then best place, then last match.</p>
+    <form class="entry needs-js" aria-label="Organiser's form: one team's result in match 2" novalidate>
+      <p class="entry-who"><b>Match 2 result</b> <span></span><em class="entry-state" aria-hidden="true"></em></p>
       <div class="step" data-field="kills" role="group"><span class="step-name">Kills</span><button type="button" data-by="-1">&minus;</button><output></output><button type="button" data-by="1">+</button></div>
       <div class="step" data-field="placement" role="group"><span class="step-name">Place</span><button type="button" data-by="-1">&minus;</button><output></output><button type="button" data-by="1">+</button></div>
       <button class="save" type="submit">Save</button>

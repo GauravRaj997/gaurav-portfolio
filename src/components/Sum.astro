@@ -7,4 +7,4 @@ const place = pointsForPlace(second?.placement ?? 0), before = pointsForPlace(fi
 ---
 {rows
   ? [...SAMPLE].sort((a, b) => a.matches[1].placement - b.matches[1].placement).map(({ team, matches: [, m] }) => <tr><th scope="row">Team {team}</th><td>{nth(m.placement)}</td><td>{m.kills}</td></tr>)
-  : <><div><dt>{nth(second?.placement ?? 0)} place</dt><dd>{place}</dd></div><div><dt>{kills} kills</dt><dd>+ {kills}</dd></div><div><dt>Match 1</dt><dd>+ {before}</dd></div><div class="total"><dt>Team Charlie</dt><dd>{place + kills + before}</dd></div></>}
+  : <><div><dt><span class="of">Match 2, </span>{nth(second?.placement ?? 0)} place</dt><dd>{place}</dd></div><div><dt><span class="of">Match 2, </span>{kills} kills</dt><dd>+ {kills}</dd></div><div><dt>Match 1<span class="of"> total</span></dt><dd>+ {before}</dd></div><div class="total"><dt><span class="of">Charlie </span>overall</dt><dd>{place + kills + before}</dd></div></>}

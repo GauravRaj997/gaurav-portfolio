@@ -11,13 +11,17 @@
 .bd-top { position: absolute; left: 17.5%; right: 17.5%; top: 3.6cqh; display: flex; align-items: center; justify-content: space-between; }
 .board .bd-title { order: -1; font: 400 7.4cqh/1.15 var(--i-anton); letter-spacing: .02em; text-transform: uppercase; }
 .bd-title::after { content: ''; display: block; width: 9cqh; height: .7cqh; margin-top: .5cqh; background: linear-gradient(90deg, var(--i-blue) 50%, var(--i-red) 50%); }
-.bd-brand { font: 400 2.9cqh/1 var(--i-anton); letter-spacing: .03em; text-transform: uppercase; color: var(--i-muted); }
+.bd-side { display: grid; justify-items: end; gap: .8cqh; text-align: right; }
+/* What this table is, against the one match that is edited under it. */
+.bd-scope { font-size: max(12px, 1.9cqh); line-height: 1.2; color: var(--i-muted); }
+.bd-scope b { color: var(--i-ink); font-weight: 700; }
+.bd-brand { font: 400 2.3cqh/1 var(--i-anton); letter-spacing: .03em; text-transform: uppercase; color: var(--i-muted); }
 .bd { position: absolute; left: 0; right: 0; top: 17.6cqh; display: block; font-size: max(14px, 2.25cqh); }
 .bd :is(thead, tbody) { display: block; }
 .bd tr { display: grid; grid-template-columns: 9% 1fr 15% 11% 11% 15%; align-items: center; padding: 0 4.5%; }
 .bd thead tr { background: var(--i-ink); color: var(--i-paper); height: 6.2cqh; }
 .bd thead th { font-size: max(12px, 1.75cqh); font-weight: 700; text-transform: uppercase; }
-.bd :is(th, td) { text-align: left; padding: 0; }
+.bd :is(th, td) { text-align: left; padding: 0; white-space: nowrap; }
 .bd tbody tr { position: relative; height: 11.5cqh; background: var(--i-paper); border-bottom: 1px solid var(--i-line); font-variant-numeric: tabular-nums; }
 .bd tbody tr::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--i-blue); transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--t-response) var(--out); }
 .bd tbody tr.on::before { transform: none; }
@@ -28,12 +32,18 @@
 .bd tbody tr:nth-child(2) .bd-no { color: var(--i-red-ink); }
 .bd-p { font-weight: 700; font-size: 1.12em; }
 .bd-pick { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; white-space: nowrap; }
+.bd-move { display: inline-flex; align-items: center; gap: .4em; margin-left: .8em; font-size: max(11px, .82em); font-weight: 600; color: var(--i-muted); white-space: nowrap; }
+.bd-move:empty { display: none; }
+.bd-move::before { content: ''; width: .62em; height: .55em; background: currentcolor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.bd-move.up { color: var(--i-ok, #17704a); }
+.bd-move.up::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .bd-pick:disabled { cursor: default; }
 .bd-pick::after { content: ''; position: absolute; inset: 0; z-index: 1; }
 .bd-pick:focus-visible { outline: none; }
 .bd-pick:focus-visible::after { outline: 3px solid var(--i-blue); outline-offset: -4px; }
 @media (hover: hover) { .bd tbody tr:hover { background: color-mix(in srgb, var(--i-blue) 6%, var(--i-paper)); } }
 .bd-note { position: absolute; left: 4.5%; right: 4.5%; top: 71.6cqh; font-size: max(12px, 1.72cqh); line-height: 1.35; color: var(--i-muted); }
+.bd-note.done { color: var(--i-ok, #17704a); font-weight: 600; }
 
 .entry { position: absolute; left: 4.5%; right: 4.5%; top: 76cqh; display: grid; grid-template-columns: auto auto 1fr auto; gap: 1cqh 2.6cqh; align-items: end; padding: 0 9%; font-size: max(13px, 2cqh); }
 .entry-who { grid-column: 1 / 4; font-weight: 500; color: var(--i-muted); }
@@ -72,7 +82,7 @@
 /* What the plates behind it say: the sum, and the rows it is made from. */
 .sum { display: grid; font: 500 var(--fs-tool)/1.1 var(--display); }
 .sum div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; }
-.sum dd { margin: 0; font-variant-numeric: tabular-nums; }
+.sum dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sum small { margin-left: .6em; font: 400 var(--fs-small)/1 var(--text); color: var(--ash); }
 .sum div.new dd { color: var(--copper-78); }
 .sum .total { border-top: 1px solid var(--copper); margin-top: 6px; padding-top: 14px; font-weight: 600; }
@@ -101,6 +111,18 @@
 /* Where the form has left the plate, the rows take its room. */
 .page:not(:has(.entry)) .bd tbody tr { height: 14.4cqh; }
 .page:not(:has(.entry)) .bd-note { top: 82.8cqh; }
+/* Between the cut corners there is room for the title and two short lines. Where the form has left the plate, what the table is stands under its last row. */
+@container board (max-width: 500px) {
+  .bd-brand { display: none; } .bd-scope { white-space: nowrap; } .bd-scope b { display: block; }
+  .page:not(:has(.entry)) .bd-side { position: static; }
+  .page:not(:has(.entry)) .bd-scope { position: absolute; left: -20%; right: -20%; top: 79.6cqh; text-align: center; font-size: 12.5px; } .page:not(:has(.entry)) .bd-scope b { display: inline; }
+  .page .entry-who:has(.entry-state:not(:empty)) span { display: none; }
+  /* With the form still on it the title gives way a little, and what undoes a change stands over the button that saves it. */
+  .page:has(.entry) .bd-top { left: 15.5%; right: 14.5%; } .page:has(.entry) .bd-title { font-size: 6.2cqh; } .page:has(.entry) .bd-scope { font-size: max(11px, 2.4cqh); }
+  .page .entry-who { grid-column: 1 / 3; } .page .reset { grid-area: 1 / 3; }
+}
+/* Too narrow for the words: up or down. The sentence at the form says from where to where. */
+@container board (max-width: 380px) { .bd-move { margin-left: 6px; font-size: 0; } .bd-move::before { width: 9px; height: 8px; } }
 /* The smallest: four columns, and the page's own name once. */
 @container board (max-width: 300px) {
   .bd { top: 15.6cqh; } .bd tr { grid-template-columns: 9% 1fr 23% 30%; } .bd thead tr { height: 9.4cqh; }
@@ -111,6 +133,7 @@
   .bd-note { display: none; }
   .page:not(:has(.entry)) .bd tbody tr { height: 14.2cqh; }
 }
+@container board (max-width: 220px) { .page:not(:has(.entry)) .bd-scope { top: 78.5cqh; font-size: 11px; } .bd-scope b span { display: none; } .bd-move { margin-left: 3px; } .bd-move::before { width: 8px; height: 7px; } .bd-p[data-next] { font-size: 0; } }
 .entry-host .entry { position: absolute; z-index: 3; left: 0; right: 0; top: auto; bottom: 0; padding: 12px var(--pad) max(14px, env(safe-area-inset-bottom)); grid-template-columns: 1fr 1fr auto; gap: 6px 10px; --ring: var(--copper); background: var(--stone-24); color: var(--ivory); --i-paper: #ffffff; --i-bg: transparent; --i-muted: var(--ash); --i-ink: var(--ivory); --i-red-ink: #b92f28; font-family: 'Inter Board', system-ui, sans-serif; font-size: 15px; opacity: var(--on, 1); transform: translateY(calc((1 - var(--on, 1)) * 102%)); }
 .entry-host .why { grid-column: 1 / 4; min-height: 2.7em; font: 400 var(--fs-small)/1.35 var(--text); color: var(--stone-92); }
 .entry-host .why.no { color: var(--copper-83); }
@@ -137,9 +160,12 @@
 @media (max-width: 429px) { .entry-host .entry-who:has(.entry-state:not(:empty)) span { display: none; } }
 .entry-host .entry-state { color: var(--copper-83); } .entry-host [data-state=Saved] .entry-state { color: var(--ivory); }
 
-/* The display comes on: the column heads, then each row lights itself on the dark glass, then the page round them. --power is set by src/motion/machine.ts. */
-.booting { --p: var(--power, 1); }
-.booting .page { background: color-mix(in srgb, var(--i-bg) calc(clamp(0, var(--p) * 2.4 - 1.2, 1) * 100%), var(--black)); }
+/* The display comes on: a faint backlight while the frame is still closing round it, then the column heads, each row, the page round them, and what can be used last. --glow and --power are set by src/motion/machine.ts. */
+.booting { --p: var(--power, 1); --lit: color-mix(in srgb, var(--steel-26) calc(var(--glow, 1) * 100%), var(--black)); }
+.booting .page { background: color-mix(in srgb, var(--i-bg) calc(clamp(0, var(--p) * 1.75 - .62, 1) * 100%), var(--lit)); }
 .booting .bd thead { opacity: clamp(0, var(--p) * 5 - .3, 1); }
 .booting .bd tbody tr { opacity: clamp(0, var(--p) * 6 - .9 - var(--n, 0) * .75, 1); } .booting .bd tbody tr:nth-child(2) { --n: 1; } .booting .bd tbody tr:nth-child(3) { --n: 2; } .booting .bd tbody tr:nth-child(4) { --n: 3; }
-.booting :is(.bd-top, .bd-note, .page > .entry) { opacity: clamp(0, var(--p) * 4 - 2.8, 1); }
+.booting .bd-top { opacity: clamp(0, var(--p) * 3 - 1.5, 1); } .booting :is(.bd-note, .page > .entry) { opacity: clamp(0, var(--p) * 4 - 2.9, 1); }
+/* The sum says which match a number comes from. Read across on a phone, the form under it says so. */
+.on-phone { display: none; }
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) { .panel .sum .of { display: none; } .panel .sum .total .of { display: inline; } .on-phone { display: inline; font: 400 var(--fs-small)/1 var(--text); color: var(--ash); } }

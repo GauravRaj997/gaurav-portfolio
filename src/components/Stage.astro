@@ -49,8 +49,8 @@ const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', '
       <div class="panel p-product gone" data-scene="2">
         <h2 id="igri-h">IGRI Season 2</h2>
         <p class="lead">{pitch}</p>
-        <p class="try needs-js">It works. Give Team Charlie one more kill and save it: the plates behind it work out the new order.</p>
-        <p class="acts"><Btn look="solid needs-js give-kill">Change a result</Btn><Btn href="/work/igri">Read the case study</Btn></p>
+        <p class="try needs-js">It works. Open Team Charlie’s match 2 result, add one kill and save it. The standings are worked out again.</p>
+        <p class="acts"><Btn look="solid needs-js give-kill">Add a kill in match 2</Btn><Btn href="/work/igri">Read the case study</Btn></p>
         <p class="built">Next.js, Supabase, PostgreSQL. IGRI's own ranking rule, running here on sample teams.</p>
       </div>
       <div class="behind" data-screen="igri"><Board />
@@ -63,8 +63,8 @@ const INDEX = [['igri', 'IGRI Season 2', 'Tournament website'], ['winter-arc', '
         <details><summary>The whole rule</summary><p>First to tenth place earn 15, 12, 10, 8, 6, 5, 4, 3, 2 and 1. Every kill earns 1. Level on points, most kills goes first, then the best finish, then the last match.</p></details>
       </div>
       <div class="panel p-data gone" data-scene="4" role="group" aria-labelledby="data-h">
-        <h3 id="data-h">Data</h3>
-        <table class="rows"><caption>Match 2, as it would be stored</caption><thead><tr><th scope="col">Team</th><th scope="col">Place</th><th scope="col">Kills</th></tr></thead><tbody><Sum rows /></tbody></table>
+        <h3 id="data-h">Data<small class="on-phone"> Match 2, saved</small></h3>
+        <table class="rows"><caption>Match 2, saved data</caption><thead><tr><th scope="col">Team</th><th scope="col">Place</th><th scope="col">Kills</th></tr></thead><tbody><Sum rows /></tbody></table>
         <p>No two teams can hold one place: the database refuses the second. A correction replaces all four rows in one step, or none of them, and is written to the log.</p>
         <p>The table of points is not stored. It is worked out from these rows each time it is read.</p>
         <p class="built">A model of IGRI's database, in this page only. Nothing is sent.</p>

@@ -30,9 +30,9 @@ export function surface(under: HTMLElement, shape: Shape) {
       const corners = ([[-1, 1], [1, 1], [1, -1], [-1, -1]] as const).map(([x, y]) => object.project('face', x * d.w, y * d.h, z)) as unknown as Quad;
       const matrix = still ? `translate(${String(rest.x)}px, ${String(rest.y)}px)` : matrixFor(rest.w, rest.h, corners), seen = facing(corners) > 1 && matrix;
       under.style.transform = matrix ?? 'none'; under.style.visibility = seen ? 'visible' : 'hidden';
-      const { power } = frameAt(m, shape), booting = m > .3 && !still;
+      const { power, glow } = frameAt(m, shape), booting = m > .3 && !still;
       under.classList.toggle('booting', booting); under.classList.toggle('ready', still);
-      if (booting) { under.style.setProperty('--power', power.toFixed(3)); } else under.style.removeProperty('--power');
+      if (booting) { under.style.setProperty('--power', power.toFixed(3)); under.style.setProperty('--glow', glow.toFixed(3)); } else { under.style.removeProperty('--power'); under.style.removeProperty('--glow'); }
     },
     clear() { under.style.cssText = ''; under.classList.remove('booting', 'ready'); },
   };

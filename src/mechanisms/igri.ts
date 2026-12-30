@@ -56,11 +56,23 @@ export const tieBreak = (a: Standing, b: Standing): string => (a.kills !== b.kil
   : a.best !== b.best ? `Best finish decides, ${nth(a.best)} over ${nth(b.best)}.`
   : a.last !== b.last ? `The last match decides, ${a.last} points to ${b.last}.` : 'Level on every rule.');
 
+const WORDS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+/** What a finished save did to the standings. `tie`: which rule separates the team from another on the same points, empty when nothing has to. */
+export function saved(before: readonly Standing[], after: readonly Standing[], team: string): { line: string; tie: string } {
+  const at = (rows: readonly Standing[]) => rows.findIndex((r) => r.team === team), from = at(before), to = at(after), me = after[to];
+  if (!me) return { line: '', tie: '' };
+  const word = (i: number) => WORDS[i] ?? nth(i + 1), rival = [after[to - 1], after[to + 1]].find((r) => r?.points === me.points);
+  return {
+    line: `Match 2 saved. ${team} ${from === to ? `stays ${word(to)}` : `moves from ${word(from)} to ${word(to)}`} overall with ${String(me.points)} ${me.points === 1 ? 'point' : 'points'}.`,
+    tie: rival ? `Level with ${rival.team}. ${after.indexOf(rival) < to ? tieBreak(rival, me) : tieBreak(me, rival)}` : '',
+  };
+}
+
 /** What one team's new total means for its place in the table. */
 export function verdict(before: readonly Standing[], after: readonly Standing[], team: string): string {
   const from = before.findIndex((r) => r.team === team), to = after.findIndex((r) => r.team === team), me = after[to];
   if (!me) return '';
-  const move = from === to ? `${team} stays ${nth(to + 1)}` : `${team} goes from ${nth(from + 1)} to ${nth(to + 1)}`;
+  const move = from === to ? `${team} stays ${nth(to + 1)} overall` : `${team} goes from ${nth(from + 1)} to ${nth(to + 1)} overall`;
   const rival = [after[to - 1], after[to + 1]].find((r) => r?.points === me.points);
   if (!rival) return `${move}.`;
   return `${move}, level with ${rival.team} on ${me.points}. ${after.indexOf(rival) < to ? tieBreak(rival, me) : tieBreak(me, rival)}`;
