@@ -104,6 +104,10 @@ Focus: 2px in `--ring`, copper on dark and ink on ivory or copper, 4px offset. A
 cut to a shape (`clip-path`, `overflow`) draws its ring on something inside that is not cut. `tests/e2e/focus.e2e.ts` compares pictures of every
 stop with and without the focus. Touch targets at least 44px. While the menu is open the page behind it does not scroll.
 
+One column is for phones, upright tablets, and any window up to 480 px wide: a laptop at 400 percent zoom is wider than it is high, and still needs it (`mode.ts`).
+In high contrast (`forced-colors`) shadows and clips are dropped, so what is chosen and what has the focus are lines and system colours, at the end of `studio.css`.
+A field is only rewritten when the reader leaves it. Chrome calls every part of a typed time a change.
+
 ## Motion system
 
 **Principle:** things are lit, lifted, separated and seated. They do not fade up.
