@@ -9,10 +9,12 @@ import wideView from '~/assets/stills/yard.webp';
 const PIECES = [['bicycle', 'Bicycle'], ['person', 'Person'], ['dog', 'Dog'], ['truck', 'Van'], ['backpack', 'Bag']] as const, PLACES = [['walkway', 'Walkway'], ['lane', 'Vehicle lane'], ['service', 'Service door']] as const;
 const EFFECT = { allow: 'Allow', deny: 'Deny', monitor: 'Watch' } as const;
 const rules = [...SAMPLE_RULES].sort((a, b) => b.priority - a.priority);
+/** On its own page it is the first thing seen, so its picture is asked for at once. */
+const opens = Astro.url.pathname !== '/';
 ---
 <div class="gate-tool" data-outcome="DENIED">
   <figure class="camera" data-screen="gategard">
-    <picture class="yard-still"><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={tallView.src} /><img src={wideView.src} width={wideView.width} height={wideView.height} alt="A model of a yard, in metal: a wall with three roller gates, a camera above it, and a copper bicycle standing before the shut gate of the walkway." loading="lazy" decoding="async" /></picture>
+    <picture class="yard-still"><source media="(max-width: 899px) and (max-aspect-ratio: 1/1)" srcset={tallView.src} /><img src={wideView.src} width={wideView.width} height={wideView.height} alt="A model of a yard, in metal: a wall with three roller gates, a camera above it, and a copper bicycle standing before the shut gate of the walkway." loading={opens ? 'eager' : 'lazy'} fetchpriority={opens ? 'high' : 'auto'} decoding="async" /></picture>
     <canvas class="yard" aria-hidden="true"></canvas>
     <svg viewBox="0 0 960 540" role="img" aria-label="GateGard's test scene, drawn: a yard with three marked zones. A walkway, a vehicle lane and a service door.">
       <path class="sky" d="M0 0H960V52H0Z" /><path class="wall" d="M0 52H960V312H0Z" /><path class="planks" d="M80 64V312M161 64V312M240 64V312M320 64V312M400 64V312M480 64V312M560 64V312M640 64V312M720 64V312M800 64V312M880 64V312" /><path class="roof" d="M0 52H960V64H0Z" /><path class="yard" d="M0 312H960V540H0Z" />
